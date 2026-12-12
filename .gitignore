@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local reference archives and saved webpage snapshots
+*.zip
+ecommerce-sigma-smoky-94.vercel.app/
+fonts.googleapis.com/
+fonts.gstatic.com/
+Siddhi Kabel Corporation Pvt Ltd _ Industrial Electrical & Cable Solutions_files/
+Siddhi Kabel Corporation Pvt Ltd _ Industrial Electrical & Cable Solutions.html
