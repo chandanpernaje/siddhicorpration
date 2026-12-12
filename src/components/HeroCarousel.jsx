@@ -1,411 +1,356 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ShieldCheck,
-  CheckCircle2,
   ArrowRight,
-  FileText,
-  Sparkles,
-  Play,
-  Pause,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  ShieldCheck,
+  Zap,
+  Pause,
+  Play
 } from 'lucide-react';
 import SmartImage from './SmartImage';
 
 const SLIDES = [
   {
     id: 'lapp',
+    tabTitle: 'LAPP Cables',
+    tabSubtitle: 'ÖLFLEX® & SKINTOP®',
     brandName: 'LAPP',
-    eyebrow: 'Authorized LAPP Distributor',
-    rangesHeading: 'LAPP PRODUCT RANGES',
-    logoImg: '/assets/logos/lapp_clean.png',
-    headline: 'Cable and connectivity for every production line',
+    accentColor: '#FF5900',
+    eyebrow: 'Authorized LAPP Stockist · Bengaluru Hub',
+    logoImg: '/assets/logos/lapp_original.png',
+    fallbackLogoImg: '/assets/logos/lapp_clean.png',
+    headline: 'Industrial Power, Control & Data Cables Ready to Dispatch',
     subheadline:
-      'Power every process. Connect every signal. Explore LAPP’s cable and connectivity range for industrial equipment, control panels and building installations.',
-    primaryBtn: 'Browse LAPP Catalog',
-    secondaryBtn: 'Enquiry / Get a Quote',
-    adHighlight: 'Ex-Stock Bengaluru · Same-Day Dispatch',
-    adSub: '40,000+ global SKUs · VDE & BIS certified',
+      'ÖLFLEX® Classic 110, 110 SY/CY, UNITRONIC® Data, SKINTOP® Glands & SILVYN® Conduits stocked for panel builders & OEMs.',
+    primaryBtn: 'Shop LAPP Catalogue',
+    secondaryBtn: 'Bulk BOM Quote',
     productHeroImg: '/assets/products/lapp_hero.png',
     fallbackHeroImg: '/assets/products/lapp_1.png',
-    theme: {
-      bg: 'from-orange-50/95 via-white to-red-50/75',
-      border: 'border-orange-200/90',
-      eyebrowBg: 'bg-orange-100/90 text-orange-900 border-orange-200',
-      barColor: 'bg-[#FF5900]',
-      tabActive: 'bg-[#FF5900] text-white border-[#FF5900]',
-      adBadge: 'bg-[#FF5900] text-white'
-    },
-    highlights: ['Power & control', 'Data & communication', 'Cable glands', 'Industrial connectors'],
-    tags: [
-      { label: 'ÖLFLEX® · Power & control cables', categoryId: 'power-and-control-cables' },
-      { label: 'UNITRONIC® · Data & bus cables', categoryId: 'data-communication-systems' },
-      { label: 'SILVYN® · Cable protection & guiding systems', categoryId: 'cable-protective' },
-      { label: 'ÖLFLEX® UNIPLUS · Single-core cables for industry & buildings', categoryId: 'cabinet-single-core' },
-      { label: 'SKINTOP® · Cable glands', categoryId: 'cable-glands-and-nuts' },
-      { label: 'EPIC® · Industrial connectors', categoryId: 'power-and-control-cables' }
-    ]
+    gradient: 'from-[#fff6ef] via-white to-[#ffeadc]',
+    orbColor: 'rgba(255, 89, 0, 0.14)',
+    badgeColor: 'text-[#c2410c] bg-white/90 border-orange-200 shadow-2xs'
   },
   {
     id: 'eaton',
+    tabTitle: 'Eaton Switchgear',
+    tabSubtitle: 'MCCB, DILM & UPS',
     brandName: 'EATON',
-    eyebrow: 'Authorized Eaton Distributor',
-    rangesHeading: 'EATON PRODUCT RANGES',
+    accentColor: '#0065B3',
+    eyebrow: 'Authorized Eaton Partner · Switchgear & Power',
     logoImg: '/assets/logos/eaton_clean.png',
-    headline: 'Control every circuit with confidence.',
+    fallbackLogoImg: '/assets/logos/eaton_clean.png',
+    headline: 'Circuit Protection, Contactors & Bussmann® Industrial Fuses',
     subheadline:
-      'Control, protect and isolate equipment with Eaton’s industrial switchgear and control products—from motor protection and contactors to pushbuttons and switch-disconnectors for machinery, panels and production lines.',
-    primaryBtn: 'Browse Eaton Catalog',
-    secondaryBtn: 'Enquiry / Get a Quote',
-    adHighlight: 'OEM Switchgear & Motor Control',
-    adSub: 'NZM MCCB · DILM Contactors · Bussmann Fuses',
+      'Genuine DILM Contactors, NZM MCCBs, ACB/VCB Breakers and Industrial 3-Phase UPS systems with full GST invoicing.',
+    primaryBtn: 'Shop Eaton Range',
+    secondaryBtn: 'Bulk BOM Quote',
     productHeroImg: '/assets/products/eaton_hero.png',
     fallbackHeroImg: '/assets/products/eaton_1.png',
-    theme: {
-      bg: 'from-blue-50/95 via-white to-sky-100/75',
-      border: 'border-blue-200/90',
-      eyebrowBg: 'bg-blue-100/90 text-blue-900 border-blue-200',
-      barColor: 'bg-[#0065B3]',
-      tabActive: 'bg-[#0065B3] text-white border-[#0065B3]',
-      adBadge: 'bg-[#0065B3] text-white'
-    },
-    highlights: ['Circuit protection', 'Motor control', 'Switchgear', 'Backup power'],
-    tags: [
-      { label: 'Switchgear & motor-protection circuit breakers', categoryId: 'mcb-mpcb-mccb' },
-      { label: 'Contactors & relays', categoryId: 'contactors' },
-      { label: 'Switch-disconnectors & cam switches', categoryId: 'acb' },
-      { label: 'Controllers & motor starters', categoryId: 'contactors' },
-      { label: 'Pushbuttons & pilot devices', categoryId: 'bussmann-fuse' }
-    ]
+    gradient: 'from-[#eef6ff] via-white to-[#dcebff]',
+    orbColor: 'rgba(0, 101, 179, 0.14)',
+    badgeColor: 'text-[#0065B3] bg-white/90 border-blue-200 shadow-2xs'
   },
   {
     id: 'partex',
+    tabTitle: 'Partex Marking',
+    tabSubtitle: 'Markers & Printers',
     brandName: 'PARTEX',
-    eyebrow: 'Authorized Partex Partner',
-    rangesHeading: 'PARTEX PRODUCT RANGES',
+    accentColor: '#334155',
+    eyebrow: 'Authorized Partex Partner · Sweden',
     logoImg: '/assets/logos/partex_clean.png',
-    headline: 'Make every wire easy to identify',
+    fallbackLogoImg: '/assets/logos/partex_clean.png',
+    headline: 'Precision Wire Markers, Heat Shrink Tubes & Marking Machines',
     subheadline:
-      'Keep wiring clear from installation through maintenance. Partex marking solutions help identify cables, wires, terminals and components across control panels and industrial systems.',
-    primaryBtn: 'Browse Partex Catalog',
-    secondaryBtn: 'Enquiry / Get a Quote',
-    adHighlight: 'Swedish Precision Marking Systems',
-    adSub: 'Promark printers · Sleeves · UV cable ties',
+      'Over 4,400 genuine Partex marker variants, UV cable ties, engraved labels, and thermal ferrule printers in ready stock.',
+    primaryBtn: 'Shop Partex Markers',
+    secondaryBtn: 'Bulk BOM Quote',
     productHeroImg: '/assets/products/partex_hero.png',
     fallbackHeroImg: '/assets/products/partex_1.png',
-    theme: {
-      bg: 'from-amber-50/95 via-white to-yellow-100/80',
-      border: 'border-amber-200/90',
-      eyebrowBg: 'bg-amber-100/90 text-amber-950 border-amber-300',
-      barColor: 'bg-amber-500',
-      tabActive: 'bg-amber-500 text-slate-950 border-amber-500',
-      adBadge: 'bg-amber-500 text-slate-950'
-    },
-    highlights: ['Wire identification', 'Cable markers', 'Printing systems', 'Panel organisation'],
-    tags: [
-      { label: 'Cable & wire markers', categoryId: 'cable-wire-markers' },
-      { label: 'Marking sleeves, profiles & labels', categoryId: 'customised-labels' },
-      { label: 'Cable ties, fixings & accessories', categoryId: 'cable-ties' },
-      { label: 'Terminal & component markers', categoryId: 'accessories' },
-      { label: 'Printers & marking software', categoryId: 'marking-machines' }
-    ]
+    gradient: 'from-[#fffceb] via-white to-[#fff2ba]',
+    orbColor: 'rgba(234, 179, 8, 0.16)',
+    badgeColor: 'text-[#854d0e] bg-white/90 border-amber-300 shadow-2xs'
   },
   {
     id: 'mennekes',
+    tabTitle: 'Mennekes CEE',
+    tabSubtitle: 'IP44 / IP67 Plugs',
     brandName: 'MENNEKES',
-    eyebrow: 'Authorized Mennekes Distributor',
-    rangesHeading: 'MENNEKES PRODUCT RANGES',
+    accentColor: '#D71920',
+    eyebrow: 'Authorized Mennekes Partner · Germany',
     logoImg: '/assets/logos/mennekes_clean.png',
-    headline: 'Reliable power connections where work happens',
+    fallbackLogoImg: '/assets/logos/mennekes_clean.png',
+    headline: 'German-Engineered CEE Industrial Plugs, Sockets & Distribution',
     subheadline:
-      'Connect machines and equipment with MENNEKES industrial plugs, sockets and distribution products for factories, workshops and demanding worksites.',
-    primaryBtn: 'Browse Mennekes Catalog',
-    secondaryBtn: 'Enquiry / Get a Quote',
-    adHighlight: 'German IP44 / IP67 CEE Connectors',
-    adSub: 'AMAXX® units · Interlocked safety sockets',
+      '16A to 125A IP44/IP67 CEE plugs, panel inlets, switched/interlocked receptacles and AMAXX® distribution boards.',
+    primaryBtn: 'Shop Mennekes CEE',
+    secondaryBtn: 'Bulk BOM Quote',
     productHeroImg: '/assets/products/mennekes_hero.png',
     fallbackHeroImg: '/assets/products/mennekes_1.png',
-    theme: {
-      bg: 'from-rose-50/95 via-white to-red-100/70',
-      border: 'border-rose-200/90',
-      eyebrowBg: 'bg-rose-100/90 text-rose-900 border-rose-200',
-      barColor: 'bg-[#D71920]',
-      tabActive: 'bg-[#D71920] text-white border-[#D71920]',
-      adBadge: 'bg-[#D71920] text-white'
-    },
-    highlights: ['CEE plugs & sockets', 'IP44 / IP67 options', 'Machine connections', 'Power distribution'],
-    tags: [
-      { label: 'CEE plugs & connectors', categoryId: 'cee-plugs' },
-      { label: 'Interlocked switch-socket combinations', categoryId: 'fused-switched-receptacles' },
-      { label: 'Sockets & inlets', categoryId: 'panel-inlets' },
-      { label: 'Industrial distribution units', categoryId: 'amaxx-boards' }
-    ]
+    gradient: 'from-[#fff0f1] via-white to-[#ffe0e2]',
+    orbColor: 'rgba(215, 25, 32, 0.14)',
+    badgeColor: 'text-[#d9232d] bg-white/90 border-rose-200 shadow-2xs'
   },
   {
     id: 'allied',
-    brandName: 'ALLIED PRODUCTS & SERVICES',
-    eyebrow: 'Authorized Industrial Stockist',
-    rangesHeading: 'ALLIED PRODUCTS & SERVICES PRODUCT RANGES',
+    tabTitle: 'Allied Electricals',
+    tabSubtitle: 'Armoured & Earthing',
+    brandName: 'ALLIED PRODUCTS',
+    accentColor: '#7E22CE',
+    eyebrow: 'Siddhi Kabel Allied & Infrastructure Supply',
     logoImg: '/assets/logos/allied_clean.png',
-    headline: 'More than cables. Support for the whole project.',
+    fallbackLogoImg: '/assets/siddhi_logo.png',
+    headline: 'LT/HT Armoured Cables, Earthing Kits, Tools & LED Retrofits',
     subheadline:
-      'Five core areas for plants and projects: earthing, LED retrofits, LT & HT cables with laying and termination, MRO (Maintenance, Repair, and Overhaul) support, and industrial electrical consumables and equipment.',
-    primaryBtn: 'Browse Allied Catalog',
-    secondaryBtn: 'Enquiry / Get a Quote',
-    adHighlight: 'End-to-End Plant & MRO Supply',
-    adSub: 'Earthing · LED retrofits · LT/HT laying & termination',
+      'Complete project balance-of-material support covering chemical earthing, VDE crimping tools, and industrial lighting.',
+    primaryBtn: 'Shop Allied Range',
+    secondaryBtn: 'Bulk BOM Quote',
     productHeroImg: '/assets/products/allied_hero.png',
     fallbackHeroImg: '/assets/products/allied_armoured_cables.png',
-    theme: {
-      bg: 'from-purple-50/95 via-white to-violet-100/70',
-      border: 'border-purple-200/90',
-      eyebrowBg: 'bg-purple-100/90 text-purple-900 border-purple-200',
-      barColor: 'bg-[#7E22CE]',
-      tabActive: 'bg-[#7E22CE] text-white border-[#7E22CE]',
-      adBadge: 'bg-[#7E22CE] text-white'
-    },
-    highlights: ['LT / HT cables', 'Earthing solutions', 'Project supply', 'MRO support'],
-    tags: [
-      { label: 'Grounding or Earthing Solutions', categoryId: 'earthing-kits' },
-      { label: 'Industrial LED Retrofits', categoryId: 'office-lighting' },
-      { label: 'LT & HT Armoured and Unarmoured Cables (supply, laying & termination)', categoryId: 'armoured-cables' },
-      { label: 'MRO · Maintenance, Repair, and Overhaul', categoryId: 'repair-tools' },
-      { label: 'Industrial Electrical Consumables & Equipment', categoryId: null }
-    ]
+    gradient: 'from-[#f6f0ff] via-white to-[#ebdfff]',
+    orbColor: 'rgba(126, 34, 206, 0.14)',
+    badgeColor: 'text-[#7E22CE] bg-white/90 border-purple-200 shadow-2xs'
+  }
+];
+
+const GOLD_PROMO_TILES = [
+  {
+    title: 'Control Cables',
+    tag: 'ÖLFLEX® 110 / SY / CY',
+    cta: '350+ SKUs',
+    accent: '#FF5900',
+    img: '/assets/products/hd_lapp_1.png',
+    brandId: 'lapp',
+    categoryId: 'power-and-control-cables'
+  },
+  {
+    title: 'MCCB & Contactors',
+    tag: 'Eaton Switchgear',
+    cta: 'Shop OEM',
+    accent: '#0065B3',
+    img: '/assets/products/eaton_1.png',
+    brandId: 'eaton',
+    categoryId: 'contactors'
+  },
+  {
+    title: 'Wire & Cable Markers',
+    tag: 'Partex Marking',
+    cta: '4,400+ Variants',
+    accent: '#334155',
+    img: '/assets/products/partex_2.png',
+    brandId: 'partex',
+    categoryId: 'cable-wire-markers'
+  },
+  {
+    title: 'CEE Plugs & Sockets',
+    tag: 'Mennekes IP44/IP67',
+    cta: '190+ SKUs',
+    accent: '#D71920',
+    img: '/assets/products/mennekes_2.png',
+    brandId: 'mennekes',
+    categoryId: 'cee-plugs'
   }
 ];
 
 export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQuote }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-
   const slide = SLIDES[index];
-  const progressPct = ((index + 1) / SLIDES.length) * 100;
 
   useEffect(() => {
     if (paused) return undefined;
     const timer = window.setTimeout(() => {
       setIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 6000);
+    }, 5200);
     return () => window.clearTimeout(timer);
   }, [index, paused]);
 
   return (
-    <div className="max-w-[1440px] mx-auto w-full px-3 sm:px-6 md:px-8 pt-2.5 pb-1">
-      <div
-        className={`relative w-full rounded-xl overflow-hidden shadow-xs border ${slide.theme.border} bg-gradient-to-br ${slide.theme.bg} group transition-colors duration-500 flex flex-col justify-between px-4 sm:px-8 md:px-10 pt-4 pb-3 min-h-[285px] sm:min-h-[305px] lg:min-h-[345px]`}
-      >
-        <div className={`absolute top-0 left-0 right-0 h-1 ${slide.theme.barColor}`} />
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-8 grow">
-              <div className="w-full flex-1 space-y-2.5 text-left max-w-2xl z-10 flex flex-col justify-center">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="bg-white px-3 py-1.5 rounded-xl shadow-2xs border border-gray-200/90 flex items-center shrink-0">
-                    {slide.id === 'lapp' ? (
-                      <SmartImage
-                        src="/assets/logos/lapp_original.png"
-                        fallbackSrc="/assets/logos/lapp_clean.png"
-                        alt="LAPP"
-                        className="h-6 sm:h-7 w-auto object-contain"
-                      />
-                    ) : slide.id === 'allied' ? (
-                      <svg
-                        viewBox="0 0 185 28"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 sm:h-7 w-auto"
-                        aria-label="ALLIED SERVICES"
-                      >
-                        <path d="M13 3L5 15h6.5L9.5 25l9-13H12l1-9z" fill="#7E22CE" />
-                        <text
-                          x="25"
-                          y="20"
-                          fill="#7E22CE"
-                          fontFamily="Roboto, system-ui, sans-serif"
-                          fontWeight="900"
-                          fontSize="16"
-                          letterSpacing="0.8"
-                        >
-                          ALLIED
-                        </text>
-                        <text
-                          x="92"
-                          y="20"
-                          fill="#334155"
-                          fontFamily="Roboto, system-ui, sans-serif"
-                          fontWeight="700"
-                          fontSize="14.5"
-                          letterSpacing="0.6"
-                        >
-                          SERVICES
-                        </text>
-                      </svg>
-                    ) : (
-                      <SmartImage
-                        src={slide.logoImg}
-                        fallbackSrc="/assets/doc_images/image1.png"
-                        alt={slide.brandName}
-                        className="h-6 sm:h-7 w-auto object-contain block mix-blend-multiply"
-                      />
-                    )}
-                  </div>
+    <section className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-3.5 pb-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        {/* LEFT: Premium Animated Hero Showcase + 5-Tab Live Progress Strip */}
+        <div
+          className="lg:col-span-8 ecom-section overflow-hidden flex flex-col justify-between group/hero"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div className={`relative flex-1 bg-gradient-to-br ${slide.gradient} px-4 sm:px-11 py-4 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5 min-h-[215px] sm:min-h-[290px] overflow-hidden`}>
+            {/* Subtle Engineering Texture + Breathing Ambient Radial Aura */}
+            <div className="absolute inset-0 bg-tech-grid opacity-60 pointer-events-none" />
+            <div
+              className="hidden sm:block aura-pulse absolute -right-12 -top-12 w-72 h-72 rounded-full blur-3xl pointer-events-none transition-colors duration-500"
+              style={{ backgroundColor: slide.orbColor }}
+            />
+            <div className="absolute top-0 left-0 right-0 h-1 transition-colors duration-300" style={{ backgroundColor: slide.accentColor }} />
 
-                  <span
-                    className={`inline-flex items-center gap-1.5 w-fit rounded-full border px-2.5 py-1 text-[10px] font-extrabold tracking-wide ${slide.theme.eyebrowBg}`}
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    {slide.eyebrow}
+            {/* Floating Glass Prev/Next/Pause Controls */}
+            <button
+              type="button"
+              onClick={() => setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
+              className="hidden sm:flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-11 bg-white/85 backdrop-blur-sm hover:bg-white border border-slate-200/90 rounded-[6px] shadow-md items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-75 group-hover/hero:opacity-100 transition-all cursor-pointer hover:scale-105"
+              aria-label="Previous banner"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
+              className="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-11 bg-white/85 backdrop-blur-sm hover:bg-white border border-slate-200/90 rounded-[6px] shadow-md items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-75 group-hover/hero:opacity-100 transition-all cursor-pointer hover:scale-105"
+              aria-label="Next banner"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Resume banner rotation' : 'Pause banner rotation'}
+              className="hidden sm:flex absolute right-3 top-3 z-20 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm border border-slate-200/80 text-[#6f6f6f] hover:text-[#3c3c3c] items-center justify-center opacity-0 group-hover/hero:opacity-100 transition-opacity cursor-pointer shadow-2xs"
+            >
+              {paused ? <Play className="w-3 h-3 fill-current" /> : <Pause className="w-3 h-3" />}
+            </button>
+
+            {/* Left Editorial & CTA Content */}
+            <div key={`copy-${slide.id}`} className="w-full flex-1 space-y-2 sm:space-y-2.5 z-10 min-w-0 animate-slideUp">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="bg-white px-2.5 py-1 rounded-[6px] border border-slate-200/90 h-7 sm:h-8 flex items-center shrink-0 shadow-xs">
+                  <SmartImage
+                    src={slide.logoImg}
+                    fallbackSrc={slide.fallbackLogoImg}
+                    alt={slide.brandName}
+                    className="h-4 sm:h-5 w-auto object-contain"
+                  />
+                </div>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border text-[10px] sm:text-[10.5px] font-semibold ${slide.badgeColor}`}>
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate max-w-[200px] sm:max-w-none">{slide.eyebrow}</span>
+                </span>
+              </div>
+
+              <h1 className="text-[18px] sm:text-[24px] xl:text-[28px] font-extrabold text-[#1e293b] leading-[1.18] tracking-tight max-w-xl">
+                {slide.headline}
+              </h1>
+
+              <p className="text-[12px] sm:text-[13px] text-[#525866] leading-relaxed max-w-lg line-clamp-2 sm:line-clamp-3">
+                {slide.subheadline}
+              </p>
+
+              <div className="pt-1.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onExploreBrand(slide.id)}
+                  className="btn-shine px-3 sm:px-5 py-2.5 rounded-[6px] bg-gradient-to-r from-[#d9232d] to-[#b91c24] text-white text-[11.5px] sm:text-[12.5px] font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                >
+                  <span className="truncate">{slide.primaryBtn}</span>
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => (onOpenQuote ? onOpenQuote() : onExploreBrand(slide.id))}
+                  className="px-3 sm:px-4 py-2.5 rounded-[6px] bg-white/95 hover:bg-white text-[#3c3c3c] border border-slate-300 hover:border-[#3c3c3c] hover:shadow-xs text-[11.5px] sm:text-[12.5px] font-semibold transition-all cursor-pointer truncate"
+                >
+                  {slide.secondaryBtn}
+                </button>
+              </div>
+            </div>
+
+            {/* Right Clean Studio Floating Showcase Stage */}
+            <div key={`stage-${slide.id}`} className="w-full sm:w-[225px] md:w-[255px] xl:w-[295px] shrink-0 z-10 animate-slideUp">
+              <div className="hero-float card-sheen bg-white/95 backdrop-blur-sm rounded-[10px] border border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.2)] p-2.5 sm:p-3 flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
+                <div className="w-full h-[115px] sm:h-[175px] flex items-center justify-center bg-[radial-gradient(circle_at_center,#f8fafc_0%,#ffffff_75%)] rounded-[6px] overflow-hidden">
+                  <SmartImage
+                    src={slide.productHeroImg}
+                    fallbackSrc={slide.fallbackHeroImg}
+                    alt={slide.brandName}
+                    className="max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105"
+                  />
+                </div>
+                <div className="w-full pt-2 mt-1.5 border-t border-[#efeff4] flex items-center justify-between text-[11px]">
+                  <span className="inline-flex items-center gap-1 text-[#0a7205] font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#0a7205] animate-pulse" />
+                    <Zap className="w-3 h-3 fill-[#0a7205]" /> Ex-Stock Ready
                   </span>
-                </div>
-
-                <h2 className="text-xl sm:text-3xl xl:text-[34px] font-black text-slate-950 tracking-tight leading-[1.1] max-w-2xl">
-                  {slide.headline}
-                </h2>
-
-                <p className="text-[13px] sm:text-sm text-slate-700 leading-relaxed font-medium max-w-xl">
-                  {slide.subheadline}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {slide.highlights.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center gap-1 rounded-full bg-white/85 border border-slate-200/80 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold text-slate-700 shadow-2xs"
-                    >
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      {item}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
                   <button
                     type="button"
                     onClick={() => onExploreBrand(slide.id)}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm bg-[#C9252C] hover:bg-[#A31B21] text-white hover:-translate-y-0.5"
+                    className="text-[#086ac9] font-bold hover:underline cursor-pointer"
                   >
-                    <span>{slide.primaryBtn}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => (onOpenQuote ? onOpenQuote() : onExploreBrand(slide.id))}
-                    className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer bg-white hover:bg-slate-50 text-slate-800 border border-gray-300 shadow-2xs hover:-translate-y-0.5"
-                  >
-                    <FileText className="w-4 h-4 text-[#C9252C]" />
-                    <span>{slide.secondaryBtn}</span>
+                    Explore Range →
                   </button>
                 </div>
-              </div>
-
-              <div className="shrink-0 flex flex-col items-center justify-center z-10 w-full md:w-[270px] lg:w-[295px] xl:w-[330px]">
-                <div className="relative w-full rounded-2xl shadow-lg border border-white/95 bg-white/95 backdrop-blur-xs p-2.5 flex flex-col items-center justify-center">
-                  <div className="w-full flex items-center justify-between gap-2 pb-1.5 mb-1 border-b border-gray-100">
-                    <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full truncate ${slide.theme.adBadge}`}
-                    >
-                      <Sparkles className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{slide.adHighlight}</span>
-                    </span>
-                    <span className="text-[10px] font-bold text-slate-400 shrink-0">0{index + 1}/05</span>
-                  </div>
-                  <div className="w-full flex items-center justify-center bg-slate-50 rounded-xl overflow-hidden aspect-[16/10] sm:aspect-[4/3] max-h-[205px] sm:max-h-none">
-                    <SmartImage
-                      src={slide.productHeroImg}
-                      fallbackSrc={slide.fallbackHeroImg}
-                      alt={slide.headline}
-                      className="w-full h-full rounded-xl object-contain transition-opacity duration-500"
-                    />
-                  </div>
-                  <div className="w-full pt-1.5 mt-1 border-t border-gray-100 flex items-center justify-between text-[11px]">
-                    <span className="font-semibold text-slate-600 truncate">{slide.adSub}</span>
-                    <button
-                      type="button"
-                      onClick={() => onExploreBrand(slide.id)}
-                      className="font-bold text-[#C9252C] hover:underline shrink-0 ml-2 cursor-pointer"
-                    >
-                      Explore →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2 mt-2 border-t border-gray-200/75 space-y-1.5 z-10">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                  {slide.rangesHeading}
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <div className="hidden sm:block w-20 h-1.5 bg-gray-200/80 rounded-full overflow-hidden mr-1">
-                    <div
-                      className={`h-full transition-all duration-300 ${slide.theme.barColor}`}
-                      style={{ width: `${progressPct}%` }}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIndex((prev) => (prev === 0 ? SLIDES.length - 1 : prev - 1))}
-                    className="h-6 w-6 rounded-md border border-gray-200 bg-white/90 text-slate-600 hover:text-slate-900 hover:border-gray-300 flex items-center justify-center cursor-pointer"
-                    aria-label="Previous slide"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPaused((p) => !p)}
-                    aria-label={paused ? 'Resume carousel' : 'Pause carousel'}
-                    aria-pressed={paused}
-                    className="h-6 w-6 rounded-md border border-gray-200 bg-white/90 text-slate-600 hover:text-slate-900 hover:border-gray-300 flex items-center justify-center cursor-pointer"
-                  >
-                    {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
-                    className="h-6 w-6 rounded-md border border-gray-200 bg-white/90 text-slate-600 hover:text-slate-900 hover:border-gray-300 flex items-center justify-center cursor-pointer"
-                    aria-label="Next slide"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                  <div className="flex items-center gap-1 ml-1">
-                    {SLIDES.map((s, idx) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setIndex(idx)}
-                        className={`h-6 min-w-[26px] px-1.5 rounded-md text-[10px] font-extrabold border transition-all cursor-pointer ${
-                          index === idx
-                            ? slide.theme.tabActive
-                            : 'bg-white/90 text-slate-600 border-gray-200 hover:border-gray-300'
-                        }`}
-                        aria-label={`Slide ${idx + 1}: ${s.brandName}`}
-                      >
-                        0{idx + 1}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="flex sm:flex-wrap items-center gap-1.5 py-0.5 overflow-x-auto sm:overflow-visible no-scrollbar">
-                {slide.tags.map((tag, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      if (tag.categoryId && onSelectCategory) {
-                        onSelectCategory(slide.id, tag.categoryId);
-                      } else {
-                        onExploreBrand(slide.id);
-                      }
-                    }}
-                    className="shrink-0 sm:shrink text-left text-[10.5px] font-bold px-2.5 py-1 rounded-lg bg-white/95 border border-gray-200 text-slate-800 hover:border-[#C9252C] hover:text-[#C9252C] hover:-translate-y-0.5 transition-all shadow-2xs cursor-pointer"
-                  >
-                    {tag.label}
-                  </button>
-                ))}
               </div>
             </div>
           </div>
-    </div>
+
+          {/* Interactive 5-Tab Bottom Caption Strip with Live Animated Progress Bar */}
+          <div className="flex sm:grid sm:grid-cols-5 overflow-x-auto no-scrollbar bg-white border-t border-[#e3e3e3]">
+            {SLIDES.map((s, idx) => {
+              const isActive = idx === index;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setIndex(idx)}
+                  className={`relative min-w-[98px] sm:min-w-0 py-2 sm:py-2.5 px-2 text-center border-r last:border-r-0 border-[#e3e3e3] transition-colors cursor-pointer shrink-0 ${
+                    isActive
+                      ? 'text-[#d9232d] bg-[#fae0e1]/20'
+                      : 'text-[#3c3c3c] hover:bg-[#f9f9fb]'
+                  }`}
+                >
+                  <div className="text-[11px] sm:text-[12px] font-bold truncate">{s.tabTitle}</div>
+                  <div className="hidden sm:block text-[10px] sm:text-[11px] text-[#6f6f6f] truncate mt-0.5">
+                    {s.tabSubtitle}
+                  </div>
+                  {isActive && (
+                    <span
+                      key={`prog-${index}-${paused ? 'p' : 'r'}`}
+                      className={`absolute left-0 right-0 bottom-0 h-[3px] bg-[#d9232d] ${
+                        paused ? '' : 'hero-progress-bar'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* RIGHT: 2x2 Quick-Action Promotional Grid with Brand Accent Glow & Sheen */}
+        <div className="lg:col-span-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+          {GOLD_PROMO_TILES.map((tile) => (
+            <button
+              key={tile.title}
+              type="button"
+              onClick={() => onSelectCategory?.(tile.brandId, tile.categoryId)}
+              className="ecom-card card-sheen p-2.5 sm:p-3 flex flex-col justify-between text-left group cursor-pointer relative overflow-hidden"
+            >
+              <span
+                className="absolute top-0 left-0 right-0 h-[3px] opacity-80 group-hover:opacity-100 transition-opacity"
+                style={{ backgroundColor: tile.accent }}
+              />
+              <div>
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <span className="inline-block text-[9.5px] sm:text-[10px] font-bold uppercase text-[#d9232d] bg-[#fae0e1]/70 group-hover:bg-[#d9232d] group-hover:text-white px-1.5 py-0.5 rounded-[3px] transition-colors">
+                    {tile.cta}
+                  </span>
+                  <ArrowRight className="w-3 h-3 text-[#979797] group-hover:text-[#d9232d] group-hover:translate-x-0.5 transition-all" />
+                </div>
+                <h3 className="text-[12px] sm:text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#086ac9] leading-snug transition-colors">
+                  {tile.title}
+                </h3>
+                <p className="text-[10.5px] sm:text-[11px] text-[#6f6f6f] truncate">{tile.tag}</p>
+              </div>
+              <div className="h-[68px] sm:h-[92px] flex items-center justify-center mt-1.5 sm:mt-2 rounded-[6px] bg-[radial-gradient(circle_at_center,#f8fafc_0%,#ffffff_80%)] overflow-hidden">
+                <SmartImage
+                  src={tile.img}
+                  alt={tile.title}
+                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-2"
+                />
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

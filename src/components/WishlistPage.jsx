@@ -12,40 +12,40 @@ export default function WishlistPage({
   onBrowseCatalog
 }) {
   return (
-    <main className="max-w-[1440px] mx-auto px-3 sm:px-6 md:px-8 py-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-xl p-4 shadow-2xs">
+    <main className="max-w-[1440px] mx-auto px-3 md:px-5 py-4 space-y-4">
+      <div className="ecom-section p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
+          <h1 className="text-[18px] sm:text-[20px] font-bold text-[#3c3c3c] uppercase tracking-wide">
             Saved Wishlist ({wishlistProducts.length} {wishlistProducts.length === 1 ? 'Item' : 'Items'})
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-[12px] text-[#6f6f6f] mt-0.5">
             Quickly revisit shortlisted cables, switchgear, markers, or plugs and add them to your quotation.
           </p>
         </div>
         <button
           type="button"
           onClick={onBrowseCatalog}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C9252C] hover:underline cursor-pointer"
+          className="px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase inline-flex items-center gap-1.5 transition-colors cursor-pointer"
         >
-          <span>Continue Browsing Catalogue</span>
+          <span>Continue Browsing</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
       {wishlistProducts.length === 0 ? (
-        <div className="bg-white border border-slate-200/90 rounded-xl p-12 text-center shadow-2xs space-y-3">
-          <div className="w-16 h-16 rounded-full bg-red-50 text-[#C9252C] mx-auto flex items-center justify-center">
+        <div className="ecom-section p-12 text-center space-y-3">
+          <div className="w-16 h-16 rounded-full bg-[#fae0e1]/60 text-[#d9232d] mx-auto flex items-center justify-center">
             <Heart className="w-8 h-8" />
           </div>
-          <h2 className="text-base font-extrabold text-slate-900">Your Wishlist is Empty</h2>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+          <h2 className="text-[16px] font-bold text-[#3c3c3c]">Your Wishlist is Empty</h2>
+          <p className="text-[12.5px] text-[#6f6f6f] max-w-md mx-auto">
             Click the heart icon on any LAPP, Eaton, Partex, Mennekes, or Allied product to save it here for quick
             quoting later.
           </p>
           <button
             type="button"
             onClick={onBrowseCatalog}
-            className="mt-2 px-5 py-2.5 bg-[#C9252C] hover:bg-[#A31B21] text-white text-xs font-bold rounded-xl cursor-pointer transition-colors"
+            className="mt-2 px-5 py-2.5 bg-[#d9232d] hover:bg-[#be1d26] text-white text-[12.5px] font-bold uppercase rounded-[4px] cursor-pointer transition-colors"
           >
             Browse Electrical Catalogue
           </button>
@@ -58,44 +58,44 @@ export default function WishlistPage({
             return (
               <div
                 key={product.id}
-                className="bg-white rounded-xl border border-slate-200/90 p-2.5 sm:p-3.5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-shadow"
+                className="ecom-card p-2.5 sm:p-3.5 flex flex-col justify-between"
               >
                 <div onClick={() => onSelectProduct?.(product)} className="cursor-pointer group space-y-2">
-                  <div className="h-28 sm:h-36 flex items-center justify-center bg-white border border-slate-100 rounded-lg p-2">
+                  <div className="h-28 sm:h-36 flex items-center justify-center bg-white border border-[#efeff4] rounded-[6px] p-2">
                     <SmartImage
                       src={resolveProductImage(product)}
                       fallbackSrc={product.imageSource}
                       alt={product.title}
-                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
+                      className="ecom-card-img max-h-full max-w-full object-contain"
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[10.5px] text-slate-500">
-                    <span className="font-bold text-slate-700">{product.make}</span>
-                    <span className="font-mono font-bold text-slate-900">#{product.partNo}</span>
+                  <div className="flex items-center justify-between text-[11px] text-[#6f6f6f]">
+                    <span className="font-semibold text-[#3c3c3c]">{product.make}</span>
+                    <span className="font-mono font-semibold text-[#3c3c3c]">#{product.partNo}</span>
                   </div>
-                  <h3 className="text-xs font-bold text-slate-900 group-hover:text-[#C9252C] line-clamp-2 min-h-[32px]">
+                  <h3 className="text-[12.5px] sm:text-[13px] font-medium text-[#3c3c3c] group-hover:text-[#086ac9] line-clamp-2 min-h-[34px]">
                     {product.title}
                   </h3>
                   <div>
                     {por ? (
-                      <span className="text-xs font-extrabold text-slate-700">Price on Request</span>
+                      <span className="text-[13px] font-bold text-[#3c3c3c]">Price on Request</span>
                     ) : (
                       <div className="flex items-baseline gap-1.5 flex-wrap">
-                        <span className="text-sm font-black text-slate-950 font-mono">{formatINR(net)}</span>
-                        <span className="text-[10px] text-slate-500">/{product.uom || 'M'}</span>
+                        <span className="text-[15px] font-bold text-[#3c3c3c] tabular-nums">{formatINR(net)}</span>
+                        <span className="text-[10.5px] text-[#6f6f6f]">/{product.uom || 'M'}</span>
                         {product.discount > 0 && (
-                          <span className="text-[10px] font-bold text-emerald-700">{product.discount}% OFF</span>
+                          <span className="text-[10.5px] font-bold text-[#0a7205]">{product.discount}% OFF</span>
                         )}
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex gap-1.5 sm:gap-2">
+                <div className="mt-3 pt-2.5 border-t border-[#efeff4] flex gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={() => onAddToCart?.(product, product.moq || 1)}
-                    className="flex-1 py-2 px-2 sm:px-2.5 bg-[#C9252C] hover:bg-[#A31B21] text-white text-[11px] font-bold rounded-lg flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="flex-1 py-2 px-2 sm:px-2.5 border border-[#d9232d] text-[#d9232d] hover:bg-[#d9232d] hover:text-white text-[11px] font-bold uppercase rounded-[4px] flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
                   >
                     <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
                     <span className="sm:hidden">Quote</span>
@@ -104,7 +104,7 @@ export default function WishlistPage({
                   <button
                     type="button"
                     onClick={() => onToggleWishlist?.(product)}
-                    className="p-2 border border-slate-200 hover:border-red-300 text-slate-500 hover:text-[#C9252C] rounded-lg cursor-pointer"
+                    className="p-2 border border-[#e3e3e3] hover:border-[#d9232d] text-[#6f6f6f] hover:text-[#d9232d] rounded-[4px] cursor-pointer"
                     aria-label="Remove from wishlist"
                     title="Remove from Wishlist"
                   >

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, ShoppingCart, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { Heart, ShoppingCart, ArrowRight, Zap, Clock } from 'lucide-react';
 import { formatINR } from '../utils/formatters';
 import {
   BRAND_META,
@@ -15,6 +15,7 @@ export default function ProductCard({
   product,
   compact = false,
   layout = 'grid',
+  eagerImage = false,
   isWishlisted = false,
   onToggleWishlist,
   onSelectProduct,
@@ -25,7 +26,6 @@ export default function ProductCard({
 
   const brandId = resolveBrandId(product.make);
   const brandMeta = BRAND_META[brandId] || BRAND_META.lapp;
-  const primaryColor = accentColor || brandMeta.primaryColor;
   const cardImage = resolveProductImage(product);
   const por = isPriceOnRequest(product);
   const discountPct = Number(product.discount || 0);
@@ -33,6 +33,7 @@ export default function ProductCard({
   const isExStock = String(product.stockStatus || 'Ex-Stock').toLowerCase() === 'ex-stock';
   const colourLabel = normalizeColourDisplay(product.colour);
   const uomLabel = product.uom || 'M';
+  const displayPartNo = product.catalogMarkerGroup ? product.manufacturerVariantName : product.partNo;
 
   const specChips = [
     product.core && String(product.core).trim(),
@@ -48,20 +49,15 @@ export default function ProductCard({
     return (
       <div
         onClick={() => onSelectProduct?.(product)}
-        className="bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl p-3.5 sm:p-4 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row gap-4 items-stretch cursor-pointer group"
+        className="ecom-card p-3.5 sm:p-4 flex flex-col sm:flex-row gap-4 items-stretch cursor-pointer group"
       >
-        <div className="relative w-full sm:w-40 h-36 sm:h-auto shrink-0 bg-slate-50/60 border border-slate-100 rounded-lg flex items-center justify-center p-3 overflow-hidden">
+        <div className="card-stage-sheen relative w-full sm:w-44 h-36 sm:h-auto shrink-0 bg-white border border-[#efeff4] rounded-[6px] flex items-center justify-center p-3 overflow-hidden">
           <SmartImage
             src={cardImage}
             fallbackSrc={product.imageSource}
             alt={product.catalogTitle || product.title}
-            className="max-h-28 max-w-full object-contain group-hover:scale-105 transition-transform duration-200"
+            className="ecom-card-img max-h-28 max-w-full object-contain group-hover:-rotate-1"
           />
-          {discountPct > 0 && !por && (
-            <span className="absolute top-2 left-2 px-1.5 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded shadow-2xs">
-              {discountPct}% OFF
-            </span>
-          )}
           {onToggleWishlist && (
             <button
               type="button"
@@ -72,11 +68,11 @@ export default function ProductCard({
               aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
               className={`absolute top-2 right-2 w-7 h-7 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                 isWishlisted
-                  ? 'bg-red-50 border-[#C9252C]/40 text-[#C9252C]'
-                  : 'bg-white/95 border-slate-200 text-slate-400 hover:text-[#C9252C]'
+                  ? 'bg-[#fae0e1] border-[#d9232d] text-[#d9232d]'
+                  : 'bg-white/95 border-[#efeff4] text-[#979797] hover:text-[#d9232d]'
               }`}
             >
-              <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-[#C9252C]' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-[#d9232d]' : ''}`} />
             </button>
           )}
         </div>
@@ -85,35 +81,31 @@ export default function ProductCard({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span
-                className="font-extrabold px-2 py-0.5 rounded text-white uppercase tracking-wide text-[10px]"
-                style={{ backgroundColor: primaryColor }}
+                className="font-bold px-2 py-0.5 rounded-[3px] text-white text-[10px] uppercase"
+                style={{ backgroundColor: accentColor || brandMeta.primaryColor }}
               >
                 {product.make}
               </span>
-              <span className="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
-                #{product.catalogMarkerGroup ? product.manufacturerVariantName : product.partNo}
+              <span className="font-mono font-semibold text-[#3c3c3c] bg-[#efeff4] px-2 py-0.5 rounded-[3px]">
+                #{displayPartNo}
               </span>
-              {product.makeGroup && (
-                <span className="text-slate-500 font-medium truncate">{product.makeGroup}</span>
-              )}
+              {product.makeGroup && <span className="text-[#6f6f6f] truncate">{product.makeGroup}</span>}
               <span
-                className={`ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                  isExStock
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                className={`ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10.5px] font-semibold ${
+                  isExStock ? 'bg-[#f6fff5] text-[#0a7205]' : 'bg-[#ffebe0] text-[#f5681e]'
                 }`}
               >
-                {isExStock ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                {isExStock ? <Zap className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
                 {product.stockStatus || 'Ex-Stock'}
               </span>
             </div>
 
-            <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-[#C9252C] transition-colors leading-snug">
+            <h3 className="text-[14px] font-medium text-[#3c3c3c] group-hover:text-[#086ac9] transition-colors leading-snug">
               {product.catalogTitle || product.title}
             </h3>
 
             {(product.subtitle || product.description) && (
-              <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+              <p className="text-[12px] text-[#6f6f6f] line-clamp-2 leading-relaxed">
                 {product.description || product.subtitle}
               </p>
             )}
@@ -122,42 +114,40 @@ export default function ProductCard({
               {specChips.map((chip) => (
                 <span
                   key={chip}
-                  className="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80"
+                  className="text-[10.5px] font-medium px-2 py-0.5 rounded-[3px] bg-[#f9f9fb] text-[#6f6f6f] border border-[#efeff4]"
                 >
                   {chip}
                 </span>
               ))}
-              <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200/80">
+              <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-[3px] bg-[#f9f9fb] text-[#6f6f6f] border border-[#efeff4]">
                 MOQ: {product.moq || 1} {uomLabel}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="sm:w-52 shrink-0 border-t sm:border-t-0 sm:border-l border-slate-100 pt-3 sm:pt-0 sm:pl-4 flex flex-col justify-between gap-3">
+        <div className="sm:w-52 shrink-0 border-t sm:border-t-0 sm:border-l border-[#efeff4] pt-3 sm:pt-0 sm:pl-4 flex flex-col justify-between gap-3">
           <div>
             {por ? (
               <div>
-                <div className="text-sm font-extrabold text-slate-800">Price on Request</div>
-                <p className="text-[11px] text-slate-500 mt-0.5">Add to quotation for B2B quote</p>
+                <div className="text-[14px] font-bold text-[#3c3c3c]">Price on Request</div>
+                <p className="text-[11px] text-[#6f6f6f] mt-0.5">Add to quotation for B2B pricing</p>
               </div>
             ) : (
               <div>
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-lg font-black text-slate-950 font-mono tabular-nums">
+                  <span className="text-[18px] font-bold text-[#3c3c3c] tabular-nums">
                     {formatINR(netPrice)}
                   </span>
-                  <span className="text-[11px] text-slate-500 font-medium">/ {uomLabel}</span>
+                  <span className="text-[11px] text-[#6f6f6f]">/{uomLabel}</span>
                 </div>
                 {discountPct > 0 && (
-                  <div className="flex items-center gap-1.5 text-[11px] mt-0.5">
-                    <span className="text-slate-400 line-through font-mono">
-                      {formatINR(product.listPrice)}
-                    </span>
-                    <span className="text-emerald-700 font-bold">{discountPct}% OFF</span>
+                  <div className="flex items-center gap-1.5 text-[11.5px] mt-0.5">
+                    <span className="text-[#979797] line-through">{formatINR(product.listPrice)}</span>
+                    <span className="text-[#0a7205] font-bold">{discountPct}% OFF</span>
                   </div>
                 )}
-                <div className="text-[10px] text-slate-500 mt-0.5">+ 18% GST extra</div>
+                <div className="text-[10.5px] text-[#6f6f6f] mt-0.5">+ 18% GST extra</div>
               </div>
             )}
           </div>
@@ -170,14 +160,13 @@ export default function ProductCard({
                 if (product.catalogMarkerGroup) onSelectProduct?.(product);
                 else onAddToCart?.(product, product.moq || 1);
               }}
-              className="w-full py-2 px-3 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs hover:opacity-95 cursor-pointer"
-              style={{ backgroundColor: primaryColor }}
+              className="w-full py-2 px-3 rounded-[4px] border border-[#d9232d] text-[#d9232d] hover:bg-[#d9232d] hover:text-white text-[12px] font-semibold uppercase flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
               <span>{product.catalogMarkerGroup ? 'Choose Character' : 'Add to Quotation'}</span>
             </button>
-            <div className="text-center text-[11px] font-semibold text-slate-500 group-hover:text-[#C9252C] flex items-center justify-center gap-1">
-              <span>View specifications</span>
+            <div className="text-center text-[11px] font-medium text-[#086ac9] flex items-center justify-center gap-1">
+              <span>View Specifications</span>
               <ArrowRight className="w-3 h-3" />
             </div>
           </div>
@@ -189,125 +178,126 @@ export default function ProductCard({
   return (
     <div
       onClick={() => onSelectProduct?.(product)}
-      className={`bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl overflow-hidden shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group cursor-pointer ${
-        compact ? 'w-[205px] sm:w-[220px] shrink-0 snap-start' : 'w-full'
-      } ${brandMeta.cardBorderHover}`}
+      className={`ecom-card flex flex-col justify-between p-2.5 sm:p-3.5 relative group cursor-pointer ${
+        compact ? 'w-[172px] sm:w-[205px] shrink-0 snap-start' : 'w-full'
+      }`}
     >
+      {/* Top-Left Choice / Offer Badge */}
+      <div className="absolute top-2 left-2 z-10 flex flex-col gap-1 pointer-events-none">
+        {product.catalogMarkerCharacterCount > 0 && (
+          <span className="px-1.5 py-0.5 bg-[#086ac9] text-white text-[9.5px] font-bold rounded-[3px]">
+            {product.catalogMarkerCharacterCount} choices
+          </span>
+        )}
+        {discountPct > 0 && !por && (
+          <span className="px-1.5 py-0.5 bg-[#0a7205] text-white text-[9.5px] font-bold rounded-[3px]">
+            {discountPct}% OFF
+          </span>
+        )}
+      </div>
+
+      {/* Wishlist Heart Button */}
+      {onToggleWishlist && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleWishlist(product);
+          }}
+          aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+          title={isWishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
+          className={`absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full border flex items-center justify-center transition-all hover:scale-110 active:scale-90 cursor-pointer shadow-2xs ${
+            isWishlisted
+              ? 'bg-[#fae0e1] border-[#d9232d]/40 text-[#d9232d]'
+              : 'bg-white/95 border-[#efeff4] text-[#979797] hover:text-[#d9232d]'
+          }`}
+        >
+          <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-[#d9232d]' : ''}`} />
+        </button>
+      )}
+
       <div>
-        <div className="w-full h-28 sm:h-40 bg-white relative overflow-hidden border-b border-slate-100 flex items-center justify-center p-2 sm:p-3">
+        {/* Product Image Stage */}
+        <div className="card-stage-sheen h-[125px] sm:h-[150px] flex items-center justify-center mb-2.5 pt-2 rounded-[6px] overflow-hidden bg-[radial-gradient(circle_at_center,#f8fafc_0%,#ffffff_78%)]">
           <SmartImage
             src={cardImage}
             fallbackSrc={product.imageSource}
             alt={product.catalogTitle || product.title}
-            loading="lazy"
-            className="max-h-full max-w-full object-contain block mx-auto group-hover:scale-105 transition-transform duration-200"
+            loading={eagerImage ? 'eager' : 'lazy'}
+            decoding="async"
+            className="ecom-card-img max-h-[115px] sm:max-h-[140px] max-w-[155px] w-auto h-auto object-contain group-hover:-rotate-1"
           />
-
-          <div className="absolute top-2 left-2 flex flex-col gap-1 z-10 pointer-events-none">
-            {product.catalogMarkerCharacterCount > 0 && (
-              <span className="px-1.5 py-0.5 bg-indigo-600 text-white text-[9.5px] font-black rounded shadow-2xs">
-                {product.catalogMarkerCharacterCount} choices
-              </span>
-            )}
-            {discountPct > 0 && !por && (
-              <span className="px-1.5 py-0.5 bg-emerald-600 text-white text-[9.5px] font-black rounded shadow-2xs">
-                {discountPct}% OFF
-              </span>
-            )}
-          </div>
-
-          {onToggleWishlist && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleWishlist(product);
-              }}
-              aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-              title={isWishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
-              className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-2xs ${
-                isWishlisted
-                  ? 'bg-red-50 border-[#C9252C]/40 text-[#C9252C]'
-                  : 'bg-white/95 border-slate-200 text-slate-400 hover:text-[#C9252C] hover:border-[#C9252C]/30'
-              }`}
-            >
-              <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-[#C9252C]' : ''}`} />
-            </button>
-          )}
         </div>
 
-        <div className="px-2.5 sm:px-3 pt-2 sm:pt-2.5 pb-1.5 space-y-1.5">
-          <div className="flex items-center justify-between gap-1 text-[10px]">
-            <span className="font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 truncate max-w-[85px] sm:max-w-[95px]">
-              {product.make}
-            </span>
-            <span
-              className={`inline-flex items-center gap-0.5 font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
-                isExStock ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
-              }`}
-            >
-              {product.stockStatus || 'Ex-Stock'}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 text-[10px] sm:text-[10.5px] text-slate-500 font-medium border-b border-slate-100 pb-1">
-            <span className="truncate max-w-full">
-              {product.catalogMarkerGroup ? 'Profile:' : 'Part:'}{' '}
-              <strong className="text-slate-900 font-mono font-bold">
-                {product.catalogMarkerGroup ? product.manufacturerVariantName : product.partNo}
-              </strong>
-            </span>
-            <span className="shrink-0">
-              MOQ: <strong className="text-slate-900 font-bold">{product.moq || 1}</strong>
-            </span>
-          </div>
-
-          <h4
-            className="text-xs font-bold text-slate-900 group-hover:text-[#C9252C] transition-colors leading-snug line-clamp-2 min-h-[32px]"
-            title={product.catalogTitle || product.title}
+        {/* Stock & MOQ Status Row */}
+        <div className="flex items-center justify-between gap-1.5 min-h-[20px] mb-1.5 text-[10.5px]">
+          <span
+            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[3px] font-semibold leading-none ${
+              isExStock ? 'bg-[#f6fff5] text-[#0a7205]' : 'bg-[#ffebe0] text-[#f5681e]'
+            }`}
           >
-            {product.catalogTitle || product.title}
-          </h4>
-
-          {specChips.length > 0 && (
-            <div className="flex flex-wrap gap-1 pt-0.5">
-              {specChips.map((chip) => (
-                <span
-                  key={chip}
-                  className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200/70 truncate max-w-full sm:max-w-[115px]"
-                >
-                  {chip}
-                </span>
-              ))}
-            </div>
-          )}
+            {isExStock && <Zap className="w-2.5 h-2.5 fill-current" />}
+            <span>{product.stockStatus || 'Ex-Stock'}</span>
+          </span>
+          <span className="text-[#6f6f6f] font-medium shrink-0">
+            MOQ: {product.moq || 1} {uomLabel}
+          </span>
         </div>
+
+        {/* Product Title */}
+        <h4
+          title={product.catalogTitle || product.title}
+          className="text-[12.5px] sm:text-[13px] leading-[1.38] text-[#3c3c3c] group-hover:text-[#086ac9] line-clamp-2 min-h-[35px] mb-1 font-medium transition-colors"
+        >
+          {product.catalogTitle || product.title}
+        </h4>
+
+        {/* Brand & Part No */}
+        <div className="text-[11px] sm:text-[11.5px] text-[#6f6f6f] mb-1.5 truncate">
+          By <span className="font-medium text-[#3c3c3c]">{product.make}</span> ·{' '}
+          <span className="font-mono">#{displayPartNo}</span>
+        </div>
+
+        {/* Key Specs */}
+        {specChips.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-2">
+            {specChips.map((chip) => (
+              <span
+                key={chip}
+                className="text-[10px] font-medium px-1.5 py-0.5 rounded-[3px] bg-[#f9f9fb] text-[#6f6f6f] border border-[#efeff4] truncate max-w-full sm:max-w-[115px]"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="px-2.5 sm:px-3 pb-2.5 sm:pb-3 pt-2 mt-1 border-t border-slate-100 space-y-2">
-        <div>
-          {por ? (
-            <div className="min-h-[32px] flex flex-col justify-center">
-              <span className="text-xs font-extrabold text-slate-800">Price on Request</span>
-              <span className="text-[10px] text-slate-500">Custom quote per {uomLabel}</span>
-            </div>
-          ) : (
-            <div className="min-h-[32px]">
-              <div className="flex items-baseline gap-1 flex-wrap">
-                <span className="text-[15px] font-black text-slate-950 font-mono tabular-nums">
-                  {formatINR(netPrice)}
-                </span>
-                <span className="text-[10px] text-slate-500 font-medium">/{uomLabel}</span>
-                {discountPct > 0 && (
-                  <span className="text-[10px] text-slate-400 line-through font-mono ml-0.5">
+      {/* Pricing & Signature Outlined E-Commerce CTA */}
+      <div className="pt-1.5 border-t border-[#efeff4]">
+        {por ? (
+          <div className="min-h-[38px] flex flex-col justify-center">
+            <span className="text-[13.5px] font-bold text-[#3c3c3c]">Price on Request</span>
+            <span className="text-[10.5px] text-[#6f6f6f]">Request quote per {uomLabel}</span>
+          </div>
+        ) : (
+          <div className="min-h-[38px] space-y-0.5">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-[15px] sm:text-[16px] font-bold text-[#3c3c3c] tabular-nums">
+                {formatINR(netPrice)}
+              </span>
+              {discountPct > 0 && (
+                <>
+                  <span className="text-[11px] text-[#979797] line-through tabular-nums">
                     {formatINR(product.listPrice)}
                   </span>
-                )}
-              </div>
-              <div className="text-[9.5px] text-slate-500 font-medium">+ 18% GST extra</div>
+                  <span className="text-[11px] font-bold text-[#0a7205]">{discountPct}% OFF</span>
+                </>
+              )}
             </div>
-          )}
-        </div>
+            <div className="text-[10px] text-[#6f6f6f]">+ 18% GST / {uomLabel}</div>
+          </div>
+        )}
 
         <button
           type="button"
@@ -316,12 +306,11 @@ export default function ProductCard({
             if (product.catalogMarkerGroup) onSelectProduct?.(product);
             else onAddToCart?.(product, product.moq || 1);
           }}
-          className="w-full py-1.5 sm:py-2 px-2 sm:px-2.5 text-white rounded-lg text-[11px] sm:text-[11.5px] font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all shadow-2xs hover:opacity-95 cursor-pointer active:scale-[0.98] whitespace-nowrap"
-          style={{ backgroundColor: primaryColor }}
+          className="mt-2.5 w-full py-1.5 px-2 rounded-[4px] border border-[#d9232d] text-[#d9232d] bg-white group-hover:bg-[#d9232d] group-hover:text-white active:scale-[0.98] text-[11px] sm:text-[12px] font-semibold uppercase flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer whitespace-nowrap shadow-2xs"
         >
           <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
           {product.catalogMarkerGroup ? (
-            <span>Choose Character</span>
+            <span>Choose Char</span>
           ) : (
             <>
               <span className="sm:hidden">Add to Quote</span>

@@ -15,7 +15,8 @@ import {
   Menu,
   ClipboardList,
   ArrowRight,
-  Layers
+  Layers,
+  MapPin
 } from 'lucide-react';
 import { companyInfo as defaultCompanyInfo, initialBrandCategories } from '../data/brandCategories';
 import { formatINR } from '../utils/formatters';
@@ -86,11 +87,28 @@ export default function Header({
   const searchContainerMobileRef = useRef(null);
   const accountMenuRef = useRef(null);
   const prevCartRef = useRef({ count: cartCount, total: cartTotal });
+  const scrollProgressRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    let rafId = null;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const y = window.scrollY;
+        setScrolled(y > 36);
+        if (scrollProgressRef.current) {
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+          scrollProgressRef.current.style.transform = `scaleX(${pct})`;
+        }
+      });
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -140,17 +158,17 @@ export default function Header({
     const qLower = q.toLowerCase();
 
     const matchingBrands = Object.values(BRAND_META).filter(
-      (b) => b.makeName.toLowerCase().includes(qLower) || b.shortName.toLowerCase().includes(qLower) || b.tagline.toLowerCase().includes(qLower)
+      (b) =>
+        b.makeName.toLowerCase().includes(qLower) ||
+        b.shortName.toLowerCase().includes(qLower) ||
+        b.tagline.toLowerCase().includes(qLower)
     );
 
     const matchingCategories = [];
     Object.entries(brandCategories || initialBrandCategories).forEach(([bKey, list]) => {
       if (scopeBrandFilter !== 'all' && scopeBrandFilter !== bKey) return;
       (list || []).forEach((cat) => {
-        if (
-          cat.name.toLowerCase().includes(qLower) ||
-          (cat.title && cat.title.toLowerCase().includes(qLower))
-        ) {
+        if (cat.name.toLowerCase().includes(qLower) || (cat.title && cat.title.toLowerCase().includes(qLower))) {
           matchingCategories.push({
             brandId: bKey,
             brandName: BRAND_META[bKey]?.makeName || bKey,
@@ -167,9 +185,7 @@ export default function Header({
       return matchesEnhancedQuery(item, q);
     });
 
-    const ranked = [...matchedAll]
-      .sort((a, b) => scoreProductSearch(b, q) - scoreProductSearch(a, q))
-      .slice(0, 6);
+    const ranked = [...matchedAll].sort((a, b) => scoreProductSearch(b, q) - scoreProductSearch(a, q)).slice(0, 6);
 
     const groupSet = new Map();
     for (const item of matchedAll) {
@@ -229,13 +245,13 @@ export default function Header({
     const trimmed = (searchQuery || '').trim();
 
     return (
-      <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-[0_14px_38px_-10px_rgba(15,23,42,0.22)] z-50 overflow-hidden animate-fadeIn max-h-[470px] overflow-y-auto">
+      <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-[#e3e3e3] rounded-b-[8px] shadow-[0_4px_18px_rgba(0,0,0,0.16)] z-50 overflow-hidden animate-fadeIn max-h-[460px] overflow-y-auto">
         {!trimmed ? (
           <div className="p-4 space-y-4">
             {recentSearches.length > 0 && (
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6f6f6f]">
                     Recent Searches
                   </span>
                   <button
@@ -245,12 +261,12 @@ export default function Header({
                       setRecentSearches([]);
                       localStorage.removeItem('skc_recent_searches');
                     }}
-                    className="text-[11px] font-bold text-[#C9252C] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#d9232d] hover:underline cursor-pointer"
                   >
                     Clear
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {recentSearches.map((term) => (
                     <button
                       key={term}
@@ -259,9 +275,9 @@ export default function Header({
                         e.preventDefault();
                         triggerFullSearch(term);
                       }}
-                      className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-slate-50 hover:bg-red-50 text-slate-700 hover:text-[#C9252C] border border-slate-200 rounded-lg cursor-pointer transition-colors"
+                      className="flex items-center gap-1.5 px-2.5 py-1 text-[12px] bg-[#f9f9fb] hover:bg-[#fae0e1] hover:text-[#d9232d] text-[#3c3c3c] border border-[#e3e3e3] rounded cursor-pointer transition-colors"
                     >
-                      <Clock className="w-3 h-3 text-slate-400" />
+                      <Clock className="w-3 h-3 text-[#6f6f6f]" />
                       <span>{term}</span>
                     </button>
                   ))}
@@ -270,10 +286,10 @@ export default function Header({
             )}
 
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#6f6f6f] mb-2">
                 Popular Electrical &amp; Cable Searches
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {POPULAR_ELECTRICAL_SEARCHES.map((term) => (
                   <button
                     key={term}
@@ -282,7 +298,7 @@ export default function Header({
                       e.preventDefault();
                       triggerFullSearch(term);
                     }}
-                    className="px-2.5 py-1 text-xs font-medium bg-slate-100/90 hover:bg-red-50 hover:text-[#C9252C] text-slate-700 rounded-lg transition-colors cursor-pointer"
+                    className="px-3 py-1.5 text-[12px] bg-[#efeff4] hover:bg-[#fae0e1] hover:text-[#d9232d] text-[#3c3c3c] rounded transition-colors cursor-pointer"
                   >
                     {term}
                   </button>
@@ -291,13 +307,13 @@ export default function Header({
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#efeff4]">
             {suggestions.brands.length > 0 && (
-              <div className="p-3 bg-slate-50/50">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 px-1">
+              <div className="p-3 bg-[#f9f9fb]">
+                <div className="text-[11px] font-semibold uppercase text-[#6f6f6f] mb-1.5 px-1">
                   Authorized Brands
                 </div>
-                <div className="flex flex-wrap gap-1.5 px-1">
+                <div className="flex flex-wrap gap-2 px-1">
                   {suggestions.brands.map((br) => (
                     <button
                       key={br.id}
@@ -307,12 +323,9 @@ export default function Header({
                         setSearchFocused(false);
                         setSelectedCategory(br.id);
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold bg-white border border-slate-200 hover:border-[#C9252C] hover:text-[#C9252C] rounded-lg cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] font-semibold bg-white border border-[#e3e3e3] hover:border-[#d9232d] hover:text-[#d9232d] rounded cursor-pointer transition-colors"
                     >
-                      <span
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: br.primaryColor }}
-                      />
+                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: br.primaryColor }} />
                       <span>{br.makeName} Store</span>
                     </button>
                   ))}
@@ -321,10 +334,8 @@ export default function Header({
             )}
 
             {suggestions.categories.length > 0 && (
-              <div className="p-2.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1 px-1.5">
-                  Matching Categories
-                </div>
+              <div className="p-3">
+                <div className="text-[11px] font-semibold uppercase text-[#6f6f6f] mb-1 px-1">Categories</div>
                 {suggestions.categories.map((cat) => (
                   <button
                     key={`${cat.brandId}-${cat.id}`}
@@ -334,24 +345,24 @@ export default function Header({
                       setSearchFocused(false);
                       onSelectBrandCategory?.(cat.brandId, cat.id);
                     }}
-                    className="w-full flex items-center justify-between px-2 py-1.5 text-xs hover:bg-slate-50 rounded-lg text-slate-700 cursor-pointer"
+                    className="w-full flex items-center justify-between px-2 py-1.5 text-[13px] hover:bg-[#f9f9fb] rounded text-[#3c3c3c] cursor-pointer"
                   >
                     <span>
-                      <strong className="text-slate-900">{cat.name}</strong>{' '}
-                      <span className="text-slate-400">in {cat.brandName}</span>
+                      in <strong className="text-[#d9232d]">{cat.name}</strong>{' '}
+                      <span className="text-[11px] text-[#6f6f6f]">({cat.brandName})</span>
                     </span>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronRight className="w-4 h-4 text-[#979797]" />
                   </button>
                 ))}
               </div>
             )}
 
             {suggestions.groups.length > 0 && (
-              <div className="p-2.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1 px-1.5">
+              <div className="p-3">
+                <div className="text-[11px] font-semibold uppercase text-[#6f6f6f] mb-1.5 px-1">
                   Product Series
                 </div>
-                <div className="flex flex-wrap gap-1.5 px-1.5">
+                <div className="flex flex-wrap gap-1.5 px-1">
                   {suggestions.groups.map((grp) => (
                     <button
                       key={grp.name}
@@ -360,9 +371,9 @@ export default function Header({
                         e.preventDefault();
                         triggerFullSearch(grp.name);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-slate-50 hover:bg-red-50 text-slate-700 hover:text-[#C9252C] border border-slate-200 rounded-md cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] font-medium bg-[#efeff4] hover:bg-[#fae0e1] text-[#3c3c3c] hover:text-[#d9232d] rounded cursor-pointer"
                     >
-                      <Layers className="w-3 h-3 text-slate-400" />
+                      <Layers className="w-3 h-3 text-[#6f6f6f]" />
                       <span>{grp.name}</span>
                     </button>
                   ))}
@@ -370,18 +381,18 @@ export default function Header({
               </div>
             )}
 
-            <div className="p-2.5">
-              <div className="flex items-center justify-between px-1.5 mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="p-3">
+              <div className="flex items-center justify-between px-1 mb-1.5">
+                <span className="text-[11px] font-semibold uppercase text-[#6f6f6f]">
                   Matching Products ({suggestions.totalMatches})
                 </span>
                 {suggestions.totalMatches > 0 && (
-                  <span className="text-[10px] text-slate-400">Press Enter for all results</span>
+                  <span className="text-[11px] text-[#979797]">Press Enter for all results</span>
                 )}
               </div>
 
               {suggestions.products.length > 0 ? (
-                <div className="divide-y divide-slate-100">
+                <div className="space-y-1">
                   {suggestions.products.map((item) => {
                     const por = isPriceOnRequest(item);
                     const net = getNetPrice(item);
@@ -393,38 +404,34 @@ export default function Header({
                           e.preventDefault();
                           handlePickResult(item);
                         }}
-                        className={`w-full text-left hover:bg-slate-50 flex items-center gap-3 rounded-lg transition-colors cursor-pointer ${
-                          isMobile ? 'px-2 py-2.5' : 'px-2.5 py-2'
+                        className={`w-full text-left hover:bg-[#f9f9fb] flex items-center gap-3 rounded transition-colors cursor-pointer ${
+                          isMobile ? 'p-2' : 'p-2'
                         }`}
                       >
                         <SmartImage
                           src={resolveProductImage(item)}
                           fallbackSrc={item.imageSource}
                           alt={item.title}
-                          className="w-10 h-10 object-contain rounded-lg border border-slate-100 bg-white p-0.5 shrink-0"
+                          className="w-10 h-10 object-contain rounded border border-[#efeff4] bg-white p-0.5 shrink-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
-                              {item.make}
-                            </span>
-                            <span className="text-[11px] font-mono font-bold text-slate-500">
-                              #{item.partNo}
-                            </span>
+                          <div className="text-[13px] font-medium text-[#3c3c3c] line-clamp-1">{item.title}</div>
+                          <div className="flex items-center gap-2 text-[11px] text-[#6f6f6f] flex-wrap mt-0.5">
+                            <span>By {item.make}</span>
+                            <span className="font-mono font-semibold text-[#3c3c3c]">#{item.partNo}</span>
                             {item.stockStatus && (
-                              <span className="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                              <span className="text-[10px] font-semibold text-[#0a7205] bg-[#f6fff5] px-1.5 py-0.5 rounded">
                                 {item.stockStatus}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs font-bold text-slate-900 truncate mt-0.5">{item.title}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-xs font-black text-[#C9252C] font-mono block">
+                          <span className="text-[13px] font-bold text-[#3c3c3c] block">
                             {por ? 'POR' : formatINR(net)}
                           </span>
                           {!por && (
-                            <span className="text-[10px] text-slate-400">/{item.uom || 'M'}</span>
+                            <span className="text-[10px] text-[#6f6f6f]">/{item.uom || 'M'}</span>
                           )}
                         </div>
                       </button>
@@ -433,7 +440,7 @@ export default function Header({
                 </div>
               ) : (
                 <div className="px-2 py-4 text-center space-y-2">
-                  <p className="text-xs text-slate-600 font-medium">
+                  <p className="text-[13px] text-[#6f6f6f]">
                     No direct matches found for &quot;{searchQuery}&quot;.
                   </p>
                   <button
@@ -442,7 +449,7 @@ export default function Header({
                       e.preventDefault();
                       setSearchQuery('');
                     }}
-                    className="text-xs font-bold text-[#C9252C] hover:underline cursor-pointer"
+                    className="text-[12px] font-semibold text-[#d9232d] hover:underline cursor-pointer"
                   >
                     Clear search query
                   </button>
@@ -456,7 +463,7 @@ export default function Header({
                     e.preventDefault();
                     triggerFullSearch();
                   }}
-                  className="w-full mt-2 py-2 px-3 text-xs font-bold text-[#C9252C] bg-red-50/70 hover:bg-red-50 border border-red-200/70 rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full mt-2.5 py-2 px-3 text-[12px] font-bold text-[#d9232d] bg-[#fae0e1]/50 hover:bg-[#d9232d] hover:text-white rounded-[4px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>
                     View all {suggestions.totalMatches} result{suggestions.totalMatches === 1 ? '' : 's'} for &quot;
@@ -476,123 +483,129 @@ export default function Header({
   const primaryEmail = companyInfo?.emails?.[0] || 'sales@siddhikabel.com';
 
   return (
-    <header className="w-full bg-white border-b border-slate-200 sticky top-0 z-40 shadow-[0_1px_6px_rgba(15,23,42,0.06)] transition-all duration-200 no-print">
+    <header
+      className={`w-full sticky top-0 z-40 transition-all duration-200 no-print border-b ${
+        scrolled
+          ? 'bg-white/95 backdrop-blur-md border-slate-200/90 shadow-[0_6px_22px_-8px_rgba(15,23,42,0.14)]'
+          : 'bg-white border-[#e3e3e3] shadow-[0_1px_4px_rgba(0,0,0,0.05)]'
+      }`}
+    >
+      {/* Slim Corporate Dispatch Strip (Desktop) */}
       <div
-        className={`hidden sm:block bg-[#F7F8FA] text-slate-600 border-b border-slate-200/80 text-[11px] px-3 sm:px-6 md:px-8 overflow-hidden transition-all duration-200 ${
-          scrolled ? 'max-h-0 py-0 opacity-0 border-b-0' : 'max-h-12 py-1.5 opacity-100'
+        className={`hidden sm:block bg-[#f9f9fb] text-[#6f6f6f] border-b border-[#efeff4] text-[11px] px-3 md:px-5 overflow-hidden transition-all duration-200 ${
+          scrolled ? 'max-h-0 py-0 opacity-0 border-b-0' : 'max-h-10 py-1.5 opacity-100'
         }`}
       >
         <div className="max-w-[1440px] mx-auto w-full flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-3 text-slate-600">
+          <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5">
-              <Clock className="w-3 h-3 text-slate-500 shrink-0" />
+              <Clock className="w-3 h-3 text-[#6f6f6f] shrink-0" />
               <span>
                 Mon–Fri: {companyInfo.hours?.monFri || '9:30 am to 6:30 pm'} · Sat:{' '}
                 {companyInfo.hours?.sat || '9:30 am to 5:00 pm'}
               </span>
             </span>
-            <span className="hidden lg:inline text-slate-300">|</span>
-            <span className="hidden lg:inline font-semibold text-slate-700">
-              Authorized Stockist: LAPP · EATON · PARTEX · MENNEKES
+            <span className="hidden lg:inline text-[#c4c4c4]">|</span>
+            <span className="hidden lg:inline font-medium text-[#3c3c3c]">
+              Authorized OEM Stockist: LAPP · EATON · PARTEX · MENNEKES
             </span>
           </div>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onOpenRfq}
-              className="text-slate-700 hover:text-[#C9252C] transition-colors font-semibold cursor-pointer"
+              className="text-[#3c3c3c] hover:text-[#d9232d] transition-colors font-semibold cursor-pointer"
             >
-              Bulk RFQ
+              Bulk BOM Quote
             </button>
-            <span className="text-slate-300">|</span>
-            <button
-              type="button"
-              onClick={onOpenCart}
-              className="text-slate-600 hover:text-[#C9252C] transition-colors font-medium cursor-pointer"
-            >
-              Active Quotation
-            </button>
-            <span className="text-slate-300">|</span>
-            <a
-              href={`mailto:${primaryEmail}`}
-              className="text-slate-600 hover:text-[#C9252C] transition-colors font-medium"
-            >
-              Help Desk
+            <span className="text-[#c4c4c4]">|</span>
+            <a href={`mailto:${primaryEmail}`} className="hover:text-[#d9232d] transition-colors">
+              {primaryEmail}
             </a>
-            <span className="text-slate-300">|</span>
+            <span className="text-[#c4c4c4]">|</span>
             <a
               href={`https://wa.me/91${primaryPhone}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-slate-700 hover:text-emerald-700 font-semibold transition-colors"
+              className="flex items-center gap-1 text-[#0a7205] font-semibold hover:underline"
             >
-              <Phone className="w-3 h-3 text-emerald-600" />
+              <Phone className="w-3 h-3" />
               <span>+91 {primaryPhone}</span>
             </a>
           </div>
         </div>
       </div>
 
-      <div className={`max-w-[1440px] mx-auto w-full px-3 sm:px-6 md:px-8 transition-all duration-200 ${scrolled ? 'py-1.5' : 'py-2.5'}`}>
-        <div className="flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenMobileMenu}
-              className="lg:hidden p-1.5 -ml-1 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-[#C9252C] transition-colors cursor-pointer"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+      {/* Main E-Commerce Header Row */}
+      <div className="max-w-[1440px] mx-auto px-3 md:px-5 py-2 md:py-0 md:h-[62px] flex items-center justify-between gap-2 md:gap-4">
+        {/* Left: Mobile Menu + Brand Logo + Dispatch Hub */}
+        <div className="flex items-center gap-2 md:gap-3.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="lg:hidden p-1.5 -ml-1 text-[#3c3c3c] hover:text-[#d9232d] rounded cursor-pointer"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('home')}
-              className="flex items-center focus:outline-hidden cursor-pointer"
-              title="Siddhi Kabel Corporation Pvt Ltd - Home"
-            >
-              <SmartImage
-                src="/assets/siddhi_logo.png"
-                alt="Siddhi Kabel Corporation Private Limited"
-                className={`w-auto object-contain block transition-all duration-200 ${
-                  scrolled ? 'h-8 sm:h-9' : 'h-8 sm:h-11'
-                }`}
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('home')}
+            className="flex items-center focus:outline-none cursor-pointer min-w-0"
+            title="Siddhi Kabel Corporation Pvt Ltd - Home"
+          >
+            <SmartImage
+              src="/assets/siddhi_logo.png"
+              alt="Siddhi Kabel Corporation Private Limited"
+              className="h-7 sm:h-9 md:h-10 w-auto object-contain block"
+            />
+          </button>
 
-          <div ref={searchContainerDesktopRef} className="hidden md:flex flex-1 max-w-2xl mx-2 lg:mx-4 relative">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                triggerFullSearch();
-              }}
-              className="w-full h-11 flex items-center border border-slate-300 bg-[#F3F4F6]/90 hover:bg-white hover:border-slate-400 focus-within:bg-white focus-within:border-[#C9252C] focus-within:ring-2 focus-within:ring-[#C9252C]/15 rounded-lg overflow-hidden shadow-2xs transition-all duration-150"
-            >
-              <select
-                value={scopeBrandFilter}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSelectedCategory(val);
-                  if (['lapp', 'eaton', 'partex', 'mennekes', 'allied'].includes(val)) {
-                    // Keep user on search or navigate when selecting brand scope
-                  }
-                }}
-                aria-label="Filter search by brand"
-                className="h-full max-w-[118px] lg:max-w-[155px] truncate text-xs text-slate-700 bg-slate-100/80 hover:bg-slate-200/60 px-2.5 lg:px-3 border-r border-slate-200 focus:outline-hidden cursor-pointer font-semibold transition-colors shrink-0"
-              >
-                <option value="all">All Brands</option>
-                <option value="lapp">LAPP Cables</option>
-                <option value="eaton">Eaton Switchgear</option>
-                <option value="partex">Partex Marking</option>
-                <option value="mennekes">Mennekes Plugs</option>
-                <option value="allied">Allied Products</option>
-              </select>
+          <button
+            type="button"
+            onClick={() => onOpenRfq?.()}
+            className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] border border-transparent hover:border-[#e3e3e3] transition-colors text-left cursor-pointer"
+            title="Bengaluru Central Dispatch Hub"
+          >
+            <MapPin className="w-4 h-4 text-[#d9232d] shrink-0" />
+            <div className="leading-tight">
+              <div className="text-[10.5px] text-[#6f6f6f]">Dispatch Hub · GST Ready</div>
+              <div className="text-[12px] font-semibold text-[#3c3c3c]">
+                {currentUser?.pincode ? `${currentUser.city || 'PIN'} ${currentUser.pincode}` : 'Bengaluru 560085'}
+              </div>
+            </div>
+          </button>
+        </div>
 
+        {/* Center: Search Bar with Scope Filter + Instant Suggestions */}
+        <div ref={searchContainerDesktopRef} className="hidden md:flex flex-1 max-w-[650px] relative">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              triggerFullSearch();
+            }}
+            className="flex items-center w-full"
+          >
+            <select
+              value={scopeBrandFilter}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              aria-label="Filter search by brand"
+              className="h-[40px] max-w-[96px] lg:max-w-[128px] text-[12px] text-[#3c3c3c] bg-[#e6e6ec] hover:bg-[#dddde4] px-2 lg:px-2.5 border-r border-[#d4d4dc] rounded-l-[6px] focus:outline-none cursor-pointer font-semibold shrink-0"
+            >
+              <option value="all">All Brands</option>
+              <option value="lapp">LAPP Cables</option>
+              <option value="eaton">Eaton Switchgear</option>
+              <option value="partex">Partex Marking</option>
+              <option value="mennekes">Mennekes Plugs</option>
+              <option value="allied">Allied Products</option>
+            </select>
+
+            <div className="relative flex-1">
               <input
                 ref={desktopInputRef}
                 type="text"
-                placeholder="Search cables, part no (e.g. 1119404, 4G2.5, DILM32), switchgear, plugs..."
+                placeholder="Search Product, Part No (e.g. 1119404, 4G2.5), Brand..."
                 value={searchQuery}
                 onFocus={() => setSearchFocused(true)}
                 onChange={(e) => {
@@ -603,9 +616,8 @@ export default function Header({
                   if (e.key === 'Escape') setSearchFocused(false);
                 }}
                 aria-label="Search products"
-                className="w-full px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-hidden bg-transparent"
+                className="w-full h-[40px] pl-3.5 pr-9 text-[13px] bg-[#efeff4] text-[#3c3c3c] placeholder-[#6f6f6f] border border-transparent focus:bg-white focus:border-[#d9232d] focus:outline-none transition-colors"
               />
-
               {searchQuery && (
                 <button
                   type="button"
@@ -613,293 +625,285 @@ export default function Header({
                     setSearchQuery('');
                     desktopInputRef.current?.focus();
                   }}
-                  className="p-1.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6f6f6f] hover:text-[#3c3c3c] cursor-pointer"
                   aria-label="Clear search"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
-
-              <button
-                type="submit"
-                className="h-full bg-[#C9252C] hover:bg-[#A31B21] text-white px-4 lg:px-5 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0 font-bold text-xs"
-                aria-label="Search catalog"
-              >
-                <Search className="w-4 h-4" />
-                <span className="hidden xl:inline">Search</span>
-              </button>
-            </form>
-            {renderSuggestionsDropdown(false)}
-          </div>
-
-          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenRfq}
-              className="hidden xl:flex items-center gap-1.5 h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-[#C9252C]/40 text-slate-700 hover:text-[#C9252C] text-xs font-bold transition-colors cursor-pointer"
-              title="Submit Bulk Enquiry / Request for Quotation"
-            >
-              <ClipboardList className="w-4 h-4 text-[#C9252C]" />
-              <span>Bulk RFQ</span>
-            </button>
-
-            <div ref={accountMenuRef} className="relative">
-              {currentAdmin ? (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="flex items-center gap-2 text-left p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-xs shadow-2xs">
-                      <ShieldCheck className="w-4 h-4" />
-                    </div>
-                    <div className="hidden lg:flex flex-col">
-                      <span className="text-xs font-bold text-slate-900 leading-tight max-w-[120px] truncate">
-                        {currentAdmin.name}
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-500 leading-none">Staff Account</span>
-                    </div>
-                    <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-slate-500" />
-                  </button>
-                  {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-fadeIn">
-                      <div className="px-4 py-2 border-b border-slate-100">
-                        <p className="text-xs font-bold text-slate-900">{currentAdmin.name}</p>
-                        <p className="text-[11px] text-slate-500">{currentAdmin.email}</p>
-                        <span className="inline-block mt-1 px-1.5 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-semibold rounded uppercase">
-                          {currentAdmin.role === 'super_admin' ? 'Super Admin' : 'Admin'}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onOpenAdmin?.();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-semibold cursor-pointer"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#C9252C]" />
-                        Open Admin Portal
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onOpenWishlist?.();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
-                      >
-                        <Heart className="w-3.5 h-3.5 text-slate-500" />
-                        Saved Wishlist ({wishlistCount})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onLogout();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2 font-medium cursor-pointer border-t border-slate-100 mt-1"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        Logout
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : currentUser ? (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="flex items-center gap-2 text-left p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-red-100 text-[#C9252C] font-bold flex items-center justify-center text-xs">
-                      {currentUser.companyName ? currentUser.companyName.charAt(0) : 'C'}
-                    </div>
-                    <div className="hidden lg:flex flex-col">
-                      <span className="text-xs font-bold text-slate-900 leading-tight max-w-[125px] truncate">
-                        {currentUser.companyName}
-                      </span>
-                      <span className="text-[10px] font-bold text-[#C9252C] leading-none">{currentUser.id}</span>
-                    </div>
-                    <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-slate-500" />
-                  </button>
-                  {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-fadeIn">
-                      <div className="px-4 py-2 border-b border-slate-100">
-                        <p className="text-xs font-bold text-slate-800">{currentUser.companyName}</p>
-                        <p className="text-[11px] text-slate-500">{currentUser.email}</p>
-                        <span className="inline-block mt-1 px-1.5 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-semibold rounded">
-                          ID: {currentUser.id}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onOpenAccount?.();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium cursor-pointer"
-                      >
-                        <User className="w-3.5 h-3.5 text-slate-500" />
-                        My Account &amp; History
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onOpenCart();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium cursor-pointer"
-                      >
-                        <FileText className="w-3.5 h-3.5 text-[#C9252C]" />
-                        Active Quotation ({cartCount})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onOpenWishlist?.();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium cursor-pointer"
-                      >
-                        <Heart className="w-3.5 h-3.5 text-[#C9252C]" />
-                        Saved Wishlist ({wishlistCount})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onOpenRfq?.();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium cursor-pointer"
-                      >
-                        <ClipboardList className="w-3.5 h-3.5 text-slate-500" />
-                        Bulk Enquiry (RFQ)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          onLogout();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2 font-medium cursor-pointer border-t border-slate-100 mt-1"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        Logout
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('customer')}
-                  className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer"
-                >
-                  <div className="w-8 h-8 rounded-full border border-slate-300 flex items-center justify-center text-slate-600 group-hover:border-[#C9252C] group-hover:text-[#C9252C]">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <div className="hidden lg:flex flex-col text-left">
-                    <span className="text-[10px] text-slate-500 leading-tight">Login / Signup</span>
-                    <span className="text-xs font-bold text-slate-900 leading-tight">My Account</span>
-                  </div>
-                </button>
-              )}
             </div>
 
             <button
-              type="button"
-              onClick={onOpenWishlist}
-              className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-[#C9252C] hover:border-[#C9252C]/40 hover:bg-red-50/40 transition-colors cursor-pointer"
-              title={`Wishlist (${wishlistCount})`}
-              aria-label="Open Wishlist"
-            >
-              <Heart className={`w-4 h-4 ${wishlistCount > 0 ? 'text-[#C9252C]' : ''}`} />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-slate-900 text-white text-[10px] font-bold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center ring-2 ring-white">
-                  {wishlistCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenCart}
-              className={`flex h-9 sm:h-11 w-9 sm:w-auto items-center justify-center sm:justify-start border text-slate-900 px-0 sm:px-3.5 py-1.5 rounded-xl transition-all duration-300 shadow-2xs hover:shadow-xs group cursor-pointer ${
-                cartPulse
-                  ? 'scale-105 bg-red-50 border-[#C9252C] ring-4 ring-[#C9252C]/15'
-                  : 'bg-[#FAF3EB] hover:bg-[#F3E7D8] border-[#E8DAC8]'
-              }`}
-              title="View Quotation Cart"
-              aria-label="Open Quotation Cart"
-            >
-              <div className="relative flex items-center justify-center w-8 h-8 sm:mr-2 shrink-0">
-                <ShoppingCart
-                  className={`w-5 h-5 text-[#C9252C] transition-transform duration-300 ${
-                    cartPulse ? 'scale-110' : ''
-                  }`}
-                />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -left-1 bg-[#C9252C] text-white text-[10px] font-bold h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center ring-2 ring-[#FAF3EB] shadow-2xs">
-                    {cartCount}
-                  </span>
-                )}
-              </div>
-              <div className="hidden sm:flex flex-col text-left justify-center">
-                <span className="text-[10px] font-bold text-[#8C4A1A] uppercase tracking-wider leading-none">
-                  QUOTATION
-                </span>
-                <span className="text-xs font-bold text-slate-900 leading-tight mt-0.5 tabular-nums">
-                  {formatINR(cartTotal)}
-                </span>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <div ref={searchContainerMobileRef} className="md:hidden mt-2 relative">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              triggerFullSearch();
-            }}
-            className="flex items-center border border-slate-300 focus-within:border-[#C9252C] rounded-lg overflow-hidden bg-white"
-          >
-            <input
-              ref={mobileInputRef}
-              type="text"
-              placeholder="Search products, part no., brand..."
-              value={searchQuery}
-              onFocus={() => setSearchFocused(true)}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setSearchFocused(true);
-              }}
-              aria-label="Search products"
-              className="w-full h-10 px-3 text-sm focus:outline-hidden"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="p-2 text-slate-400 hover:text-slate-600"
-                aria-label="Clear search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-            <button
               type="submit"
-              aria-label="Search products"
-              className="h-10 w-11 shrink-0 bg-[#C9252C] hover:bg-[#A31B21] text-white flex items-center justify-center"
+              className="btn-shine h-[40px] px-4 bg-[#d9232d] hover:bg-[#be1d26] text-white rounded-r-[6px] flex items-center justify-center cursor-pointer shrink-0"
+              aria-label="Search"
             >
               <Search className="w-4 h-4" />
             </button>
           </form>
-          {renderSuggestionsDropdown(true)}
+          {renderSuggestionsDropdown(false)}
         </div>
+
+        {/* Right: E-Commerce Account, Bulk RFQ, Wishlist & Quotation Cart */}
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-3.5 shrink-0">
+          {/* Account Dropdown */}
+          <div ref={accountMenuRef} className="relative">
+            {currentAdmin ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  className="flex items-center gap-1.5 px-2 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4 text-[#d9232d]" />
+                  <span className="hidden lg:inline text-[12px] font-semibold max-w-[110px] truncate">
+                    {currentAdmin.name}
+                  </span>
+                  <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-[#6f6f6f]" />
+                </button>
+                {dropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-60 bg-white rounded-[8px] shadow-[0_4px_18px_rgba(0,0,0,0.16)] border border-[#e3e3e3] py-1.5 z-50 animate-fadeIn">
+                    <div className="px-4 py-2 border-b border-[#efeff4]">
+                      <p className="text-[13px] font-bold text-[#3c3c3c]">{currentAdmin.name}</p>
+                      <p className="text-[11px] text-[#6f6f6f]">{currentAdmin.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onOpenAdmin?.();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] font-semibold text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-[#d9232d]" />
+                      Open Admin Portal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onOpenWishlist?.();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
+                    >
+                      <Heart className="w-4 h-4 text-[#6f6f6f]" />
+                      Saved Wishlist ({wishlistCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onLogout();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#d9232d] hover:bg-[#fae0e1]/40 flex items-center gap-2 font-medium cursor-pointer border-t border-[#efeff4] mt-1"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : currentUser ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  className="flex items-center gap-1.5 px-2 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] cursor-pointer"
+                >
+                  <div className="w-7 h-7 rounded-full bg-[#fae0e1] text-[#d9232d] font-bold flex items-center justify-center text-xs shrink-0">
+                    {currentUser.companyName ? currentUser.companyName.charAt(0) : 'B'}
+                  </div>
+                  <div className="hidden lg:flex flex-col text-left">
+                    <span className="text-[11.5px] font-semibold text-[#3c3c3c] leading-tight max-w-[115px] truncate">
+                      {currentUser.companyName}
+                    </span>
+                    <span className="text-[10px] font-medium text-[#0a7205]">{currentUser.id}</span>
+                  </div>
+                  <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-[#6f6f6f]" />
+                </button>
+                {dropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-60 bg-white rounded-[8px] shadow-[0_4px_18px_rgba(0,0,0,0.16)] border border-[#e3e3e3] py-1.5 z-50 animate-fadeIn">
+                    <div className="px-4 py-2 border-b border-[#efeff4]">
+                      <p className="text-[13px] font-bold text-[#3c3c3c]">{currentUser.companyName}</p>
+                      <p className="text-[11px] text-[#6f6f6f]">{currentUser.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onOpenAccount?.();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
+                    >
+                      <User className="w-4 h-4 text-[#6f6f6f]" />
+                      My Account &amp; History
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onOpenCart();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileText className="w-4 h-4 text-[#d9232d]" />
+                      Active Quotation ({cartCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onOpenWishlist?.();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
+                    >
+                      <Heart className="w-4 h-4 text-[#d9232d]" />
+                      Saved Wishlist ({wishlistCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onOpenRfq?.();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
+                    >
+                      <ClipboardList className="w-4 h-4 text-[#6f6f6f]" />
+                      Bulk Enquiry (RFQ)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onLogout();
+                      }}
+                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#d9232d] hover:bg-[#fae0e1]/40 flex items-center gap-2 font-medium cursor-pointer border-t border-[#efeff4] mt-1"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onOpenAuth('customer')}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] hover:text-[#d9232d] transition-colors cursor-pointer"
+              >
+                <User className="w-5 h-5" />
+                <span className="hidden lg:inline text-[12.5px] font-medium">Login Now</span>
+              </button>
+            )}
+          </div>
+
+          {/* Bulk RFQ Quick Link */}
+          <button
+            type="button"
+            onClick={onOpenRfq}
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] hover:text-[#d9232d] text-[12.5px] font-medium transition-colors cursor-pointer"
+            title="Submit Bulk BOM Enquiry / RFQ"
+          >
+            <ClipboardList className="w-4 h-4 text-[#6f6f6f]" />
+            <span>Bulk RFQ</span>
+          </button>
+
+          {/* Wishlist */}
+          <button
+            type="button"
+            onClick={onOpenWishlist}
+            className="relative flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] hover:text-[#d9232d] transition-colors cursor-pointer"
+            title={`Wishlist (${wishlistCount})`}
+            aria-label="Open Wishlist"
+          >
+            <div className="relative">
+              <Heart className={`w-5 h-5 ${wishlistCount > 0 ? 'text-[#d9232d]' : ''}`} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1.5 -right-2 bg-[#3c3c3c] text-white text-[9.5px] font-bold min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center">
+                  {wishlistCount}
+                </span>
+              )}
+            </div>
+            <span className="hidden xl:inline text-[12.5px] font-medium">Wishlist</span>
+          </button>
+
+          {/* Quotation Cart Button */}
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className={`relative flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-[6px] border transition-all duration-200 cursor-pointer group ${
+              cartPulse
+                ? 'bg-[#fae0e1]/60 border-[#d9232d] ring-4 ring-[#d9232d]/15 scale-[1.04]'
+                : 'bg-white border-[#e3e3e3] hover:border-[#d9232d] hover:bg-[#fff8f8] hover:shadow-xs'
+            }`}
+            title="View Quotation Cart"
+            aria-label="Open Quotation Cart"
+          >
+            <div className="relative flex items-center justify-center shrink-0">
+              <ShoppingCart className="w-5 h-5 text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors" />
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-[#d9232d] text-white text-[10px] font-bold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-2xs">
+                  {cartCount}
+                </span>
+              )}
+            </div>
+            <div className="hidden sm:flex flex-col text-left leading-tight">
+              <span className="text-[10px] font-semibold uppercase text-[#6f6f6f]">Quotation</span>
+              <span className="text-[12px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] tabular-nums transition-colors">{formatINR(cartTotal)}</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Search Bar */}
+      <div ref={searchContainerMobileRef} className="md:hidden px-3 pb-2.5 relative">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            triggerFullSearch();
+          }}
+          className="flex items-center"
+        >
+          <input
+            ref={mobileInputRef}
+            type="text"
+            placeholder="Search Product, Part No., Brand..."
+            value={searchQuery}
+            onFocus={() => setSearchFocused(true)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setSearchFocused(true);
+            }}
+            aria-label="Search products"
+            className="w-full h-[38px] pl-3 pr-8 text-[13px] bg-[#efeff4] text-[#3c3c3c] placeholder-[#6f6f6f] rounded-l-[6px] border border-transparent focus:bg-white focus:border-[#d9232d] focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="p-2 text-[#6f6f6f] hover:text-[#3c3c3c]"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            type="submit"
+            aria-label="Search products"
+            className="h-[38px] px-3.5 shrink-0 bg-[#d9232d] hover:bg-[#be1d26] text-white rounded-r-[6px] flex items-center justify-center"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        </form>
+        {renderSuggestionsDropdown(true)}
+      </div>
+
+      {/* Zero-Rerender Scroll Progress Gradient Hairline */}
+      <div className="h-[2px] w-full bg-transparent overflow-hidden pointer-events-none">
+        <div
+          ref={scrollProgressRef}
+          className="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-[#d9232d] via-[#ff5900] to-[#086ac9] transition-transform duration-75"
+        />
       </div>
     </header>
   );

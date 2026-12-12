@@ -288,7 +288,7 @@ export default function QuotationCartPage({
   const savedRevisions = quote.revisions || [];
 
   return (
-    <div className="w-full bg-[#F4F5F7] min-h-screen py-5 px-3 sm:px-6 md:px-8">
+    <div className="w-full bg-[#efeff4] min-h-screen py-5 px-3 md:px-5">
       <div className="max-w-[1440px] mx-auto space-y-4">
         {/* Printable Formal Quotation Header (only visible on Print) */}
         <div className="hidden print:block border-b-2 border-slate-900 pb-4 mb-4">
@@ -359,7 +359,7 @@ export default function QuotationCartPage({
               type="button"
               onClick={() => setShowEnquiryModal(true)}
               disabled={quote.items.length === 0}
-              className="flex items-center gap-1.5 text-xs font-bold bg-[#C9252C] text-white px-4 py-2 rounded-xl hover:bg-[#A31B21] disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+              className="btn-shine flex items-center gap-1.5 text-[12px] font-bold bg-[#d9232d] text-white px-4 py-2 rounded-[4px] hover:bg-[#be1d26] hover:shadow-md active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer uppercase"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Send Enquiry</span>
@@ -907,8 +907,8 @@ export default function QuotationCartPage({
             </div>
 
             {/* Sticky Totals & Enquiry Summary Sidebar */}
-            <div className="xl:col-span-3 space-y-4 xl:sticky xl:top-24">
-              <div className="bg-white border border-slate-200 border-t-4 border-t-[#C9252C] rounded-xl p-5 shadow-xs space-y-3">
+            <div className="xl:col-span-3 space-y-4 xl:sticky xl:top-[78px]">
+              <div className="bg-white border border-[#e3e3e3] border-t-4 border-t-[#d9232d] rounded-[8px] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] space-y-3">
                 <h2 className="text-sm font-black text-slate-950 uppercase tracking-wider pb-2.5 border-b border-slate-100">
                   Quotation Summary
                 </h2>
@@ -950,7 +950,7 @@ export default function QuotationCartPage({
                   <button
                     type="button"
                     onClick={() => setShowEnquiryModal(true)}
-                    className="w-full py-3 px-4 bg-[#C9252C] hover:bg-[#A31B21] text-white text-xs font-extrabold rounded-xl uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
+                    className="btn-shine w-full py-3 px-4 bg-[#d9232d] hover:bg-[#be1d26] text-white text-[12.5px] font-bold rounded-[4px] uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm hover:shadow-md active:scale-[0.98] cursor-pointer transition-all duration-200"
                   >
                     <Send className="w-4 h-4" />
                     <span>Review &amp; Send Enquiry</span>

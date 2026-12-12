@@ -498,33 +498,33 @@ export default function CatalogListingPage({
       : 'All Electrical Cables & Industrial Products';
 
   return (
-    <main className="max-w-[1440px] mx-auto px-3 sm:px-6 md:px-8 py-4 space-y-4">
-      <nav className="flex items-center gap-1.5 text-xs text-slate-500 flex-wrap">
-        <button type="button" onClick={onBackHome} className="hover:text-[#C9252C] font-medium cursor-pointer">
+    <main className="max-w-[1440px] mx-auto px-3 md:px-5 py-4 space-y-4">
+      <nav className="flex items-center gap-1.5 text-[12px] text-[#6f6f6f] flex-wrap">
+        <button type="button" onClick={onBackHome} className="hover:text-[#d9232d] cursor-pointer">
           Home
         </button>
-        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-        <span className="text-slate-900 font-bold">{pageHeading}</span>
+        <ChevronRight className="w-3.5 h-3.5" />
+        <span className="text-[#3c3c3c] font-medium">{pageHeading}</span>
       </nav>
 
       <div className="flex flex-col lg:flex-row gap-4 items-start">
-        <aside className="hidden lg:block w-[265px] shrink-0 bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs sticky top-24 max-h-[calc(100vh-110px)] overflow-y-auto">
+        <aside className="hidden lg:block w-[260px] shrink-0 ecom-section p-4 sticky top-[78px] max-h-[calc(100vh-96px)] overflow-y-auto">
           {FilterPanel}
         </aside>
 
         <div className="flex-1 min-w-0 w-full space-y-3.5">
           {/* Header, Quick Brand Tabs, Sort Bar & View Toggle */}
-          <div className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className="ecom-section p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#efeff4]">
               <div>
-                <h1 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">{pageHeading}</h1>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h1 className="text-[18px] sm:text-[20px] font-bold text-[#3c3c3c] tracking-tight">{pageHeading}</h1>
+                <p className="text-[12px] text-[#6f6f6f] mt-0.5">
                   Showing{' '}
-                  <strong className="text-slate-900">
+                  <strong className="text-[#3c3c3c]">
                     {filteredProducts.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
                     {Math.min(safePage * PAGE_SIZE, filteredProducts.length)}
                   </strong>{' '}
-                  of <strong className="text-slate-900">{filteredProducts.length.toLocaleString('en-IN')}</strong>{' '}
+                  of <strong className="text-[#3c3c3c]">{filteredProducts.length.toLocaleString('en-IN')}</strong>{' '}
                   verified industrial products
                 </p>
               </div>
@@ -533,19 +533,19 @@ export default function CatalogListingPage({
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(true)}
-                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C9252C] text-[#C9252C] text-xs font-bold cursor-pointer"
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#d9232d] text-[#d9232d] text-[12px] font-bold cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Filters</span>
                 </button>
 
-                <div className="flex items-center border border-slate-200 rounded-lg bg-slate-50 p-0.5">
+                <div className="flex items-center border border-[#e3e3e3] rounded-[4px] bg-[#f9f9fb] p-0.5">
                   <button
                     type="button"
                     onClick={() => setViewMode('grid')}
                     aria-label="Grid view"
-                    className={`p-1.5 rounded-md cursor-pointer ${
-                      viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'
+                    className={`p-1.5 rounded-[3px] cursor-pointer ${
+                      viewMode === 'grid' ? 'bg-white text-[#d9232d] shadow-2xs' : 'text-[#6f6f6f]'
                     }`}
                   >
                     <LayoutGrid className="w-4 h-4" />
@@ -554,8 +554,8 @@ export default function CatalogListingPage({
                     type="button"
                     onClick={() => setViewMode('list')}
                     aria-label="List view"
-                    className={`p-1.5 rounded-md cursor-pointer ${
-                      viewMode === 'list' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'
+                    className={`p-1.5 rounded-[3px] cursor-pointer ${
+                      viewMode === 'list' ? 'bg-white text-[#d9232d] shadow-2xs' : 'text-[#6f6f6f]'
                     }`}
                   >
                     <List className="w-4 h-4" />
@@ -618,8 +618,8 @@ export default function CatalogListingPage({
             </div>
 
             {/* Sort Bar */}
-            <div className="flex items-center gap-1.5 pt-2 border-t border-slate-100 overflow-x-auto no-scrollbar text-xs">
-              <span className="font-bold text-slate-600 shrink-0 mr-1">Sort By:</span>
+            <div className="flex items-center gap-1.5 pt-2 border-t border-[#efeff4] overflow-x-auto no-scrollbar text-[12px]">
+              <span className="font-bold text-[#3c3c3c] shrink-0 mr-1">Sort By:</span>
               {SORT_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -628,10 +628,10 @@ export default function CatalogListingPage({
                     setSortBy(opt.id);
                     setPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-lg shrink-0 transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-[4px] shrink-0 transition-colors cursor-pointer ${
                     sortBy === opt.id
-                      ? 'bg-red-50 text-[#C9252C] font-bold border border-red-200/80'
-                      : 'text-slate-700 hover:bg-slate-50 font-medium'
+                      ? 'bg-[#fae0e1]/60 text-[#d9232d] font-bold border border-[#d9232d]/30'
+                      : 'text-[#3c3c3c] hover:bg-[#f9f9fb] font-medium'
                   }`}
                 >
                   {opt.label}
@@ -810,10 +810,10 @@ export default function CatalogListingPage({
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="bg-white rounded-xl border border-slate-200/90 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-              <div className="text-xs text-slate-600">
-                Page <strong className="text-slate-900">{safePage}</strong> of{' '}
-                <strong className="text-slate-900">{totalPages}</strong>
+            <div className="ecom-section p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-[12px] text-[#6f6f6f]">
+                Page <strong className="text-[#3c3c3c]">{safePage}</strong> of{' '}
+                <strong className="text-[#3c3c3c]">{totalPages}</strong>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
@@ -823,7 +823,7 @@ export default function CatalogListingPage({
                     setPage((p) => Math.max(1, p - 1));
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40 hover:border-[#C9252C] hover:text-[#C9252C] flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 rounded-[4px] border border-[#dddde1] text-[12px] font-semibold text-[#3c3c3c] disabled:opacity-40 hover:border-[#d9232d] hover:text-[#d9232d] flex items-center gap-1 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" /> Prev
                 </button>
@@ -837,10 +837,10 @@ export default function CatalogListingPage({
                         setPage(pNum);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className={`w-8 h-8 rounded-lg text-xs font-bold cursor-pointer ${
+                      className={`w-8 h-8 rounded-[4px] text-[12px] font-bold cursor-pointer ${
                         pNum === safePage
-                          ? 'bg-[#C9252C] text-white shadow-xs'
-                          : 'border border-slate-200 text-slate-700 hover:border-[#C9252C]'
+                          ? 'bg-[#d9232d] text-white shadow-2xs'
+                          : 'border border-[#dddde1] text-[#3c3c3c] hover:border-[#d9232d]'
                       }`}
                     >
                       {pNum}
@@ -853,7 +853,7 @@ export default function CatalogListingPage({
                     setPage((p) => Math.min(totalPages, p + 1));
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40 hover:border-[#C9252C] hover:text-[#C9252C] flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 rounded-[4px] border border-[#dddde1] text-[12px] font-semibold text-[#3c3c3c] disabled:opacity-40 hover:border-[#d9232d] hover:text-[#d9232d] flex items-center gap-1 cursor-pointer"
                 >
                   Next <ChevronRight className="w-3.5 h-3.5" />
                 </button>

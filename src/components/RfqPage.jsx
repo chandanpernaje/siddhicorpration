@@ -277,7 +277,7 @@ export default function RfqPage({
 
               <button
                 type="submit"
-                className="w-full h-11 bg-[#C9252C] hover:bg-[#A31B21] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+                className="w-full h-11 bg-[#d9232d] hover:bg-[#be1d26] text-white font-bold text-[12.5px] uppercase tracking-wider rounded-[4px] transition-colors cursor-pointer"
               >
                 Generate Bulk RFQ &amp; Send Options
               </button>

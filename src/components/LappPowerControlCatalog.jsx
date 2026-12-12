@@ -288,9 +288,9 @@ export default function LappPowerControlCatalog({
         })}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs mt-4">
-        <h3 className="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-          <FileText className="w-4 h-4 text-[#FF5900]" />
+      <div className="ecom-section p-4 mt-4 border border-[#efeff4]">
+        <h3 className="text-[14px] font-bold text-[#3c3c3c] mb-3 flex items-center gap-2">
+          <FileText className="w-4 h-4 text-[#d9232d]" />
           <span>Technical Comparison • Lapp Control Cable Sub-Groups</span>
         </h3>
         <div className="overflow-x-auto">

@@ -1,448 +1,501 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  BRAND_META,
+  resolveBrandId,
+  doesProductMatchCategory,
+  getCategoryThumbnail
+} from '../utils/productHelpers';
 import SmartImage from './SmartImage';
+import ProductCard from './ProductCard';
+import useReveal from '../hooks/useReveal';
 
-const LAPP_CARDS = [
-  {
-    title: 'ÖLFLEX®',
-    subtitle: 'Power and control cables',
-    desc: 'Flexible, oil-resistant cables for power and control signals in machines, production lines, and automation.',
-    usedIn: 'Machine tools, conveyors, robotics, panels',
-    img: '/assets/products/hd_lapp_1.png',
-    categoryId: 'power-and-control-cables'
-  },
-  {
-    title: 'UNITRONIC®',
-    subtitle: 'Data & Communication',
-    desc: 'Shielded and unshielded cables for fast, interference-free data transmission per DIN 47100 colour code.',
-    usedIn: 'Industrial networks, PLC and sensor wiring',
-    img: '/assets/products/hd_lapp_2.png',
-    categoryId: 'data-communication-systems'
-  },
-  {
-    title: 'SKINTOP®',
-    subtitle: 'Cable glands and lock nuts',
-    desc: 'Cable glands that seal entries, hold cables firmly, and protect enclosures against dust, water, and strain.',
-    usedIn: 'Control boxes, junction boxes, machine housings',
-    img: '/assets/products/hd_lapp_3.png',
-    categoryId: 'cable-glands-and-nuts'
-  },
-  {
-    title: 'SILVYN®',
-    subtitle: 'Rill conduits, supplied in rolls',
-    desc: 'Corrugated flexible conduit protecting cables from abrasion, dust, impact, and bending; easy to cut and route.',
-    usedIn: 'Cable routing in machines, panels and plants',
-    img: '/assets/products/hd_lapp_4.png',
-    categoryId: 'cable-protective'
-  },
-  {
-    title: 'ÖLFLEX® UNIPLUS',
-    subtitle: 'Control cabinet single cores',
-    desc: 'Single-core flexible wires for control cabinets and switchgear, available in multiple colours for easy ID.',
-    usedIn: 'Control panels, switchboards, motor starters',
-    img: '/assets/products/hd_lapp_5.png',
-    categoryId: 'cabinet-single-core'
-  },
-  {
-    title: 'ÖLFLEX® UNIPLUS INFRA',
-    subtitle: 'Domestic and housing wiring',
-    desc: 'ISI-marked 1100V FRLS PVC wires that emit less smoke in fire and pull smoothly through building conduits.',
-    usedIn: 'Homes, apartments, offices, shops',
-    img: '/assets/products/hd_lapp_6.png',
-    categoryId: 'domestic-housing-wire'
-  }
-];
+function SpotlightCarousel({ items = [], renderItem }) {
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const nudgeRafRef = useRef(null);
+  const resumeTimerRef = useRef(null);
+  const draggedAtRef = useRef(0);
+  const touchStateRef = useRef(null);
+  const [isTouchPaused, setIsTouchPaused] = useState(false);
 
-const EATON_CARDS = [
-  {
-    title: 'Contactors',
-    subtitle: 'Motor and load switching',
-    desc: 'Electrically operated switches that start and stop motors and heavy loads from a control signal. Used with overload relays to build motor starters.',
-    usedIn: 'Pumps, compressors, fans, conveyors',
-    img: '/assets/products/eaton_1.png',
-    categoryId: 'contactors'
-  },
-  {
-    title: 'MCB, MPCB and MCCB',
-    subtitle: 'Circuit breakers',
-    desc: 'MCBs protect final circuits, MPCBs protect motors from overload and short circuit, and MCCBs protect larger feeders and distribution boards.',
-    usedIn: 'Distribution boards, motor feeders, control panels',
-    img: '/assets/products/eaton_2.png',
-    categoryId: 'mcb-mpcb-mccb'
-  },
-  {
-    title: 'ACB',
-    subtitle: 'Air circuit breakers',
-    desc: 'High-current breakers for main incomers and bus couplers. Adjustable trip units let you set protection to suit the installation.',
-    usedIn: 'Main LT panels, power centres, large plants',
-    img: '/assets/products/eaton_3.png',
-    categoryId: 'acb'
-  },
-  {
-    title: 'VCB',
-    subtitle: 'Vacuum circuit breakers',
-    desc: 'Medium-voltage breakers that interrupt fault current inside a sealed vacuum interrupter. Reliable, compact and low on maintenance.',
-    usedIn: 'Substations, HT panels, MV switchgear',
-    img: '/assets/products/eaton_4.png',
-    categoryId: 'vcb'
-  },
-  {
-    title: 'Bussmann® Fuses',
-    subtitle: 'Fuses and fuse holders',
-    desc: 'Current-limiting fuses that clear short circuits and overloads fast to protect cables, drives and equipment from damage.',
-    usedIn: 'Panels, drives, power distribution',
-    img: '/assets/products/eaton_5.png',
-    categoryId: 'bussmann-fuse'
-  },
-  {
-    title: 'Single / 3-Phase UPS',
-    subtitle: 'Uninterruptible power supply',
-    desc: 'Backup power that keeps equipment running through outages and smooths out voltage problems. Single-phase for offices and IT, three-phase for larger loads.',
-    usedIn: 'Offices, servers, data rooms, industry',
-    img: '/assets/products/eaton_6.png',
-    categoryId: 'ups'
-  }
-];
+  const cycleCount = items.length === 0 ? 0 : items.length >= 7 ? 1 : Math.ceil(7 / items.length);
+  const repeatedGroups = useMemo(() => {
+    if (!items.length || !cycleCount) return [];
+    const list = [];
+    for (let c = 0; c < cycleCount; c += 1) {
+      for (let i = 0; i < items.length; i += 1) {
+        list.push({ prod: items[i], idx: `${c}-${i}` });
+      }
+    }
+    return list;
+  }, [items, cycleCount]);
 
-const PARTEX_CARDS = [
-  {
-    title: 'Marking Machines',
-    subtitle: 'Printers for markers and labels',
-    desc: 'Desktop machines that print text and codes onto marker sleeves, tags and labels, so every wire and cable can be tagged on site in minutes.',
-    usedIn: 'Panel shops, workshops, site installations',
-    img: '/assets/products/partex_1.png',
-    categoryId: 'marking-machines'
-  },
-  {
-    title: 'Cable Markers',
-    subtitle: 'PM, PTM, CMZ, PKS',
-    desc: 'Markers that identify larger cables and bundles. They clip or tie on, and stay readable and in place for the life of the installation.',
-    usedIn: 'Cable trays, switchgear, plants and ships',
-    img: '/assets/products/partex_2.png',
-    categoryId: 'cable-wire-markers'
-  },
-  {
-    title: 'Wire Markers',
-    subtitle: 'PY, PZ, PTZ+, PCT',
-    desc: 'Slide-on and snap-on markers that number single wires at the terminal, so circuits are easy to trace, test and repair.',
-    usedIn: 'Control panels, machine wiring, terminal blocks',
-    img: '/assets/products/partex_3.png',
-    categoryId: 'cable-wire-markers'
-  },
-  {
-    title: 'Component Markers',
-    subtitle: 'Markers for devices and panels',
-    desc: 'Clear labels that identify devices, terminals and equipment on rails and panel fronts, in readable print.',
-    usedIn: 'Switchboards, MCC panels, DIN-rail equipment',
-    img: '/assets/products/partex_4.png',
-    categoryId: 'customised-labels'
-  },
-  {
-    title: 'Cable Ties and Fixings',
-    subtitle: 'Ties, clips and mounts',
-    desc: 'Nylon cable ties in standard and heavy-duty sizes, plus fixings that bundle cables neatly and hold them securely.',
-    usedIn: 'Panels, trays, conduits, outdoor routes',
-    img: '/assets/products/partex_5.png',
-    categoryId: 'cable-ties'
-  },
-  {
-    title: 'Cable Accessories & Heat Shrink',
-    subtitle: 'Protection and insulation',
-    desc: 'Heat shrink tubing and cable accessories that insulate joints, seal cable ends and add strain relief and protection.',
-    usedIn: 'Cable terminations, splices, repairs',
-    img: '/assets/products/partex_6.png',
-    categoryId: 'heat-shrink-tubes'
-  }
-];
+  const perHalfCards = repeatedGroups.length;
+  const durationSec = Math.max(20, Math.round(perHalfCards * 3));
 
-const MENNEKES_CARDS = [
-  {
-    title: 'CEE Panel Mounted Receptacles',
-    subtitle: 'Sockets for panels and machines',
-    desc: 'Industrial sockets that mount into panel and machine cut-outs. A sprung lid keeps dust and water out when no plug is in.',
-    usedIn: 'Machines, control panels, workshops',
-    img: '/assets/products/mennekes_1.png',
-    categoryId: 'cee-panel-receptacles'
-  },
-  {
-    title: 'CEE Plugs',
-    subtitle: 'Industrial plugs',
-    desc: 'Heavy-duty plugs that connect a cable to a CEE socket. Colour-coded by voltage, so the right plug meets the right socket.',
-    usedIn: 'Tools, pumps, site equipment',
-    img: '/assets/products/mennekes_2.png',
-    categoryId: 'cee-plugs'
-  },
-  {
-    title: 'CEE Plugs and Connectors',
-    subtitle: 'Plugs with matching connectors',
-    desc: 'Plugs at the equipment end and connectors at the end of extension leads, so three-phase supply can be extended and moved easily.',
-    usedIn: 'Extension leads, events, construction sites',
-    img: '/assets/products/mennekes_3.png',
-    categoryId: 'cee-connectors'
-  },
-  {
-    title: 'CEE Receptacles – Fused & Switched',
-    subtitle: 'Receptacles with built-in protection',
-    desc: 'Sockets with a built-in fuse or switch. The interlock lets a plug be inserted or removed only when the supply is switched off.',
-    usedIn: 'Plant rooms, workshops, industrial halls',
-    img: '/assets/products/mennekes_4.png',
-    categoryId: 'fused-switched-receptacles'
-  },
-  {
-    title: 'CEE Panel Mounted Inlets',
-    subtitle: 'Inlets for equipment',
-    desc: 'Plug-style inlets fitted into machines and panels, so equipment can be powered by a plug-in connector and moved or replaced quickly.',
-    usedIn: 'Machines, generators, mobile equipment',
-    img: '/assets/products/mennekes_5.png',
-    categoryId: 'panel-inlets'
-  },
-  {
-    title: 'AMAXX Modular Distribution Boards',
-    subtitle: 'Modular distribution boards',
-    desc: 'Ready-to-connect distribution boards that combine CEE sockets, protective devices and enclosures in one unit, built to suit the job.',
-    usedIn: 'Construction sites, factories, events',
-    img: '/assets/products/mennekes_6.png',
-    categoryId: 'amaxx-boards'
-  }
-];
+  useEffect(() => {
+    return () => {
+      if (nudgeRafRef.current) cancelAnimationFrame(nudgeRafRef.current);
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, []);
 
-const ALLIED_CARDS = [
-  {
-    title: 'LT/HT Armoured / Unarmoured Cables',
-    subtitle: 'Power distribution cables',
-    desc: 'Underground XLPE and PVC insulated armoured cables designed for severe mechanical environments and long-term durability.',
-    usedIn: 'Main power intake, substations, underground feeds',
-    img: '/assets/products/allied_armoured_cables.png',
-    categoryId: 'armoured-cables'
-  },
-  {
-    title: 'Earthing Kits',
-    subtitle: 'Chemical electrodes & copper rods',
-    desc: 'Maintenance-free copper bonded earth electrodes and conductive back-fill compounds to protect life and heavy industrial machinery.',
-    usedIn: 'Transformer earthing, data centres, factories',
-    img: '/assets/products/allied_earthing_kits.png',
-    categoryId: 'earthing-kits'
-  },
-  {
-    title: 'Repair Tools',
-    subtitle: 'Insulated & VDE certified tools',
-    desc: '1000V rated screwdrivers, ratchet crimping pliers, wire strippers, and cable cutters in rugged flight cases.',
-    usedIn: 'Panel building, field maintenance, installation',
-    img: '/assets/products/allied_repair_tools.png',
-    categoryId: 'repair-tools'
-  },
-  {
-    title: 'Office Lighting Systems',
-    subtitle: 'Architectural & Commercial LEDs',
-    desc: 'Low-glare 2x2 ceiling LED panels, industrial battens, and energy-saving high bays for modern commercial workspaces.',
-    usedIn: 'Corporate offices, warehouses, conference rooms',
-    img: '/assets/products/allied_office_lighting.png',
-    categoryId: 'office-lighting'
-  }
-];
+  if (!items.length) return null;
 
-export default function BrandShowcases({ onSelectBrand, onSelectCategory }) {
-  const renderSection = ({
-    title,
-    accentBarBg,
-    headerBg,
-    brandLogoImg,
-    fallbackLogoImg,
-    aboutLabel,
-    aboutText,
-    brandId,
-    cards,
-    cardBorderColor,
-    titleColor = 'text-slate-900',
-    exploreColor = 'text-[#C9252C]',
-    ctaBg = 'bg-slate-50 group-hover:bg-slate-900 group-hover:text-white',
-    imageContain = false
-  }) => (
-    <section
-      id={`brand-${brandId}`}
-      className="w-full bg-white rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-shadow duration-200 overflow-hidden scroll-mt-24"
-    >
-      <div className={`h-1 w-full ${accentBarBg}`} />
-      <div className={`${headerBg} px-3.5 sm:px-5 py-2.5 border-b border-slate-100 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3`}>
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          {brandLogoImg && (
-            <div className="bg-white px-2.5 py-1 rounded-lg border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0 h-8">
-              <SmartImage
-                src={brandLogoImg}
-                fallbackSrc={fallbackLogoImg}
-                alt={`${title} logo`}
-                className="h-5 w-auto max-w-[90px] sm:max-w-[100px] object-contain"
-              />
-            </div>
-          )}
-          <h3 className="text-sm sm:text-lg font-black text-slate-950 tracking-tight truncate">{title}</h3>
-        </div>
-        <button
-          type="button"
-          onClick={() => onSelectBrand(brandId)}
-          className={`text-[11px] sm:text-xs font-extrabold ${exploreColor} bg-white hover:bg-slate-50 border border-slate-200 hover:border-current px-2.5 sm:px-3.5 py-1.5 rounded-lg shadow-2xs transition-all flex items-center gap-1 shrink-0 cursor-pointer`}
-        >
-          <span>Shop all {title.replace(/ Products.*$/, '')}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
+  const wrapTime = (ms, totalMs) => {
+    if (!totalMs) return 0;
+    const mod = ms % totalMs;
+    return mod < 0 ? mod + totalMs : mod;
+  };
 
-      <div className="px-4 sm:px-5 py-2 border-b border-slate-100 bg-slate-50/75">
-        <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2.5">
-          <span className="text-[10px] font-black text-slate-700 uppercase tracking-wider shrink-0">
-            {aboutLabel}:
-          </span>
-          <p className="text-[11px] sm:text-xs text-slate-600 leading-snug">{aboutText}</p>
-        </div>
-      </div>
+  const nudgeBy = (dir) => {
+    const track = trackRef.current;
+    const totalMs = durationSec * 1000;
+    const anim = track?.getAnimations?.()?.[0];
+    if (!anim || !totalMs) {
+      viewportRef.current?.scrollBy({ left: dir * 440, behavior: 'smooth' });
+      return;
+    }
+    if (nudgeRafRef.current) cancelAnimationFrame(nudgeRafRef.current);
+    const shiftMs = dir * ((totalMs / Math.max(perHalfCards, 1)) * 1.8);
+    const startVal = Number(anim.currentTime) || 0;
+    const startTs = performance.now();
+    const glideDuration = 320;
 
-      <div className="p-3 sm:p-3.5">
-        <div
-          className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar lg:grid lg:overflow-visible lg:pb-0 ${
-            cards.length === 6 ? 'lg:grid-cols-3 xl:grid-cols-6' : 'lg:grid-cols-4'
-          }`}
-        >
-          {cards.map((card, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                if (card.categoryId && onSelectCategory) {
-                  onSelectCategory(brandId, card.categoryId);
-                } else if (onSelectBrand) {
-                  onSelectBrand(brandId);
-                }
-              }}
-              className={`w-[215px] sm:w-[225px] lg:w-auto shrink-0 lg:shrink snap-start self-stretch lg:h-full bg-white rounded-xl ${cardBorderColor} transition-all duration-200 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 flex flex-col text-left overflow-hidden cursor-pointer group`}
-            >
-              <div
-                className={`w-full h-[116px] xl:h-[126px] ${
-                  imageContain ? 'bg-white p-2' : 'bg-slate-50'
-                } relative overflow-hidden border-b border-slate-100 flex items-center justify-center shrink-0`}
-              >
-                <SmartImage
-                  src={card.img}
-                  alt={card.title}
-                  loading="lazy"
-                  decoding="async"
-                  className={`w-full h-full ${
-                    imageContain ? 'object-contain' : 'object-cover'
-                  } object-center block transition-transform duration-300 group-hover:scale-[1.04]`}
-                />
-                <span className="absolute left-2 top-2 rounded bg-white/95 border border-slate-200/80 px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-slate-600 shadow-2xs">
-                  Product range
-                </span>
-              </div>
-              <div className="p-3 flex flex-col flex-1 bg-white">
-                <div className="flex-1">
-                  <h4 className={`text-xs sm:text-[13px] font-black ${titleColor} group-hover:underline transition-colors leading-snug`}>
-                    {card.title}
-                  </h4>
-                  <p className="text-[10.5px] font-bold text-slate-700 mt-0.5 leading-snug">{card.subtitle}</p>
-                  <p className="text-[10.5px] text-slate-600 leading-snug mt-1 line-clamp-3">{card.desc}</p>
-                </div>
-                <div className="pt-2 border-t border-slate-100 mt-2.5 flex flex-col">
-                  <span className="text-[8.5px] font-extrabold text-slate-400 uppercase tracking-wider block">
-                    Common applications
-                  </span>
-                  <p className="text-[10px] font-semibold text-slate-700 mt-0.5 leading-snug line-clamp-2 min-h-[26px]">
-                    {card.usedIn}
-                  </p>
-                  <span className={`mt-2 w-full rounded-lg px-2.5 py-1.5 inline-flex items-center justify-between text-[10.5px] font-extrabold transition-colors ${ctaBg}`}>
-                    <span>Browse range</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+    const step = (now) => {
+      const t = Math.min(1, (now - startTs) / glideDuration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      anim.currentTime = wrapTime(startVal + shiftMs * eased, totalMs);
+      if (t < 1) {
+        nudgeRafRef.current = requestAnimationFrame(step);
+      } else {
+        nudgeRafRef.current = null;
+      }
+    };
+    nudgeRafRef.current = requestAnimationFrame(step);
+  };
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    if (nudgeRafRef.current) cancelAnimationFrame(nudgeRafRef.current);
+    const track = trackRef.current;
+    const anim = track?.getAnimations?.()?.[0];
+    const halfWidth = (track?.scrollWidth || 0) / 2;
+    touchStateRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      startTimeMs: Number(anim?.currentTime) || 0,
+      halfWidth: halfWidth > 0 ? halfWidth : 1200,
+      locked: null
+    };
+  };
+
+  const handleTouchMove = (e) => {
+    const state = touchStateRef.current;
+    if (!state || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - state.x;
+    const dy = e.touches[0].clientY - state.y;
+
+    if (!state.locked) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+        state.locked = 'vertical';
+        return;
+      }
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+        state.locked = 'horizontal';
+        setIsTouchPaused(true);
+      }
+    }
+
+    if (state.locked === 'horizontal') {
+      const anim = trackRef.current?.getAnimations?.()?.[0];
+      const totalMs = durationSec * 1000;
+      if (anim && totalMs > 0) {
+        const deltaMs = (-dx / state.halfWidth) * totalMs;
+        anim.currentTime = wrapTime(state.startTimeMs + deltaMs, totalMs);
+      }
+      draggedAtRef.current = Date.now();
+    }
+  };
+
+  const handleTouchEnd = () => {
+    const state = touchStateRef.current;
+    touchStateRef.current = null;
+    if (state?.locked === 'horizontal') {
+      resumeTimerRef.current = setTimeout(() => {
+        setIsTouchPaused(false);
+      }, 700);
+    }
+  };
+
+  const handleClickCapture = (e) => {
+    if (Date.now() - draggedAtRef.current < 160) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
 
   return (
-    <div className="max-w-[1440px] mx-auto w-full px-3 sm:px-6 md:px-8 pt-1 pb-4 space-y-3">
-      {renderSection({
-        title: 'LAPP Products',
-        accentBarBg: 'bg-[#FF5900]',
-        headerBg: 'bg-gradient-to-r from-orange-50/90 via-white to-white',
-        brandLogoImg: '/assets/logos/lapp_original.png',
-        fallbackLogoImg: '/assets/logos/lapp_clean.png',
-        aboutLabel: 'About LAPP',
-        aboutText:
-          "Founded in 1959 in Stuttgart, Germany, LAPP is a family-owned global pioneer in integrated cable and connection technology. It invented ÖLFLEX®, the world's first branded cable. Its range covers power and control cables, data cables, cable glands, protective conduits and single-core wires, so one supplier can handle machines, control panels, networks and building wiring.",
-        brandId: 'lapp',
-        cards: LAPP_CARDS,
-        cardBorderColor: 'border border-slate-200/95 hover:border-[#FF5900]',
-        titleColor: 'text-[#FF5900]',
-        exploreColor: 'text-[#FF5900]',
-        ctaBg: 'bg-orange-50/80 text-[#FF5900] group-hover:bg-[#FF5900] group-hover:text-white'
+    <div className="relative group/carousel">
+      <button
+        type="button"
+        onClick={() => nudgeBy(-1)}
+        className="hidden md:flex absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-8 h-12 bg-white/90 hover:bg-white backdrop-blur-md border border-[#e3e3e3] hover:border-[#d9232d]/40 shadow-lg rounded-[6px] items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-0 group-hover/carousel:opacity-95 hover:opacity-100 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+        aria-label="Scroll left"
+      >
+        <ChevronLeft className="w-4 h-4" />
+      </button>
+
+      {/* Soft Edge Fade Masks */}
+      <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-4 z-10 bg-gradient-to-r from-white via-white/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-8 z-10 bg-gradient-to-l from-white via-white/75 to-transparent" />
+
+      <div
+        ref={viewportRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        onClickCapture={handleClickCapture}
+        className="spotlight-marquee-viewport no-scrollbar py-2.5 -my-1 px-0.5"
+      >
+        <div
+          ref={trackRef}
+          style={{ animationDuration: `${durationSec}s` }}
+          className={`spotlight-marquee-track ${isTouchPaused ? 'is-paused' : ''}`}
+        >
+          <div className="flex items-stretch shrink-0 gap-3 pr-3">
+            {repeatedGroups.map(({ prod, idx }) => renderItem(prod, `a-${prod.id || prod.partNo || idx}-${idx}`))}
+          </div>
+          <div className="spotlight-marquee-clone flex items-stretch shrink-0 gap-3 pr-3" aria-hidden="true">
+            {repeatedGroups.map(({ prod, idx }) => renderItem(prod, `b-${prod.id || prod.partNo || idx}-${idx}`))}
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => nudgeBy(1)}
+        className="hidden md:flex absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-8 h-12 bg-white/90 hover:bg-white backdrop-blur-md border border-[#e3e3e3] hover:border-[#d9232d]/40 shadow-lg rounded-[6px] items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-0 group-hover/carousel:opacity-95 hover:opacity-100 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+        aria-label="Scroll right"
+      >
+        <ChevronRight className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
+const BRAND_ACCENT_COLORS = {
+  lapp: '#f97316',
+  eaton: '#005eb8',
+  partex: '#eab308',
+  mennekes: '#086ac9',
+  allied: '#16a34a'
+};
+
+const SPOTLIGHT_SECTIONS = [
+  {
+    brandId: 'lapp',
+    heading: 'LAPP POWER, CONTROL, DATA CABLES & GLANDS',
+    viewAllLabel: 'VIEW ALL LAPP',
+    featuredCats: [
+      'power-and-control-cables',
+      'data-communication-systems',
+      'cable-glands-and-nuts',
+      'cable-protective'
+    ]
+  },
+  {
+    brandId: 'eaton',
+    heading: 'EATON SWITCHGEAR, BREAKERS, FUSES & UPS',
+    viewAllLabel: 'VIEW ALL EATON',
+    featuredCats: ['contactors', 'mcb-mpcb-mccb', 'acb', 'bussmann-fuse']
+  },
+  {
+    brandId: 'partex',
+    heading: 'PARTEX WIRE MARKERS, TIES & PRINTING SYSTEMS',
+    viewAllLabel: 'VIEW ALL PARTEX',
+    featuredCats: ['cable-wire-markers', 'marking-machines', 'cable-ties', 'heat-shrink-tubes']
+  },
+  {
+    brandId: 'mennekes',
+    heading: 'MENNEKES CEE PLUGS, RECEPTACLES & INLETS',
+    viewAllLabel: 'VIEW ALL MENNEKES',
+    featuredCats: [
+      'cee-plugs',
+      'cee-panel-receptacles',
+      'fused-switched-receptacles',
+      'panel-inlets'
+    ]
+  },
+  {
+    brandId: 'allied',
+    heading: 'SIDDHI ALLIED ARMOURED CABLES, EARTHING & MRO TOOLS',
+    viewAllLabel: 'VIEW ALL ALLIED',
+    featuredCats: ['armoured-cables', 'earthing-kits', 'repair-tools', 'office-lighting']
+  }
+];
+
+function pickDiverseBrandProducts(brandProducts, limit = 10) {
+  if (!brandProducts || brandProducts.length === 0) return [];
+  const picked = [];
+  const seenGroups = new Set();
+
+  // Prefer priced items with diverse series/productGroup first
+  const sorted = [...brandProducts].sort((a, b) => {
+    const aHasPrice = Number(a.listPrice || 0) > 0 && !a.priceOnRequest ? 1 : 0;
+    const bHasPrice = Number(b.listPrice || 0) > 0 && !b.priceOnRequest ? 1 : 0;
+    if (bHasPrice !== aHasPrice) return bHasPrice - aHasPrice;
+    return 0;
+  });
+
+  for (const item of sorted) {
+    const key = `${item.makeGroup || ''}::${item.productGroup || ''}`;
+    if (!seenGroups.has(key)) {
+      seenGroups.add(key);
+      picked.push(item);
+      if (picked.length >= limit) return picked;
+    }
+  }
+
+  for (const item of sorted) {
+    if (!picked.some((p) => p.id === item.id)) {
+      picked.push(item);
+      if (picked.length >= limit) break;
+    }
+  }
+  return picked;
+}
+
+export default function BrandShowcases({
+  products = [],
+  brandCategories = {},
+  wishlistIds = [],
+  onToggleWishlist,
+  onSelectProduct,
+  onAddToCart,
+  onSelectBrand,
+  onSelectCategory
+}) {
+  const [brandsRevealRef, brandsRevealed] = useReveal();
+  const wishlistSet = useMemo(() => new Set(wishlistIds), [wishlistIds]);
+
+  const brandData = useMemo(() => {
+    const map = {};
+    ['lapp', 'eaton', 'partex', 'mennekes', 'allied'].forEach((bId) => {
+      const bProducts = products.filter((p) => resolveBrandId(p.make) === bId);
+      map[bId] = {
+        totalSkus: bProducts.length,
+        featuredSkus: pickDiverseBrandProducts(bProducts, 10),
+        categories: brandCategories?.[bId] || []
+      };
+    });
+    return map;
+  }, [products, brandCategories]);
+
+  return (
+    <div className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2 pb-4 space-y-4">
+      {/* Moglix Two-Pane Category & Brand Spotlight Sections */}
+      {SPOTLIGHT_SECTIONS.map((sec) => {
+        const bMeta = BRAND_META[sec.brandId];
+        const data = brandData[sec.brandId] || { totalSkus: 0, featuredSkus: [], categories: [] };
+        const relatedCats = sec.featuredCats
+          .map((catId) => data.categories.find((c) => c.id === catId))
+          .filter(Boolean);
+
+        const accentColor = BRAND_ACCENT_COLORS[sec.brandId] || '#d9232d';
+
+        return (
+          <section
+            key={sec.brandId}
+            id={`brand-${sec.brandId}`}
+            className="ecom-section relative overflow-hidden p-4 md:p-5 scroll-mt-24"
+          >
+            {/* Top 3px OEM Brand Accent Stripe */}
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ backgroundColor: accentColor }}
+            />
+
+            {/* Section Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#efeff4] mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className="w-1.5 h-5 rounded-full shrink-0"
+                  style={{ backgroundColor: accentColor }}
+                />
+                <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#3c3c3c]">
+                  {sec.heading}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectBrand?.(sec.brandId)}
+                className="btn-shine px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 hover:shadow-sm shrink-0 cursor-pointer"
+              >
+                VIEW ALL
+              </button>
+            </div>
+
+            {/* Two-Pane Body: Left Brand + Related Categories Sidebar | Right Live SKU Carousel */}
+            <div className="flex flex-col lg:flex-row gap-3.5 lg:gap-4">
+              <div className="lg:w-[255px] xl:w-[295px] shrink-0 bg-[#f9f9fb]/90 rounded-[8px] border border-[#efeff4] p-3 flex flex-col justify-between space-y-2.5">
+                <div>
+                  <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#3c3c3c] mb-2">
+                    Authorized Brand &amp; Subcategories
+                  </h3>
+
+                  {/* Brand Store Card */}
+                  <button
+                    type="button"
+                    onClick={() => onSelectBrand?.(sec.brandId)}
+                    className="w-full bg-white rounded-[6px] border border-[#efeff4] hover:border-[#d9232d]/60 hover:-translate-y-0.5 hover:shadow-sm p-2 sm:p-2.5 mb-2.5 flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <SmartImage
+                        src={bMeta.originalLogoImg || bMeta.logoImg}
+                        fallbackSrc={bMeta.logoImg}
+                        alt={bMeta.makeName}
+                        className="h-6 sm:h-7 w-14 sm:w-16 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[12px] sm:text-[12.5px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors truncate">
+                          {bMeta.makeName} Store
+                        </div>
+                        <div className="text-[10.5px] text-[#6f6f6f]">{data.totalSkus} Genuine SKUs</div>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-bold text-[#086ac9] group-hover:translate-x-0.5 transition-transform shrink-0">
+                      Shop →
+                    </span>
+                  </button>
+
+                  {/* Related 4 Subcategory Tiles */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5 sm:gap-2">
+                    {relatedCats.map((cat) => {
+                      const catImg = cat.image || getCategoryThumbnail(sec.brandId, cat.id);
+                      const catCount = products.filter(
+                        (p) =>
+                          resolveBrandId(p.make) === sec.brandId &&
+                          doesProductMatchCategory(p, sec.brandId, cat)
+                      ).length;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => onSelectCategory?.(sec.brandId, cat.id)}
+                          className="bg-white rounded-[6px] border border-[#efeff4] hover:border-[#d9232d]/60 hover:-translate-y-0.5 hover:shadow-sm p-1.5 sm:p-2 flex flex-col items-center text-center transition-all duration-200 group cursor-pointer"
+                        >
+                          <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#f9f9fb] group-hover:bg-[#fae0e1]/45 flex items-center justify-center mb-1 transition-colors">
+                            <SmartImage
+                              src={catImg}
+                              alt={cat.name}
+                              loading="lazy"
+                              className="h-8 w-8 sm:h-10 sm:w-10 object-contain transition-transform duration-300 group-hover:scale-110"
+                            />
+                          </div>
+                          <span className="text-[10.5px] sm:text-[11px] font-medium text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors line-clamp-2 leading-tight">
+                            {cat.name}
+                          </span>
+                          <span className="text-[9.5px] sm:text-[10px] text-[#979797] mt-0.5">{catCount} SKUs</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Live Product Cards Infinite Horizontal Marquee */}
+              <div className="flex-1 min-w-0">
+                <SpotlightCarousel
+                  items={data.featuredSkus}
+                  renderItem={(prod, uniqueKey) => (
+                    <ProductCard
+                      key={uniqueKey}
+                      product={prod}
+                      compact
+                      eagerImage
+                      isWishlisted={wishlistSet.has(prod.partNo || prod.id)}
+                      onToggleWishlist={onToggleWishlist}
+                      onSelectProduct={onSelectProduct}
+                      onAddToCart={onAddToCart}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+          </section>
+        );
       })}
-      {renderSection({
-        title: 'Eaton Products',
-        accentBarBg: 'bg-[#0065B3]',
-        headerBg: 'bg-gradient-to-r from-blue-50/90 via-white to-white',
-        brandLogoImg: '/assets/logos/eaton_clean.png',
-        aboutLabel: 'About Eaton',
-        aboutText:
-          'Eaton is a global intelligent power management company, headquartered in Dublin, Ireland, with roots going back to 1911. It makes electrical, industrial and mobility products that help people use power more safely, reliably and efficiently. Its electrical range covers switching, protection, backup power and distribution, from a single motor starter to a full substation.',
-        brandId: 'eaton',
-        cards: EATON_CARDS,
-        cardBorderColor: 'border border-slate-200/95 hover:border-[#0065B3]',
-        titleColor: 'text-[#0065B3]',
-        exploreColor: 'text-[#0065B3]',
-        ctaBg: 'bg-blue-50/80 text-[#0065B3] group-hover:bg-[#0065B3] group-hover:text-white',
-        imageContain: true
-      })}
-      {renderSection({
-        title: 'Partex Products',
-        accentBarBg: 'bg-slate-700',
-        headerBg: 'bg-gradient-to-r from-slate-100/95 via-white to-white',
-        brandLogoImg: '/assets/logos/partex_clean.png',
-        aboutLabel: 'About Partex',
-        aboutText:
-          'Partex is a specialist in cable and wire identification. Its range covers markers, marking machines and the fixings and accessories used to label, organise and protect cables. Clear marking makes an installation faster to build and easier to test, maintain and repair, from a single control panel to a whole plant.',
-        brandId: 'partex',
-        cards: PARTEX_CARDS,
-        cardBorderColor: 'border border-slate-200/95 hover:border-slate-500',
-        titleColor: 'text-slate-800',
-        exploreColor: 'text-slate-800',
-        ctaBg: 'bg-slate-100 text-slate-800 group-hover:bg-slate-800 group-hover:text-white',
-        imageContain: true
-      })}
-      {renderSection({
-        title: 'Mennekes Products',
-        accentBarBg: 'bg-[#D71920]',
-        headerBg: 'bg-gradient-to-r from-rose-50/90 via-white to-white',
-        brandLogoImg: '/assets/logos/mennekes_clean.png',
-        aboutLabel: 'About Mennekes',
-        aboutText:
-          'Mennekes is a family-owned German maker of industrial plugs, sockets and connectors, based in Kirchhundem. Its CEE range is a standard choice for connecting three-phase power on machines, building sites and in factories. Every product is built for tough conditions, with protection against dust and water and colour coding that helps people connect the right supply.',
-        brandId: 'mennekes',
-        cards: MENNEKES_CARDS,
-        cardBorderColor: 'border border-slate-200/95 hover:border-[#D71920]',
-        titleColor: 'text-[#D71920]',
-        exploreColor: 'text-[#D71920]',
-        ctaBg: 'bg-rose-50/80 text-[#D71920] group-hover:bg-[#D71920] group-hover:text-white',
-        imageContain: true
-      })}
-      {renderSection({
-        title: 'Allied Products & Solutions',
-        accentBarBg: 'bg-[#7E22CE]',
-        headerBg: 'bg-gradient-to-r from-purple-50/90 via-white to-white',
-        brandLogoImg: '/assets/logos/allied_clean.png',
-        aboutLabel: 'About Siddhi Allied',
-        aboutText:
-          'Along with our premium international brands, Siddhi Kabel Corporation Pvt Ltd supplies heavy-duty power cables, advanced chemical earthing protection, VDE electrician repair toolkits, and energy-efficient architectural lighting systems directly from our Bengaluru facility.',
-        brandId: 'allied',
-        cards: ALLIED_CARDS,
-        cardBorderColor: 'border border-slate-200/95 hover:border-[#7E22CE]',
-        titleColor: 'text-[#7E22CE]',
-        exploreColor: 'text-[#7E22CE]',
-        ctaBg: 'bg-purple-50/80 text-[#7E22CE] group-hover:bg-[#7E22CE] group-hover:text-white',
-        imageContain: true
-      })}
+
+      {/* Featured OEM Brands Strip */}
+      <section
+        ref={brandsRevealRef}
+        className={`ecom-section relative overflow-hidden p-4 md:p-5 reveal-section ${
+          brandsRevealed ? 'is-revealed' : ''
+        }`}
+      >
+        <div className="absolute top-0 left-0 right-0 h-[3px] spectrum-ribbon" />
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#efeff4] mb-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#d9232d] to-[#086ac9] shrink-0" />
+            <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#3c3c3c]">
+              TOP AUTHORIZED INDUSTRIAL BRANDS
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectBrand?.('catalogue')}
+            className="btn-shine px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 hover:shadow-sm cursor-pointer shrink-0"
+          >
+            VIEW ALL
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {['lapp', 'eaton', 'partex', 'mennekes', 'allied'].map((bId) => {
+            const bMeta = BRAND_META[bId];
+            const skuCount = brandData[bId]?.totalSkus || 0;
+            const accent = BRAND_ACCENT_COLORS[bId] || '#d9232d';
+            return (
+              <button
+                key={bId}
+                type="button"
+                onClick={() => onSelectBrand?.(bId)}
+                className="ecom-card card-sheen relative overflow-hidden p-4 flex flex-col items-center justify-center text-center cursor-pointer group"
+              >
+                <div
+                  className="absolute top-0 left-0 right-0 h-[3px] opacity-85 group-hover:opacity-100 transition-opacity"
+                  style={{ backgroundColor: accent }}
+                />
+                <div className="relative h-16 w-full rounded-[6px] bg-[radial-gradient(circle_at_center,#ffffff_0%,#f9f9fb_100%)] group-hover:bg-[radial-gradient(circle_at_center,#fff1f2_0%,#ffffff_100%)] flex items-center justify-center mb-2.5 transition-colors">
+                  <span className="spin-orbital-hover pointer-events-none w-14 h-14 rounded-full border border-dashed border-slate-200/80 group-hover:border-[#d9232d]/40 absolute" />
+                  <SmartImage
+                    src={bMeta.originalLogoImg || bMeta.logoImg}
+                    fallbackSrc={bMeta.logoImg}
+                    alt={bMeta.makeName}
+                    className="relative z-10 max-h-10 max-w-[130px] object-contain transition-transform duration-300 group-hover:scale-110"
+                  />
+                </div>
+                <span className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors">
+                  {bMeta.makeName}
+                </span>
+                <span className="text-[11px] text-[#6f6f6f] line-clamp-1 mt-0.5">{bMeta.tagline}</span>
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span className="text-[10.5px] font-semibold text-[#086ac9] bg-[#dbedfe]/50 group-hover:bg-[#dbedfe] px-2.5 py-0.5 rounded-full transition-colors">
+                    {skuCount.toLocaleString('en-IN')} SKUs
+                  </span>
+                  <span className="text-[10.5px] font-bold text-[#d9232d] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">
+                    Shop →
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

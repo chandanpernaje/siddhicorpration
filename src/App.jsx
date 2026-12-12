@@ -1004,85 +1004,93 @@ export default function App() {
     mainView = <AboutPage />;
   } else {
     mainView = (
-      <div className="space-y-1.5 bg-[#F4F5F7] pb-2">
+      <div className="space-y-2 bg-[#efeff4] pb-4">
         <HeroCarousel
           onExploreBrand={(b) => handleSelectTab(b)}
           onSelectCategory={(b, catId) => handleSelectCategory(b, catId)}
           onOpenQuote={() => setIsQuotationCartOpen(true)}
         />
 
-        {/* Three-Column Siddhi Kabel B2B Utility Strip */}
-        <div className="max-w-[1440px] mx-auto w-full px-3 sm:px-6 md:px-8 pt-1">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        {/* Three-Column Siddhi Kabel B2B Utility Banner Strip (Moglix Style) */}
+        <div className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-1.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <a
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent(
                 'Hello Siddhi Kabel, I need assistance selecting industrial cables / switchgear.'
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-white border border-slate-200/90 hover:border-emerald-400 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs hover:shadow-md transition-all group"
+              className="ecom-card card-sheen border-t-[3px] border-t-[#16a34a] px-4 py-3 flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                <div className="relative w-10 h-10 rounded-full bg-[#f6fff5] group-hover:bg-[#16a34a] border border-[#d6f5d4] group-hover:border-[#16a34a] text-[#0a7205] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
                   <MessageCircle className="w-5 h-5" />
+                  <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16a34a] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#16a34a] border border-white" />
+                  </span>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-black text-slate-900 group-hover:text-emerald-700 truncate">
-                    Order / Enquire on WhatsApp
+                  <div className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#0a7205] transition-colors truncate">
+                    WhatsApp Technical Support
                   </div>
-                  <div className="text-[11px] text-slate-500 truncate">
-                    Instant technical assistance · +91 {primaryPhone}
+                  <div className="text-[11.5px] text-[#6f6f6f] truncate">
+                    Live engineer desk · +91 {primaryPhone}
                   </div>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-700 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#979797] group-hover:text-[#0a7205] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
             </a>
 
             <button
               type="button"
               onClick={() => handleOpenRfq()}
-              className="bg-white border border-slate-200/90 hover:border-[#C9252C]/50 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs hover:shadow-md transition-all text-left cursor-pointer group"
+              className="ecom-card card-sheen border-t-[3px] border-t-[#d9232d] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-200 text-[#C9252C] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-full bg-[#fae0e1]/60 group-hover:bg-[#d9232d] border border-[#d9232d]/20 group-hover:border-[#d9232d] text-[#d9232d] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
                   <ClipboardList className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-black text-slate-900 group-hover:text-[#C9252C] truncate">
+                  <div className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors truncate">
                     Submit Bulk Project BOM (RFQ)
                   </div>
-                  <div className="text-[11px] text-slate-500 truncate">
-                    Custom drum lengths, panel schedules &amp; trade quotes
+                  <div className="text-[11.5px] text-[#6f6f6f] truncate">
+                    Drum lengths, panel schedules &amp; trade quotes
                   </div>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#C9252C] shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#979797] group-hover:text-[#d9232d] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => setIsQuotationCartOpen(true)}
-              className="bg-white border border-slate-200/90 hover:border-amber-400 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs hover:shadow-md transition-all text-left cursor-pointer group"
+              className="ecom-card card-sheen border-t-[3px] border-t-[#086ac9] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#FAF3EB] border border-[#E8DAC8] text-[#8C4A1A] flex items-center justify-center shrink-0">
+                <div className="relative w-10 h-10 rounded-full bg-[#dbedfe]/70 group-hover:bg-[#086ac9] border border-[#086ac9]/20 group-hover:border-[#086ac9] text-[#086ac9] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
                   <FileText className="w-5 h-5" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#086ac9] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#086ac9] border border-white" />
+                    </span>
+                  )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-black text-slate-900 group-hover:text-[#8C4A1A] truncate">
+                  <div className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#086ac9] transition-colors truncate">
                     Active Quotation ({cartCount} Items)
                   </div>
-                  <div className="text-[11px] text-slate-500 truncate">
-                    Review pricing, revisions &amp; print GST quotation
+                  <div className="text-[11.5px] text-[#6f6f6f] truncate">
+                    Review prices, save revisions &amp; print GST quote
                   </div>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#8C4A1A] shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#979797] group-hover:text-[#086ac9] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
             </button>
           </div>
         </div>
-
-        <TrustStrip />
 
         <ShopByCategory
           onSelectBrand={(b) => handleSelectTab(b)}
@@ -1091,7 +1099,7 @@ export default function App() {
         />
 
         <FeaturedProductsStrip
-          title="Fast-Moving Industrial Electricals"
+          title="FAST-MOVING ELECTRICALS"
           subtitle="Genuine cables, switchgear, wire markers & industrial connectors across all 5 authorized brands"
           products={featuredProducts}
           wishlistIds={wishlistIds}
@@ -1099,13 +1107,13 @@ export default function App() {
           onSelectProduct={handleSelectProduct}
           onAddToCart={handleAddToCart}
           onViewAll={() => handleSelectTab('catalogue')}
-          viewAllLabel="Browse All 6,000+ SKUs"
+          viewAllLabel="VIEW ALL"
         />
 
         {recentlyViewedProducts.length > 0 && (
           <FeaturedProductsStrip
-            title="Recently Viewed Products"
-            subtitle="Continue comparing specifications and adding to your active quotation"
+            title="RECENTLY VIEWED"
+            subtitle="Continue comparing technical specifications and adding to your active quotation"
             products={recentlyViewedProducts}
             wishlistIds={wishlistIds}
             onToggleWishlist={handleToggleWishlist}
@@ -1115,16 +1123,23 @@ export default function App() {
         )}
 
         <BrandShowcases
+          products={products}
+          brandCategories={brandCategories}
+          wishlistIds={wishlistIds}
+          onToggleWishlist={handleToggleWishlist}
+          onSelectProduct={handleSelectProduct}
+          onAddToCart={handleAddToCart}
           onSelectBrand={(b) => handleSelectTab(b)}
           onSelectCategory={(b, catId) => handleSelectCategory(b, catId)}
-          brandCategories={brandCategories}
         />
+
+        <TrustStrip />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F5F7]">
+    <div className="min-h-screen flex flex-col bg-[#efeff4]">
       <Header
         cartCount={cartCount}
         cartTotal={cartTotal}
@@ -1186,7 +1201,11 @@ export default function App() {
         companyInfo={companyInfo}
       />
       <div className="flex-1">{mainView}</div>
-      <Footer onSelectBrand={handleSelectTab} companyInfo={companyInfo} />
+      <Footer
+        onSelectBrand={handleSelectTab}
+        onSelectCategory={(b, c) => handleSelectCategory(b, c)}
+        companyInfo={companyInfo}
+      />
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}

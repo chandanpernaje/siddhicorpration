@@ -98,8 +98,8 @@ export default function FilterToolbar({
   }
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 sm:p-4 shadow-2xs space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+    <div className="ecom-section p-3.5 sm:p-4 space-y-3 border border-[#efeff4]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#efeff4]">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           {logoImg ? (
             <div className="bg-white px-2 py-0.5 rounded border border-slate-100 flex items-center shrink-0">
@@ -347,14 +347,14 @@ export default function FilterToolbar({
       </div>
 
       {activeFilters.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-          <span className="text-[10.5px] font-bold text-slate-500 mr-1">Active Filters:</span>
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#efeff4]">
+          <span className="text-[11px] font-bold text-[#6f6f6f] mr-1">Active Filters:</span>
           {activeFilters.map((af) => (
             <button
               key={af.key}
               type="button"
               onClick={af.clear}
-              className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-slate-100 hover:bg-red-50 text-slate-800 hover:text-[#C9252C] border border-slate-200 rounded-md cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-[#efeff4] hover:bg-[#fae0e1] text-[#3c3c3c] hover:text-[#d9232d] rounded-[4px] cursor-pointer transition-colors"
             >
               <span>{af.label}</span>
               <X className="w-3 h-3" />
@@ -363,7 +363,7 @@ export default function FilterToolbar({
           <button
             type="button"
             onClick={onReset}
-            className="text-[11px] font-bold text-[#C9252C] hover:underline ml-1 cursor-pointer"
+            className="text-[11px] font-bold text-[#d9232d] hover:underline ml-1 cursor-pointer"
           >
             Clear All
           </button>

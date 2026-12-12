@@ -16,18 +16,18 @@ export default function CustomerAccountPage({
   if (!currentUser) {
     return (
       <main className="max-w-3xl mx-auto px-4 py-12">
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4 shadow-2xs">
-          <div className="w-14 h-14 rounded-full bg-red-50 text-[#C9252C] mx-auto flex items-center justify-center">
+        <div className="ecom-section p-8 text-center space-y-4">
+          <div className="w-14 h-14 rounded-full bg-[#fae0e1]/60 text-[#d9232d] mx-auto flex items-center justify-center">
             <User className="w-7 h-7" />
           </div>
-          <h1 className="text-lg font-black text-slate-900">Sign in to Your B2B Account</h1>
-          <p className="text-xs text-slate-600 max-w-md mx-auto">
+          <h1 className="text-[18px] font-bold text-[#3c3c3c]">Sign in to Your B2B Account</h1>
+          <p className="text-[12.5px] text-[#6f6f6f] max-w-md mx-auto">
             Register or log in with your company credentials to view quotation history, saved items, and bulk enquiries.
           </p>
           <button
             type="button"
             onClick={() => onOpenAuth?.('login')}
-            className="px-6 py-2.5 bg-[#C9252C] hover:bg-[#A31B21] text-white text-xs font-bold rounded-xl cursor-pointer"
+            className="px-6 py-2.5 bg-[#d9232d] hover:bg-[#be1d26] text-white text-[12px] font-bold uppercase rounded-[4px] cursor-pointer"
           >
             Login / Register Company
           </button>
@@ -82,18 +82,18 @@ export default function CustomerAccountPage({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={onOpenQuotation}
-            className="px-4 py-2 rounded-xl bg-[#C9252C] hover:bg-[#A31B21] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            onClick={() => onOpenQuotation?.()}
+            className="px-4 py-2 rounded-[4px] bg-[#d9232d] hover:bg-[#be1d26] text-white text-[12px] font-bold uppercase flex items-center gap-1.5 cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Open Active Quotation</span>
           </button>
           <button
             type="button"
-            onClick={onOpenWishlist}
-            className="px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            onClick={() => onOpenWishlist?.()}
+            className="px-4 py-2 rounded-[4px] border border-[#e3e3e3] bg-[#f9f9fb] hover:bg-white hover:border-[#d9232d] text-[#3c3c3c] text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer"
           >
-            <Heart className="w-3.5 h-3.5 text-[#C9252C]" />
+            <Heart className="w-3.5 h-3.5 text-[#d9232d]" />
             <span>Wishlist ({wishlistCount})</span>
           </button>
         </div>

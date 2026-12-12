@@ -76,7 +76,7 @@ export async function fetchAllSupabaseProducts() {
   const pageSize = 1000;
   let offset = 0;
   const all = [];
-  for (;;) {
+  for (; ;) {
     const { data, error } = await supabase
       .from('products')
       .select('*')

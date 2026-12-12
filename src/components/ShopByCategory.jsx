@@ -1,157 +1,136 @@
 import React from 'react';
-import {
-  Cable,
-  ShieldCheck,
-  ToggleRight,
-  Tag,
-  Plug,
-  Network,
-  Wrench,
-  Layers,
-  ArrowRight
-} from 'lucide-react';
+import SmartImage from './SmartImage';
+import useReveal from '../hooks/useReveal';
 
 const CATEGORY_TILES = [
   {
     id: 'cables',
     title: 'Power & Control Cables',
-    subtitle: 'ÖLFLEX® Classic, SY, CY & 100 I',
-    icon: Cable,
+    subtitle: 'ÖLFLEX® Classic, SY & CY',
+    img: '/assets/products/hd_lapp_1.png',
     brandId: 'lapp',
-    categoryId: 'power-and-control-cables',
-    accent: 'text-[#FF5900] bg-orange-50 border-orange-200',
-    hoverBorder: 'hover:border-[#FF5900]/50'
+    categoryId: 'power-and-control-cables'
   },
   {
     id: 'data',
     title: 'Data & Bus Cables',
-    subtitle: 'UNITRONIC® LiYY, LiYCY & TP',
-    icon: Network,
+    subtitle: 'UNITRONIC® LiYY & LiYCY',
+    img: '/assets/products/hd_lapp_2.png',
     brandId: 'lapp',
-    categoryId: 'data-communication-systems',
-    accent: 'text-amber-700 bg-amber-50 border-amber-200',
-    hoverBorder: 'hover:border-amber-500/50'
+    categoryId: 'data-communication-systems'
   },
   {
     id: 'glands',
     title: 'Cable Glands & Conduits',
     subtitle: 'SKINTOP® & SILVYN® Systems',
-    icon: Layers,
+    img: '/assets/products/hd_lapp_3.png',
     brandId: 'lapp',
-    categoryId: 'cable-glands-and-nuts',
-    accent: 'text-orange-700 bg-orange-50 border-orange-200',
-    hoverBorder: 'hover:border-orange-500/50'
+    categoryId: 'cable-glands-and-nuts'
   },
   {
     id: 'switchgear',
-    title: 'Switchgear & Breakers',
-    subtitle: 'MCCB, MPCB, ACB, VCB & UPS',
-    icon: ShieldCheck,
+    title: 'Circuit Breakers & UPS',
+    subtitle: 'Eaton MCCB, ACB & VCB',
+    img: '/assets/products/eaton_2.png',
     brandId: 'eaton',
-    categoryId: 'mcb-mpcb-mccb',
-    accent: 'text-[#0065B3] bg-blue-50 border-blue-200',
-    hoverBorder: 'hover:border-[#0065B3]/50'
+    categoryId: 'mcb-mpcb-mccb'
   },
   {
     id: 'contactors',
     title: 'Contactors & Fuses',
     subtitle: 'DILM Starters & Bussmann®',
-    icon: ToggleRight,
+    img: '/assets/products/eaton_1.png',
     brandId: 'eaton',
-    categoryId: 'contactors',
-    accent: 'text-sky-700 bg-sky-50 border-sky-200',
-    hoverBorder: 'hover:border-sky-600/50'
+    categoryId: 'contactors'
   },
   {
     id: 'markers',
     title: 'Wire & Cable Markers',
-    subtitle: 'Partex Markers, Ties & Printers',
-    icon: Tag,
+    subtitle: 'Partex Markers & Printers',
+    img: '/assets/products/partex_2.png',
     brandId: 'partex',
-    categoryId: 'cable-wire-markers',
-    accent: 'text-slate-800 bg-slate-100 border-slate-300',
-    hoverBorder: 'hover:border-slate-500/60'
+    categoryId: 'cable-wire-markers'
   },
   {
     id: 'plugs',
     title: 'CEE Plugs & Sockets',
-    subtitle: 'Mennekes IP44/IP67 & AMAXX®',
-    icon: Plug,
+    subtitle: 'Mennekes IP44 / IP67',
+    img: '/assets/products/mennekes_2.png',
     brandId: 'mennekes',
-    categoryId: 'cee-plugs',
-    accent: 'text-[#D71920] bg-rose-50 border-rose-200',
-    hoverBorder: 'hover:border-[#D71920]/50'
+    categoryId: 'cee-plugs'
   },
   {
     id: 'allied',
     title: 'Armoured & Earthing',
-    subtitle: 'LT/HT Cables, Earthing & VDE Tools',
-    icon: Wrench,
+    subtitle: 'LT/HT Cables & VDE Tools',
+    img: '/assets/products/allied_armoured_cables.png',
     brandId: 'allied',
-    categoryId: 'armoured-cables',
-    accent: 'text-[#7E22CE] bg-purple-50 border-purple-200',
-    hoverBorder: 'hover:border-[#7E22CE]/50'
+    categoryId: 'armoured-cables'
   }
 ];
 
 export default function ShopByCategory({ onSelectBrand, onSelectCategory, onViewAllProducts }) {
+  const [revealRef, revealed] = useReveal();
+
   return (
-    <div className="max-w-[1440px] mx-auto w-full px-3 sm:px-6 md:px-8 pt-1.5 pb-1">
-      <section className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-3.5 sm:p-4 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm sm:text-base font-black text-slate-950 tracking-tight">
-              Shop Electricals by Category
-            </h3>
-            <p className="text-[11px] sm:text-xs text-slate-500">
-              Jump directly to industrial cables, switchgear, wire marking, CEE connectors &amp; earthing
-            </p>
+    <div
+      ref={revealRef}
+      className={`max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2 reveal-section ${revealed ? 'is-revealed' : ''}`}
+    >
+      <section className="ecom-section relative overflow-hidden p-4 md:p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#efeff4]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#d9232d] to-[#f97316] shrink-0" />
+            <div>
+              <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#3c3c3c]">
+                SHOP BY CATEGORY
+              </h2>
+              <p className="text-[12px] text-[#6f6f6f] mt-0.5">
+                Genuine industrial cables, switchgear, wire identification &amp; industrial connectors
+              </p>
+            </div>
           </div>
           {onViewAllProducts && (
             <button
               type="button"
               onClick={onViewAllProducts}
-              className="text-xs font-bold text-[#C9252C] hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
+              className="btn-shine px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-colors shrink-0 cursor-pointer"
             >
-              <span>Browse All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              VIEW ALL
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {CATEGORY_TILES.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={() => {
-                  if (tile.categoryId && onSelectCategory) {
-                    onSelectCategory(tile.brandId, tile.categoryId);
-                  } else if (onSelectBrand) {
-                    onSelectBrand(tile.brandId);
-                  }
-                }}
-                className={`bg-[#FAF9F7] hover:bg-white border border-slate-200/90 ${tile.hoverBorder} rounded-xl p-2.5 sm:p-3 text-left flex items-center justify-between gap-2.5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${tile.accent}`}
-                  >
-                    <Icon className="w-4.5 h-4.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-xs sm:text-[13px] font-extrabold text-slate-900 group-hover:text-[#C9252C] transition-colors truncate">
-                      {tile.title}
-                    </h4>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate mt-0.5">{tile.subtitle}</p>
-                  </div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#C9252C] group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3">
+          {CATEGORY_TILES.map((tile) => (
+            <button
+              key={tile.id}
+              type="button"
+              onClick={() => {
+                if (tile.categoryId && onSelectCategory) {
+                  onSelectCategory(tile.brandId, tile.categoryId);
+                } else if (onSelectBrand) {
+                  onSelectBrand(tile.brandId);
+                }
+              }}
+              className="ecom-card p-3 flex flex-col items-center text-center group cursor-pointer relative overflow-hidden"
+            >
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center mb-2 rounded-full bg-[radial-gradient(circle_at_center,#f1f5f9_0%,#ffffff_75%)] group-hover:bg-[radial-gradient(circle_at_center,#fff1f2_0%,#ffffff_75%)] p-2 transition-colors">
+                <span className="spin-orbital-hover pointer-events-none absolute inset-0 rounded-full border border-dashed border-slate-300/70 group-hover:border-[#d9232d]/50" />
+                <SmartImage
+                  src={tile.img}
+                  alt={tile.title}
+                  loading="lazy"
+                  className="relative z-10 max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
+                />
+              </div>
+              <h3 className="text-[12px] sm:text-[12.5px] font-semibold text-[#3c3c3c] group-hover:text-[#d9232d] leading-snug line-clamp-2 transition-colors">
+                {tile.title}
+              </h3>
+              <p className="text-[10.5px] text-[#6f6f6f] mt-0.5 line-clamp-1">{tile.subtitle}</p>
+              <span className="pointer-events-none absolute left-4 right-4 bottom-0 h-[2px] rounded-full bg-[#d9232d] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-center" />
+            </button>
+          ))}
         </div>
       </section>
     </div>
