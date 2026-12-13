@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cable, Cpu, Tag, Plug, Wrench, Award } from 'lucide-react';
 import {
   BRAND_META,
   resolveBrandId,
@@ -148,10 +148,6 @@ function SpotlightCarousel({ items = [], renderItem }) {
         <ChevronLeft className="w-4 h-4" />
       </button>
 
-      {/* Soft Edge Fade Masks */}
-      <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-4 z-10 bg-gradient-to-r from-white via-white/70 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-8 z-10 bg-gradient-to-l from-white via-white/75 to-transparent" />
-
       <div
         ref={viewportRef}
         onTouchStart={handleTouchStart}
@@ -159,6 +155,11 @@ function SpotlightCarousel({ items = [], renderItem }) {
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
         onClickCapture={handleClickCapture}
+        style={{
+          maskImage: 'linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 22px), transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 22px), transparent 100%)'
+        }}
         className="spotlight-marquee-viewport no-scrollbar py-2.5 -my-1 px-0.5"
       >
         <div
@@ -193,6 +194,39 @@ const BRAND_ACCENT_COLORS = {
   partex: '#eab308',
   mennekes: '#086ac9',
   allied: '#16a34a'
+};
+
+const BRAND_PASTEL_THEMES = {
+  lapp: {
+    icon: Cable,
+    sectionBg: 'bg-gradient-to-br from-[#fff7f0] via-[#fffdfb] to-[#ffefe2] border-[#f7dac2]',
+    sidebarBg: 'bg-[#fff2e6]/90 border-[#f6d5b8]',
+    iconChip: 'bg-[#ffecd8] text-[#ea580c] border-[#fad0ab]'
+  },
+  eaton: {
+    icon: Cpu,
+    sectionBg: 'bg-gradient-to-br from-[#f1f7ff] via-[#fafcff] to-[#e6f0ff] border-[#cddff7]',
+    sidebarBg: 'bg-[#e8f1ff]/90 border-[#c7dcfa]',
+    iconChip: 'bg-[#dcebff] text-[#005eb8] border-[#bcd5fb]'
+  },
+  partex: {
+    icon: Tag,
+    sectionBg: 'bg-gradient-to-br from-[#fffdf0] via-[#fffef8] to-[#fef6d6] border-[#f3e29f]',
+    sidebarBg: 'bg-[#fef7d8]/85 border-[#f1dc8a]',
+    iconChip: 'bg-[#fef0b8] text-[#a16207] border-[#ecd16e]'
+  },
+  mennekes: {
+    icon: Plug,
+    sectionBg: 'bg-gradient-to-br from-[#fff2f3] via-[#fffafa] to-[#ffe5e8] border-[#f4cbd0]',
+    sidebarBg: 'bg-[#ffe8eb]/90 border-[#f4c2c9]',
+    iconChip: 'bg-[#ffdce0] text-[#d9232d] border-[#f4b6be]'
+  },
+  allied: {
+    icon: Wrench,
+    sectionBg: 'bg-gradient-to-br from-[#f1fcf5] via-[#f9fefb] to-[#e4f8eb] border-[#c4ebd0]',
+    sidebarBg: 'bg-[#e5f9ec]/90 border-[#bce8cb]',
+    iconChip: 'bg-[#d3f6df] text-[#15803d] border-[#aee6c1]'
+  }
 };
 
 const SPOTLIGHT_SECTIONS = [
@@ -306,12 +340,14 @@ export default function BrandShowcases({
           .filter(Boolean);
 
         const accentColor = BRAND_ACCENT_COLORS[sec.brandId] || '#d9232d';
+        const theme = BRAND_PASTEL_THEMES[sec.brandId] || BRAND_PASTEL_THEMES.lapp;
+        const BrandIcon = theme.icon;
 
         return (
           <section
             key={sec.brandId}
             id={`brand-${sec.brandId}`}
-            className="ecom-section relative overflow-hidden p-4 md:p-5 scroll-mt-24"
+            className={`ecom-section ${theme.sectionBg} relative overflow-hidden p-4 md:p-5 scroll-mt-24`}
           >
             {/* Top 3px OEM Brand Accent Stripe */}
             <div
@@ -320,20 +356,19 @@ export default function BrandShowcases({
             />
 
             {/* Section Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#efeff4] mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-200/70 mb-4">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className="w-1.5 h-5 rounded-full shrink-0"
-                  style={{ backgroundColor: accentColor }}
-                />
-                <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#3c3c3c]">
+                <span className={`w-9 h-9 rounded-[10px] border flex items-center justify-center shrink-0 shadow-2xs ${theme.iconChip}`}>
+                  <BrandIcon className="w-4.5 h-4.5" />
+                </span>
+                <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#1e293b]">
                   {sec.heading}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectBrand?.(sec.brandId)}
-                className="btn-shine px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 hover:shadow-sm shrink-0 cursor-pointer"
+                className="btn-shine px-4 py-1.5 rounded-[6px] bg-white hover:bg-[#d9232d] border border-[#f5c2c7] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 hover:shadow-sm shrink-0 cursor-pointer"
               >
                 VIEW ALL
               </button>
@@ -341,9 +376,9 @@ export default function BrandShowcases({
 
             {/* Two-Pane Body: Left Brand + Related Categories Sidebar | Right Live SKU Carousel */}
             <div className="flex flex-col lg:flex-row gap-3.5 lg:gap-4">
-              <div className="lg:w-[255px] xl:w-[295px] shrink-0 bg-[#f9f9fb]/90 rounded-[8px] border border-[#efeff4] p-3 flex flex-col justify-between space-y-2.5">
+              <div className={`lg:w-[255px] xl:w-[295px] shrink-0 rounded-[10px] border p-3 flex flex-col justify-between space-y-2.5 ${theme.sidebarBg}`}>
                 <div>
-                  <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#3c3c3c] mb-2">
+                  <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#1e293b] mb-2">
                     Authorized Brand &amp; Subcategories
                   </h3>
 
@@ -351,20 +386,22 @@ export default function BrandShowcases({
                   <button
                     type="button"
                     onClick={() => onSelectBrand?.(sec.brandId)}
-                    className="w-full bg-white rounded-[6px] border border-[#efeff4] hover:border-[#d9232d]/60 hover:-translate-y-0.5 hover:shadow-sm p-2 sm:p-2.5 mb-2.5 flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer group"
+                    className="w-full bg-white rounded-[8px] border border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm p-2.5 mb-2.5 flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer group"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <SmartImage
-                        src={bMeta.originalLogoImg || bMeta.logoImg}
-                        fallbackSrc={bMeta.logoImg}
-                        alt={bMeta.makeName}
-                        className="h-6 sm:h-7 w-14 sm:w-16 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
-                      />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="h-8 w-16 rounded-[6px] bg-[#f8fafc] border border-[#e8edf5] p-1 flex items-center justify-center shrink-0">
+                        <SmartImage
+                          src={bMeta.originalLogoImg || bMeta.logoImg}
+                          fallbackSrc={bMeta.logoImg}
+                          alt={bMeta.makeName}
+                          className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
                       <div className="min-w-0">
-                        <div className="text-[12px] sm:text-[12.5px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors truncate">
+                        <div className="text-[12px] sm:text-[12.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors truncate">
                           {bMeta.makeName} Store
                         </div>
-                        <div className="text-[10.5px] text-[#6f6f6f]">{data.totalSkus} Genuine SKUs</div>
+                        <div className="text-[10.5px] text-[#64748b]">{data.totalSkus} Genuine SKUs</div>
                       </div>
                     </div>
                     <span className="text-[11px] font-bold text-[#086ac9] group-hover:translate-x-0.5 transition-transform shrink-0">
@@ -386,20 +423,20 @@ export default function BrandShowcases({
                           key={cat.id}
                           type="button"
                           onClick={() => onSelectCategory?.(sec.brandId, cat.id)}
-                          className="bg-white rounded-[6px] border border-[#efeff4] hover:border-[#d9232d]/60 hover:-translate-y-0.5 hover:shadow-sm p-1.5 sm:p-2 flex flex-col items-center text-center transition-all duration-200 group cursor-pointer"
+                          className="bg-white rounded-[8px] border border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm p-2 flex flex-col items-center text-center transition-all duration-200 group cursor-pointer"
                         >
-                          <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#f9f9fb] group-hover:bg-[#fae0e1]/45 flex items-center justify-center mb-1 transition-colors">
+                          <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-[10px] bg-gradient-to-b from-[#f3f6fc] to-[#ffffff] border border-[#e6ecf6] group-hover:bg-[#fff0f1] p-2 flex items-center justify-center mb-1.5 transition-colors">
                             <SmartImage
                               src={catImg}
                               alt={cat.name}
                               loading="lazy"
-                              className="h-8 w-8 sm:h-10 sm:w-10 object-contain transition-transform duration-300 group-hover:scale-110"
+                              className="max-h-[85%] max-w-[85%] w-auto h-auto object-contain drop-shadow-[0_4px_8px_rgba(15,23,42,0.1)] transition-transform duration-300 group-hover:scale-110"
                             />
                           </div>
-                          <span className="text-[10.5px] sm:text-[11px] font-medium text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors line-clamp-2 leading-tight">
+                          <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#1e293b] group-hover:text-[#d9232d] transition-colors line-clamp-2 leading-tight">
                             {cat.name}
                           </span>
-                          <span className="text-[9.5px] sm:text-[10px] text-[#979797] mt-0.5">{catCount} SKUs</span>
+                          <span className="text-[9.5px] sm:text-[10px] text-[#64748b] mt-0.5">{catCount} SKUs</span>
                         </button>
                       );
                     })}
@@ -433,22 +470,24 @@ export default function BrandShowcases({
       {/* Featured OEM Brands Strip */}
       <section
         ref={brandsRevealRef}
-        className={`ecom-section relative overflow-hidden p-4 md:p-5 reveal-section ${
+        className={`ecom-section bg-gradient-to-br from-[#f3f6fc] via-[#fafbfe] to-[#eef2fb] border-[#d8e1f1] relative overflow-hidden p-4 md:p-5 reveal-section ${
           brandsRevealed ? 'is-revealed' : ''
         }`}
       >
         <div className="absolute top-0 left-0 right-0 h-[3px] spectrum-ribbon" />
-        <div className="flex items-center justify-between pb-3.5 border-b border-[#efeff4] mb-4">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#dde5f2] mb-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#d9232d] to-[#086ac9] shrink-0" />
-            <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#3c3c3c]">
+            <span className="w-9 h-9 rounded-[10px] bg-[#ffe7ea] border border-[#f8c8ce] text-[#d9232d] flex items-center justify-center shrink-0 shadow-2xs">
+              <Award className="w-4.5 h-4.5" />
+            </span>
+            <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#1e293b]">
               TOP AUTHORIZED INDUSTRIAL BRANDS
             </h2>
           </div>
           <button
             type="button"
             onClick={() => onSelectBrand?.('catalogue')}
-            className="btn-shine px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 hover:shadow-sm cursor-pointer shrink-0"
+            className="btn-shine px-4 py-1.5 rounded-[6px] bg-white hover:bg-[#d9232d] border border-[#f5c2c7] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 hover:shadow-sm cursor-pointer shrink-0 shadow-2xs"
           >
             VIEW ALL
           </button>
@@ -464,27 +503,27 @@ export default function BrandShowcases({
                 key={bId}
                 type="button"
                 onClick={() => onSelectBrand?.(bId)}
-                className="ecom-card card-sheen relative overflow-hidden p-4 flex flex-col items-center justify-center text-center cursor-pointer group"
+                className="ecom-card card-sheen bg-white/95 hover:bg-white relative overflow-hidden p-4 flex flex-col items-center justify-center text-center cursor-pointer group"
               >
                 <div
                   className="absolute top-0 left-0 right-0 h-[3px] opacity-85 group-hover:opacity-100 transition-opacity"
                   style={{ backgroundColor: accent }}
                 />
-                <div className="relative h-16 w-full rounded-[6px] bg-[radial-gradient(circle_at_center,#ffffff_0%,#f9f9fb_100%)] group-hover:bg-[radial-gradient(circle_at_center,#fff1f2_0%,#ffffff_100%)] flex items-center justify-center mb-2.5 transition-colors">
-                  <span className="spin-orbital-hover pointer-events-none w-14 h-14 rounded-full border border-dashed border-slate-200/80 group-hover:border-[#d9232d]/40 absolute" />
+                <div className="relative h-16 w-full rounded-[8px] bg-[radial-gradient(circle_at_center,#ffffff_0%,#f1f6fc_100%)] group-hover:bg-[radial-gradient(circle_at_center,#fff1f2_0%,#ffffff_100%)] border border-[#e7edf7] flex items-center justify-center p-2 mb-2.5 transition-colors">
+                  <span className="spin-orbital-hover pointer-events-none w-14 h-14 rounded-full border border-dashed border-slate-300/80 group-hover:border-[#d9232d]/40 absolute" />
                   <SmartImage
                     src={bMeta.originalLogoImg || bMeta.logoImg}
                     fallbackSrc={bMeta.logoImg}
                     alt={bMeta.makeName}
-                    className="relative z-10 max-h-10 max-w-[130px] object-contain transition-transform duration-300 group-hover:scale-110"
+                    className="relative z-10 max-h-10 max-w-[126px] object-contain transition-transform duration-300 group-hover:scale-110"
                   />
                 </div>
-                <span className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors">
+                <span className="text-[13.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors">
                   {bMeta.makeName}
                 </span>
-                <span className="text-[11px] text-[#6f6f6f] line-clamp-1 mt-0.5">{bMeta.tagline}</span>
+                <span className="text-[11px] text-[#64748b] line-clamp-1 mt-0.5">{bMeta.tagline}</span>
                 <div className="mt-2 flex items-center gap-1.5">
-                  <span className="text-[10.5px] font-semibold text-[#086ac9] bg-[#dbedfe]/50 group-hover:bg-[#dbedfe] px-2.5 py-0.5 rounded-full transition-colors">
+                  <span className="text-[10.5px] font-semibold text-[#086ac9] bg-[#e6f1ff] group-hover:bg-[#d5e7ff] px-2.5 py-0.5 rounded-full transition-colors">
                     {skuCount.toLocaleString('en-IN')} SKUs
                   </span>
                   <span className="text-[10.5px] font-bold text-[#d9232d] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">

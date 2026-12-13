@@ -119,6 +119,7 @@ const GOLD_PROMO_TILES = [
     tag: 'ÖLFLEX® 110 / SY / CY',
     cta: '350+ SKUs',
     accent: '#FF5900',
+    pastel: 'bg-gradient-to-br from-[#fff7f0] via-[#fffcfa] to-[#ffecdc] border-[#f9d7ba]',
     img: '/assets/products/hd_lapp_1.png',
     brandId: 'lapp',
     categoryId: 'power-and-control-cables'
@@ -128,6 +129,7 @@ const GOLD_PROMO_TILES = [
     tag: 'Eaton Switchgear',
     cta: 'Shop OEM',
     accent: '#0065B3',
+    pastel: 'bg-gradient-to-br from-[#eff6ff] via-[#f9fcff] to-[#e1edff] border-[#c8dcfb]',
     img: '/assets/products/eaton_1.png',
     brandId: 'eaton',
     categoryId: 'contactors'
@@ -136,7 +138,8 @@ const GOLD_PROMO_TILES = [
     title: 'Wire & Cable Markers',
     tag: 'Partex Marking',
     cta: '4,400+ Variants',
-    accent: '#334155',
+    accent: '#D97706',
+    pastel: 'bg-gradient-to-br from-[#fffdf0] via-[#fffef7] to-[#fef4ce] border-[#f3e198]',
     img: '/assets/products/partex_2.png',
     brandId: 'partex',
     categoryId: 'cable-wire-markers'
@@ -146,6 +149,7 @@ const GOLD_PROMO_TILES = [
     tag: 'Mennekes IP44/IP67',
     cta: '190+ SKUs',
     accent: '#D71920',
+    pastel: 'bg-gradient-to-br from-[#fff2f3] via-[#fffafa] to-[#ffe4e6] border-[#f7c8ce]',
     img: '/assets/products/mennekes_2.png',
     brandId: 'mennekes',
     categoryId: 'cee-plugs'
@@ -255,14 +259,14 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
             </div>
 
             {/* Right Clean Studio Floating Showcase Stage */}
-            <div key={`stage-${slide.id}`} className="w-full sm:w-[225px] md:w-[255px] xl:w-[295px] shrink-0 z-10 animate-slideUp">
-              <div className="hero-float card-sheen bg-white/95 backdrop-blur-sm rounded-[10px] border border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.2)] p-2.5 sm:p-3 flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
-                <div className="w-full h-[115px] sm:h-[175px] flex items-center justify-center bg-[radial-gradient(circle_at_center,#f8fafc_0%,#ffffff_75%)] rounded-[6px] overflow-hidden">
+            <div key={`stage-${slide.id}`} className="w-full sm:w-[230px] md:w-[260px] xl:w-[300px] shrink-0 z-10 animate-slideUp">
+              <div className="hero-float card-sheen bg-white/95 backdrop-blur-sm rounded-[12px] border border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.2)] p-2.5 sm:p-3.5 flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
+                <div className="w-full h-[140px] sm:h-[185px] md:h-[195px] p-3 sm:p-4 flex items-center justify-center bg-gradient-to-b from-[#f1f6fc] to-[#fafcfe] border border-[#e6edf7] rounded-[8px] overflow-hidden">
                   <SmartImage
                     src={slide.productHeroImg}
                     fallbackSrc={slide.fallbackHeroImg}
                     alt={slide.brandName}
-                    className="max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105"
+                    className="max-h-[88%] max-w-[88%] w-auto h-auto object-contain drop-shadow-[0_12px_22px_rgba(15,23,42,0.14)] transition-transform duration-500 hover:scale-105"
                   />
                 </div>
                 <div className="w-full pt-2 mt-1.5 border-t border-[#efeff4] flex items-center justify-between text-[11px]">
@@ -283,7 +287,7 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
           </div>
 
           {/* Interactive 5-Tab Bottom Caption Strip with Live Animated Progress Bar */}
-          <div className="flex sm:grid sm:grid-cols-5 overflow-x-auto no-scrollbar bg-white border-t border-[#e3e3e3]">
+          <div className="flex sm:grid sm:grid-cols-5 overflow-x-auto no-scrollbar bg-[#f7f9fd] border-t border-[#e2e8f2]">
             {SLIDES.map((s, idx) => {
               const isActive = idx === index;
               return (
@@ -291,10 +295,10 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
                   key={s.id}
                   type="button"
                   onClick={() => setIndex(idx)}
-                  className={`relative min-w-[98px] sm:min-w-0 py-2 sm:py-2.5 px-2 text-center border-r last:border-r-0 border-[#e3e3e3] transition-colors cursor-pointer shrink-0 ${
+                  className={`relative min-w-[98px] sm:min-w-0 py-2 sm:py-2.5 px-2 text-center border-r last:border-r-0 border-[#e2e8f2] transition-colors cursor-pointer shrink-0 ${
                     isActive
-                      ? 'text-[#d9232d] bg-[#fae0e1]/20'
-                      : 'text-[#3c3c3c] hover:bg-[#f9f9fb]'
+                      ? 'text-[#d9232d] bg-[#fff0f1]'
+                      : 'text-[#3c3c3c] hover:bg-white/80'
                   }`}
                 >
                   <div className="text-[11px] sm:text-[12px] font-bold truncate">{s.tabTitle}</div>
@@ -315,36 +319,36 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
           </div>
         </div>
 
-        {/* RIGHT: 2x2 Quick-Action Promotional Grid with Brand Accent Glow & Sheen */}
+        {/* RIGHT: 2x2 Quick-Action Promotional Grid with Brand Pastel Tints & Sheen */}
         <div className="lg:col-span-4 grid grid-cols-2 gap-2.5 sm:gap-3">
           {GOLD_PROMO_TILES.map((tile) => (
             <button
               key={tile.title}
               type="button"
               onClick={() => onSelectCategory?.(tile.brandId, tile.categoryId)}
-              className="ecom-card card-sheen p-2.5 sm:p-3 flex flex-col justify-between text-left group cursor-pointer relative overflow-hidden"
+              className={`ecom-card card-sheen ${tile.pastel} p-2.5 sm:p-3 flex flex-col justify-between text-left group cursor-pointer relative overflow-hidden`}
             >
               <span
-                className="absolute top-0 left-0 right-0 h-[3px] opacity-80 group-hover:opacity-100 transition-opacity"
+                className="absolute top-0 left-0 right-0 h-[3px] opacity-85 group-hover:opacity-100 transition-opacity"
                 style={{ backgroundColor: tile.accent }}
               />
               <div>
                 <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="inline-block text-[9.5px] sm:text-[10px] font-bold uppercase text-[#d9232d] bg-[#fae0e1]/70 group-hover:bg-[#d9232d] group-hover:text-white px-1.5 py-0.5 rounded-[3px] transition-colors">
+                  <span className="inline-block text-[9.5px] sm:text-[10px] font-bold uppercase text-[#d9232d] bg-white/90 group-hover:bg-[#d9232d] group-hover:text-white border border-[#f5c2c7]/60 px-1.5 py-0.5 rounded-[4px] transition-colors shadow-2xs">
                     {tile.cta}
                   </span>
-                  <ArrowRight className="w-3 h-3 text-[#979797] group-hover:text-[#d9232d] group-hover:translate-x-0.5 transition-all" />
+                  <ArrowRight className="w-3 h-3 text-[#64748b] group-hover:text-[#d9232d] group-hover:translate-x-0.5 transition-all" />
                 </div>
-                <h3 className="text-[12px] sm:text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#086ac9] leading-snug transition-colors">
+                <h3 className="text-[12px] sm:text-[13.5px] font-bold text-[#1e293b] group-hover:text-[#086ac9] leading-snug transition-colors">
                   {tile.title}
                 </h3>
-                <p className="text-[10.5px] sm:text-[11px] text-[#6f6f6f] truncate">{tile.tag}</p>
+                <p className="text-[10.5px] sm:text-[11px] text-[#64748b] truncate">{tile.tag}</p>
               </div>
-              <div className="h-[68px] sm:h-[92px] flex items-center justify-center mt-1.5 sm:mt-2 rounded-[6px] bg-[radial-gradient(circle_at_center,#f8fafc_0%,#ffffff_80%)] overflow-hidden">
+              <div className="h-[78px] sm:h-[96px] p-2.5 flex items-center justify-center mt-1.5 sm:mt-2 rounded-[8px] bg-white/90 border border-white shadow-2xs overflow-hidden">
                 <SmartImage
                   src={tile.img}
                   alt={tile.title}
-                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-2"
+                  className="max-h-[86%] max-w-[86%] w-auto h-auto object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.1)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-2"
                 />
               </div>
             </button>

@@ -1260,7 +1260,7 @@ export default function ProductDetailPage({
         </nav>
 
         {/* Main Two-Column E-Commerce PDP Container */}
-        <div className="bg-white rounded-[8px] p-4 md:p-6 shadow-[0_1px_4px_rgba(0,0,0,0.06)] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="ecom-section bg-gradient-to-br from-[#ffffff] via-[#fafcff] to-[#f4f7fc] p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN (5 Cols): Vertical Thumbnail Gallery + Dual Action Buttons */}
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-[78px] space-y-4">
@@ -1272,17 +1272,17 @@ export default function ProductDetailPage({
                         key={idx}
                         type="button"
                         onClick={() => setActiveThumbIdx(idx)}
-                        className={`w-16 h-16 shrink-0 rounded-[4px] border p-1 bg-white flex items-center justify-center cursor-pointer transition-colors ${
+                        className={`w-16 h-16 shrink-0 rounded-[8px] border p-1.5 bg-[#f2f6fc] hover:bg-white flex items-center justify-center cursor-pointer transition-all ${
                           activeThumbIdx === idx
-                            ? 'border-[#d9232d] ring-1 ring-[#d9232d]'
-                            : 'border-[#e3e3e3] hover:border-[#979797]'
+                            ? 'border-[#d9232d] bg-white ring-2 ring-[#d9232d]/20 shadow-xs'
+                            : 'border-[#dfe6f2] hover:border-[#94a3b8]'
                         }`}
                       >
                         <SmartImage
                           src={imgUrl}
                           fallbackSrc={activeItem.imageSource}
                           alt={`view-${idx + 1}`}
-                          className="max-w-full max-h-full object-contain"
+                          className="max-w-[88%] max-h-[88%] object-contain"
                         />
                       </button>
                     ))}
@@ -1293,9 +1293,9 @@ export default function ProductDetailPage({
                   onMouseMove={handleMouseMove}
                   onMouseLeave={resetZoom}
                   title="Hover to inspect"
-                  className="flex-1 relative border border-[#efeff4] rounded-[8px] bg-white p-4 sm:p-5 flex items-center justify-center min-h-[230px] sm:min-h-[380px] overflow-hidden cursor-crosshair"
+                  className="card-stage-sheen flex-1 relative border border-[#dfe6f2] rounded-[10px] bg-[radial-gradient(circle_at_center,#ffffff_0%,#f1f6fc_100%)] p-5 sm:p-7 flex items-center justify-center min-h-[245px] sm:min-h-[390px] overflow-hidden cursor-crosshair"
                 >
-                  <div className="absolute top-3 left-3 bg-[#3c3c3c]/80 text-white text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full pointer-events-none z-10">
+                  <div className="hidden md:inline-flex items-center absolute top-3 left-3 bg-white/90 backdrop-blur-xs border border-[#dce3ef] text-[#1e293b] text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full pointer-events-none z-10 shadow-2xs">
                     Hover to zoom
                   </div>
 
@@ -1329,7 +1329,7 @@ export default function ProductDetailPage({
                     fallbackSrc={activeItem.imageSource}
                     alt={displayTitle}
                     style={zoomStyle}
-                    className="max-h-[205px] sm:max-h-[320px] w-auto object-contain transition-transform duration-150 ease-out pointer-events-none"
+                    className="max-h-[215px] sm:max-h-[325px] max-w-[90%] w-auto object-contain drop-shadow-[0_12px_24px_rgba(15,23,42,0.12)] transition-transform duration-150 ease-out pointer-events-none"
                   />
                 </div>
               </div>
@@ -1434,18 +1434,18 @@ export default function ProductDetailPage({
             </div>
 
             {/* Moglix Price Block */}
-            <div className="bg-[#f9f9fb] rounded-[8px] p-4 border border-[#efeff4] space-y-1.5">
+            <div className="bg-gradient-to-r from-[#fff6f6] via-[#fbfcff] to-[#f1f7ff] rounded-[10px] p-4 border border-[#e2e9f4] space-y-1.5 shadow-2xs">
               {isPriceOnRequest ? (
                 <div>
-                  <div className="text-[20px] font-bold text-[#3c3c3c]">Price on Request</div>
-                  <p className="text-[12px] text-[#6f6f6f] mt-0.5">
+                  <div className="font-price text-[20px] font-extrabold text-[#1e293b]">Price on Request</div>
+                  <p className="text-[12px] text-[#526075] mt-0.5">
                     Add to quotation or submit a Bulk RFQ for formal trade pricing from Siddhi Kabel.
                   </p>
                 </div>
               ) : (
                 <>
                   <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-[24px] sm:text-[26px] font-bold text-[#3c3c3c] tabular-nums">
+                    <span className="font-price text-[25px] sm:text-[28px] font-extrabold text-[#1e293b]">
                       {formatINR(unitInclGst)}
                     </span>
                     <span className="text-[12px] text-[#6f6f6f]">

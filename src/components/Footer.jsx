@@ -64,28 +64,28 @@ export default function Footer({ onSelectBrand, onSelectCategory, companyInfo = 
       : companyInfo?.address || defaultCompanyInfo.address;
 
   return (
-    <footer className="bg-white border-t border-[#e3e3e3] mt-6 no-print">
-      {/* 5-Column Trust Value Props Strip (Moglix Style) */}
-      <div className="border-b border-[#efeff4] bg-[#f9f9fb]">
+    <footer className="bg-[#f3f6fb] border-t border-[#dde4f0] mt-6 no-print">
+      {/* 5-Column Trust Value Props Strip (Moglix Style Pastel Band) */}
+      <div className="border-b border-[#e2e8f2] bg-gradient-to-r from-[#fff4f5] via-[#f5f8ff] to-[#f1fbf6]">
         <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {TRUST_VALUE_PROPS.map((item) => {
             const Icon = item.icon;
             return (
               <div key={item.title} className="flex flex-col items-center text-center px-2 group">
-                <div className="w-11 h-11 rounded-full bg-white border border-[#e3e3e3] flex items-center justify-center text-[#d9232d] mb-2 shadow-2xs group-hover:bg-[#d9232d] group-hover:text-white group-hover:border-[#d9232d] group-hover:scale-110 group-hover:-rotate-6 group-hover:ring-4 group-hover:ring-[#d9232d]/15 group-hover:shadow-md transition-all duration-200">
+                <div className="w-11 h-11 rounded-full bg-white border border-[#f5c2c7] ring-4 ring-white/80 flex items-center justify-center text-[#d9232d] mb-2 shadow-xs group-hover:bg-[#d9232d] group-hover:text-white group-hover:border-[#d9232d] group-hover:scale-110 group-hover:-rotate-6 group-hover:ring-[#d9232d]/15 group-hover:shadow-md transition-all duration-200">
                   <Icon className="w-5 h-5" />
                 </div>
-                <h4 className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors mb-1">
+                <h4 className="text-[13px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors mb-1">
                   {item.title}
                 </h4>
-                <p className="text-[11.5px] text-[#6f6f6f] leading-relaxed">{item.desc}</p>
+                <p className="text-[11.5px] text-[#526075] leading-relaxed">{item.desc}</p>
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* Main Clean White Footer Grid */}
+      {/* Main Airy Pastel Footer Grid */}
       <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-7">
           {/* Brand Summary */}
@@ -202,8 +202,8 @@ export default function Footer({ onSelectBrand, onSelectCategory, companyInfo = 
           </div>
 
           {/* Quick Enquiry Box */}
-          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
-            <h5 className="text-[13.5px] font-bold text-[#3c3c3c] mb-2.5">Quick Enquiry</h5>
+          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1 bg-white/90 p-3.5 rounded-[10px] border border-[#dfe6f2] shadow-2xs">
+            <h5 className="text-[13.5px] font-bold text-[#1e293b] mb-2.5">Quick Enquiry</h5>
             {sent ? (
               <div className="p-3 rounded-[6px] bg-[#f6fff5] border border-[#d6f5d4] text-[12px] text-[#0a7205] space-y-1.5">
                 <div className="flex items-center gap-1.5 font-bold">
@@ -251,7 +251,7 @@ export default function Footer({ onSelectBrand, onSelectCategory, companyInfo = 
       </div>
 
       {/* Bottom Legal & Copyright Bar */}
-      <div className="border-t border-[#e3e3e3] bg-[#f9f9fb]">
+      <div className="border-t border-[#dde4f0] bg-gradient-to-r from-[#eaf0fa] via-[#f0f4fa] to-[#eaf0fa]">
         <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-[#6f6f6f]">
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button type="button" onClick={() => onSelectBrand?.('about')} className="hover:text-[#d9232d] cursor-pointer">

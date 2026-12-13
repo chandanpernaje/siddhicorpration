@@ -32,23 +32,23 @@ export default function TrustStrip() {
       ref={revealRef}
       className={`max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2 reveal-section ${revealed ? 'is-revealed' : ''}`}
     >
-      <div className="ecom-section relative overflow-hidden">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#efeff4]">
+      <div className="ecom-section bg-gradient-to-r from-[#f1f6ff] via-[#fff5f6] to-[#f1fbf5] border-[#dce4f0] relative overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#e2e8f2]">
           {items.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="card-sheen flex items-center gap-3 px-4 py-3 hover:bg-[#fff8f8] transition-all duration-200 group cursor-default"
+                className="card-sheen flex items-center gap-3 px-4 py-3.5 hover:bg-white/75 transition-all duration-200 group cursor-default"
               >
-                <div className="w-10 h-10 rounded-full bg-[#f9f9fb] border border-[#e3e3e3] flex items-center justify-center shrink-0 text-[#d9232d] group-hover:bg-[#d9232d] group-hover:text-white group-hover:border-[#d9232d] group-hover:scale-110 group-hover:-rotate-6 group-hover:ring-4 group-hover:ring-[#d9232d]/15 group-hover:shadow-sm transition-all duration-200">
+                <div className="w-11 h-11 rounded-full bg-white border border-[#f5c2c7] ring-4 ring-white/80 flex items-center justify-center shrink-0 text-[#d9232d] group-hover:bg-[#d9232d] group-hover:text-white group-hover:border-[#d9232d] group-hover:scale-110 group-hover:-rotate-6 group-hover:ring-[#d9232d]/15 shadow-xs transition-all duration-200">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[12.5px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors truncate">
+                  <h3 className="text-[13px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors truncate">
                     {item.title}
                   </h3>
-                  <p className="text-[11px] text-[#6f6f6f] leading-snug mt-0.5 line-clamp-2">{item.desc}</p>
+                  <p className="text-[11px] text-[#526075] leading-snug mt-0.5 line-clamp-2">{item.desc}</p>
                 </div>
               </div>
             );

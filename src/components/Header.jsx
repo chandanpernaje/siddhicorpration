@@ -486,13 +486,13 @@ export default function Header({
     <header
       className={`w-full sticky top-0 z-40 transition-all duration-200 no-print border-b ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md border-slate-200/90 shadow-[0_6px_22px_-8px_rgba(15,23,42,0.14)]'
-          : 'bg-white border-[#e3e3e3] shadow-[0_1px_4px_rgba(0,0,0,0.05)]'
+          ? 'bg-[#fafbfe]/95 backdrop-blur-md border-slate-200/90 shadow-[0_6px_22px_-8px_rgba(15,23,42,0.14)]'
+          : 'bg-gradient-to-b from-[#ffffff] to-[#f6f9fd] border-[#dde4f0] shadow-[0_1px_6px_rgba(15,23,42,0.05)]'
       }`}
     >
       {/* Slim Corporate Dispatch Strip (Desktop) */}
       <div
-        className={`hidden sm:block bg-[#f9f9fb] text-[#6f6f6f] border-b border-[#efeff4] text-[11px] px-3 md:px-5 overflow-hidden transition-all duration-200 ${
+        className={`hidden sm:block bg-gradient-to-r from-[#fff3f3] via-[#fffaf2] to-[#f0f6ff] text-[#475569] border-b border-[#f0e3e7] text-[11px] px-3 md:px-5 overflow-hidden transition-all duration-200 ${
           scrolled ? 'max-h-0 py-0 opacity-0 border-b-0' : 'max-h-10 py-1.5 opacity-100'
         }`}
       >
@@ -565,13 +565,15 @@ export default function Header({
           <button
             type="button"
             onClick={() => onOpenRfq?.()}
-            className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] border border-transparent hover:border-[#e3e3e3] transition-colors text-left cursor-pointer"
+            className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] bg-[#fff5f5] hover:bg-[#ffe9eb] border border-[#fad5d8] transition-colors text-left cursor-pointer"
             title="Bengaluru Central Dispatch Hub"
           >
-            <MapPin className="w-4 h-4 text-[#d9232d] shrink-0" />
+            <span className="w-7 h-7 rounded-full bg-white border border-[#fad5d8] flex items-center justify-center shrink-0 shadow-2xs">
+              <MapPin className="w-3.5 h-3.5 text-[#d9232d]" />
+            </span>
             <div className="leading-tight">
-              <div className="text-[10.5px] text-[#6f6f6f]">Dispatch Hub · GST Ready</div>
-              <div className="text-[12px] font-semibold text-[#3c3c3c]">
+              <div className="text-[10.5px] font-medium text-[#64748b]">Dispatch Hub · GST Ready</div>
+              <div className="text-[12px] font-bold text-[#1e293b]">
                 {currentUser?.pincode ? `${currentUser.city || 'PIN'} ${currentUser.pincode}` : 'Bengaluru 560085'}
               </div>
             </div>
@@ -585,13 +587,13 @@ export default function Header({
               e.preventDefault();
               triggerFullSearch();
             }}
-            className="flex items-center w-full"
+            className="flex items-center w-full shadow-2xs rounded-[8px]"
           >
             <select
               value={scopeBrandFilter}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label="Filter search by brand"
-              className="h-[40px] max-w-[96px] lg:max-w-[128px] text-[12px] text-[#3c3c3c] bg-[#e6e6ec] hover:bg-[#dddde4] px-2 lg:px-2.5 border-r border-[#d4d4dc] rounded-l-[6px] focus:outline-none cursor-pointer font-semibold shrink-0"
+              className="h-[40px] max-w-[96px] lg:max-w-[128px] text-[12px] text-[#1e293b] bg-[#eaeff7] hover:bg-[#dfe7f3] px-2 lg:px-2.5 border border-r-0 border-[#dce3ef] rounded-l-[8px] focus:outline-none cursor-pointer font-semibold shrink-0"
             >
               <option value="all">All Brands</option>
               <option value="lapp">LAPP Cables</option>
@@ -616,7 +618,7 @@ export default function Header({
                   if (e.key === 'Escape') setSearchFocused(false);
                 }}
                 aria-label="Search products"
-                className="w-full h-[40px] pl-3.5 pr-9 text-[13px] bg-[#efeff4] text-[#3c3c3c] placeholder-[#6f6f6f] border border-transparent focus:bg-white focus:border-[#d9232d] focus:outline-none transition-colors"
+                className="w-full h-[40px] pl-3.5 pr-9 text-[13px] bg-[#f3f6fb] text-[#1e293b] placeholder-[#64748b] border border-[#dce3ef] focus:bg-white focus:border-[#d9232d] focus:outline-none transition-colors"
               />
               {searchQuery && (
                 <button
@@ -789,10 +791,12 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => onOpenAuth('customer')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] hover:text-[#d9232d] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2 py-1.5 rounded-[8px] hover:bg-[#eef4ff] text-[#1e293b] hover:text-[#086ac9] transition-colors cursor-pointer group"
               >
-                <User className="w-5 h-5" />
-                <span className="hidden lg:inline text-[12.5px] font-medium">Login Now</span>
+                <span className="w-8 h-8 rounded-full bg-[#eef4ff] group-hover:bg-[#086ac9] text-[#086ac9] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+                  <User className="w-4 h-4" />
+                </span>
+                <span className="hidden lg:inline text-[12.5px] font-semibold">Login Now</span>
               </button>
             )}
           </div>
@@ -801,10 +805,12 @@ export default function Header({
           <button
             type="button"
             onClick={onOpenRfq}
-            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] hover:text-[#d9232d] text-[12.5px] font-medium transition-colors cursor-pointer"
+            className="hidden xl:flex items-center gap-1.5 px-2 py-1.5 rounded-[8px] hover:bg-[#effaf6] text-[#1e293b] hover:text-[#0a7205] text-[12.5px] font-semibold transition-colors cursor-pointer group"
             title="Submit Bulk BOM Enquiry / RFQ"
           >
-            <ClipboardList className="w-4 h-4 text-[#6f6f6f]" />
+            <span className="w-8 h-8 rounded-full bg-[#effaf6] group-hover:bg-[#0a7205] text-[#0a7205] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+              <ClipboardList className="w-4 h-4" />
+            </span>
             <span>Bulk RFQ</span>
           </button>
 
@@ -812,44 +818,46 @@ export default function Header({
           <button
             type="button"
             onClick={onOpenWishlist}
-            className="relative flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] hover:text-[#d9232d] transition-colors cursor-pointer"
+            className="relative flex items-center gap-1.5 p-1.5 sm:px-2 sm:py-1.5 rounded-[8px] hover:bg-[#fff2f3] text-[#1e293b] hover:text-[#d9232d] transition-colors cursor-pointer group"
             title={`Wishlist (${wishlistCount})`}
             aria-label="Open Wishlist"
           >
-            <div className="relative">
-              <Heart className={`w-5 h-5 ${wishlistCount > 0 ? 'text-[#d9232d]' : ''}`} />
+            <div className="relative w-8 h-8 rounded-full bg-[#fff2f3] group-hover:bg-[#d9232d] text-[#d9232d] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+              <Heart className={`w-4 h-4 ${wishlistCount > 0 ? 'fill-current' : ''}`} />
               {wishlistCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 bg-[#3c3c3c] text-white text-[9.5px] font-bold min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-[#1e293b] text-white text-[9.5px] font-bold min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center ring-2 ring-white">
                   {wishlistCount}
                 </span>
               )}
             </div>
-            <span className="hidden xl:inline text-[12.5px] font-medium">Wishlist</span>
+            <span className="hidden xl:inline text-[12.5px] font-semibold">Wishlist</span>
           </button>
 
           {/* Quotation Cart Button */}
           <button
             type="button"
             onClick={onOpenCart}
-            className={`relative flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-[6px] border transition-all duration-200 cursor-pointer group ${
+            className={`relative flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-[8px] border transition-all duration-200 cursor-pointer group ${
               cartPulse
-                ? 'bg-[#fae0e1]/60 border-[#d9232d] ring-4 ring-[#d9232d]/15 scale-[1.04]'
-                : 'bg-white border-[#e3e3e3] hover:border-[#d9232d] hover:bg-[#fff8f8] hover:shadow-xs'
+                ? 'bg-[#fae0e1]/70 border-[#d9232d] ring-4 ring-[#d9232d]/15 scale-[1.04]'
+                : 'bg-gradient-to-r from-[#fff5f5] to-[#fff9fa] border-[#f7cfd3] hover:border-[#d9232d] hover:shadow-sm'
             }`}
             title="View Quotation Cart"
             aria-label="Open Quotation Cart"
           >
-            <div className="relative flex items-center justify-center shrink-0">
-              <ShoppingCart className="w-5 h-5 text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors" />
+            <div className="relative w-8 h-8 rounded-full bg-[#d9232d] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <ShoppingCart className="w-4 h-4" />
               {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-[#d9232d] text-white text-[10px] font-bold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-2xs">
+                <span className="absolute -top-1.5 -right-1.5 bg-[#1e293b] text-white text-[9.5px] font-bold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center ring-2 ring-white">
                   {cartCount}
                 </span>
               )}
             </div>
             <div className="hidden sm:flex flex-col text-left leading-tight">
-              <span className="text-[10px] font-semibold uppercase text-[#6f6f6f]">Quotation</span>
-              <span className="text-[12px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] tabular-nums transition-colors">{formatINR(cartTotal)}</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#d9232d]">Quotation</span>
+              <span className="font-price text-[12.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors">
+                {formatINR(cartTotal)}
+              </span>
             </div>
           </button>
         </div>

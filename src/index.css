@@ -28,15 +28,22 @@
 @theme {
   --color-brand-red: #d9232d;
   --color-brand-red-dark: #be1d26;
-  --color-brand-slate: #3c3c3c;
-  --color-brand-border: #e3e3e3;
-  --font-sans: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand-slate: #111827;
+  --color-brand-border: #dce2ec;
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -51,9 +58,10 @@
   }
 
   body {
-    background-color: #eef0f5;
-    color: #3c3c3c;
-    font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, #f1f5fb 0%, #f8f2f5 46%, #f0f6fb 100%);
+    background-attachment: fixed;
+    color: #1e293b;
+    font-family: var(--font-sans);
     margin: 0;
     padding: 0;
     overflow-x: clip;
@@ -64,35 +72,44 @@
 
 /* Precision Industrial Dot Matrix Texture */
 .bg-tech-grid {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
-/* Elevated Marketplace Section Container */
-.ecom-section {
-  background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 20px -8px rgba(15, 23, 42, 0.06);
-  transition: box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
+@layer components {
+  /* Elevated Marketplace Section Container (Overridable by Light Pastel Gradients) */
+  .ecom-section {
+    background-color: #fbfcfe;
+    border: 1px solid rgba(214, 223, 237, 0.92);
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035), 0 10px 26px -12px rgba(15, 23, 42, 0.07);
+    transition: box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  }
 
-/* Tactile E-Commerce Card System */
-.ecom-card {
-  background: #ffffff;
-  border: 1px solid #e7e9ef;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-  transition:
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease;
+  /* Tactile E-Commerce Card System */
+  .ecom-card {
+    background-color: #ffffff;
+    border: 1px solid #e3e9f3;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.035);
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s ease;
+  }
+
+  /* Crisp E-Commerce Tabular Pricing Typography */
+  .font-price {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
 }
 
 .ecom-card:hover {
   transform: translateY(-3px);
-  border-color: #d2d6e0;
-  box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.13), 0 4px 10px -3px rgba(217, 35, 45, 0.07);
+  border-color: #cbd5e6;
+  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.14), 0 4px 10px -3px rgba(217, 35, 45, 0.08);
 }
 
 .ecom-card:hover .ecom-card-img {
@@ -170,6 +187,8 @@
   position: relative;
   overflow-x: clip;
   touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 16px, #000 calc(100% - 26px), transparent 100%);
 }
 
 .spotlight-marquee-track {

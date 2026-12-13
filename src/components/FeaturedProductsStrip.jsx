@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flame, History } from 'lucide-react';
 import ProductCard from './ProductCard';
 import useReveal from '../hooks/useReveal';
 
@@ -64,7 +64,7 @@ function HorizontalCarousel({ children }) {
       </div>
 
       {/* Live Scroll Progress Track */}
-      <div className="h-[3px] w-full bg-[#efeff4] rounded-full overflow-hidden">
+      <div className="h-[3px] w-full bg-[#f0e3e6] rounded-full overflow-hidden">
         <div
           ref={progressRef}
           className="h-full w-full origin-left scale-x-[0.25] rounded-full bg-gradient-to-r from-[#d9232d] via-[#ff5900] to-[#086ac9] transition-transform duration-150 ease-out"
@@ -88,35 +88,38 @@ export default function FeaturedProductsStrip({
   const [revealRef, revealed] = useReveal();
   if (!products || products.length === 0) return null;
   const wishlistSet = new Set(wishlistIds);
+  const isRecent = String(title || '').toUpperCase().includes('RECENT');
 
   return (
     <div
       ref={revealRef}
       className={`max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2 reveal-section ${revealed ? 'is-revealed' : ''}`}
     >
-      <section className="ecom-section relative overflow-hidden p-4 md:p-5 space-y-3.5">
+      <section className="ecom-section bg-gradient-to-br from-[#fff7f3] via-[#fffdfc] to-[#fff1f4] border-[#f4dce0] relative overflow-hidden p-4 md:p-5 space-y-3.5">
         <div className="absolute top-0 left-0 right-0 h-[3px] spectrum-ribbon" />
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#efeff4]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#f3e1e4]">
           <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-            <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#d9232d] to-[#086ac9] shrink-0 mt-0.5 sm:mt-0" />
+            <span className="w-9 h-9 rounded-[10px] bg-[#ffe7ea] border border-[#f8c8ce] text-[#d9232d] flex items-center justify-center shrink-0 shadow-2xs mt-0.5 sm:mt-0">
+              {isRecent ? <History className="w-4.5 h-4.5" /> : <Flame className="w-4.5 h-4.5 fill-[#d9232d]" />}
+            </span>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#3c3c3c]">
+                <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#1e293b]">
                   {title}
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fae0e1]/75 text-[#d9232d] text-[10px] font-bold uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#f6c8ce] text-[#d9232d] text-[10px] font-bold uppercase tracking-wider shadow-2xs">
                   <Flame className="w-3 h-3 fill-[#d9232d]" />
-                  <span>Trending</span>
+                  <span>{isRecent ? 'History' : 'Trending'}</span>
                 </span>
               </div>
-              {subtitle && <p className="text-[12px] text-[#6f6f6f] mt-0.5">{subtitle}</p>}
+              {subtitle && <p className="text-[12px] text-[#526075] mt-0.5">{subtitle}</p>}
             </div>
           </div>
           {onViewAll && (
             <button
               type="button"
               onClick={onViewAll}
-              className="btn-shine px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 shrink-0 cursor-pointer"
+              className="btn-shine px-4 py-1.5 rounded-[6px] bg-white hover:bg-[#d9232d] border border-[#f5c2c7] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 shrink-0 cursor-pointer shadow-2xs"
             >
               {viewAllLabel}
             </button>

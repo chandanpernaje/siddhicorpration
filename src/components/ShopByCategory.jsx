@@ -1,4 +1,5 @@
 import React from 'react';
+import { Layers } from 'lucide-react';
 import SmartImage from './SmartImage';
 import useReveal from '../hooks/useReveal';
 
@@ -77,15 +78,17 @@ export default function ShopByCategory({ onSelectBrand, onSelectCategory, onView
       ref={revealRef}
       className={`max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2 reveal-section ${revealed ? 'is-revealed' : ''}`}
     >
-      <section className="ecom-section relative overflow-hidden p-4 md:p-5 space-y-3.5">
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#efeff4]">
+      <section className="ecom-section bg-gradient-to-br from-[#f4f8ff] via-[#fafcff] to-[#ebf2fd] border-[#d6e2f5] relative overflow-hidden p-4 md:p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#dde7f7]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#d9232d] to-[#f97316] shrink-0" />
+            <span className="w-9 h-9 rounded-[10px] bg-[#e5efff] border border-[#c7dcfa] text-[#086ac9] flex items-center justify-center shrink-0 shadow-2xs">
+              <Layers className="w-4.5 h-4.5" />
+            </span>
             <div>
-              <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#3c3c3c]">
+              <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#1e293b]">
                 SHOP BY CATEGORY
               </h2>
-              <p className="text-[12px] text-[#6f6f6f] mt-0.5">
+              <p className="text-[12px] text-[#526075] mt-0.5">
                 Genuine industrial cables, switchgear, wire identification &amp; industrial connectors
               </p>
             </div>
@@ -94,7 +97,7 @@ export default function ShopByCategory({ onSelectBrand, onSelectCategory, onView
             <button
               type="button"
               onClick={onViewAllProducts}
-              className="btn-shine px-4 py-1.5 rounded-[4px] bg-[#fae0e1] hover:bg-[#d9232d] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-colors shrink-0 cursor-pointer"
+              className="btn-shine px-4 py-1.5 rounded-[6px] bg-white hover:bg-[#d9232d] border border-[#f5c2c7] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-colors shrink-0 cursor-pointer shadow-2xs"
             >
               VIEW ALL
             </button>
@@ -113,22 +116,22 @@ export default function ShopByCategory({ onSelectBrand, onSelectCategory, onView
                   onSelectBrand(tile.brandId);
                 }
               }}
-              className="ecom-card p-3 flex flex-col items-center text-center group cursor-pointer relative overflow-hidden"
+              className="ecom-card bg-white/95 hover:bg-white p-3 flex flex-col items-center text-center group cursor-pointer relative overflow-hidden"
             >
-              <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center mb-2 rounded-full bg-[radial-gradient(circle_at_center,#f1f5f9_0%,#ffffff_75%)] group-hover:bg-[radial-gradient(circle_at_center,#fff1f2_0%,#ffffff_75%)] p-2 transition-colors">
-                <span className="spin-orbital-hover pointer-events-none absolute inset-0 rounded-full border border-dashed border-slate-300/70 group-hover:border-[#d9232d]/50" />
+              <div className="relative w-[74px] h-[74px] sm:w-[86px] sm:h-[86px] flex items-center justify-center mb-2.5 rounded-full bg-[radial-gradient(circle_at_center,#eef4ff_0%,#f9fbff_75%)] group-hover:bg-[radial-gradient(circle_at_center,#fff0f2_0%,#ffffff_75%)] p-2.5 transition-colors">
+                <span className="spin-orbital-hover pointer-events-none absolute inset-0 rounded-full border border-dashed border-[#cbd5e1] group-hover:border-[#d9232d]/50" />
                 <SmartImage
                   src={tile.img}
                   alt={tile.title}
                   loading="lazy"
-                  className="relative z-10 max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
+                  className="relative z-10 max-h-[85%] max-w-[85%] w-auto h-auto object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.1)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
                 />
               </div>
-              <h3 className="text-[12px] sm:text-[12.5px] font-semibold text-[#3c3c3c] group-hover:text-[#d9232d] leading-snug line-clamp-2 transition-colors">
+              <h3 className="text-[12px] sm:text-[12.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] leading-snug line-clamp-2 transition-colors">
                 {tile.title}
               </h3>
-              <p className="text-[10.5px] text-[#6f6f6f] mt-0.5 line-clamp-1">{tile.subtitle}</p>
-              <span className="pointer-events-none absolute left-4 right-4 bottom-0 h-[2px] rounded-full bg-[#d9232d] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-center" />
+              <p className="text-[10.5px] text-[#64748b] mt-0.5 line-clamp-1">{tile.subtitle}</p>
+              <span className="pointer-events-none absolute left-4 right-4 bottom-0 h-[2.5px] rounded-full bg-[#d9232d] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-center" />
             </button>
           ))}
         </div>

@@ -51,12 +51,12 @@ export default function ProductCard({
         onClick={() => onSelectProduct?.(product)}
         className="ecom-card p-3.5 sm:p-4 flex flex-col sm:flex-row gap-4 items-stretch cursor-pointer group"
       >
-        <div className="card-stage-sheen relative w-full sm:w-44 h-36 sm:h-auto shrink-0 bg-white border border-[#efeff4] rounded-[6px] flex items-center justify-center p-3 overflow-hidden">
+        <div className="card-stage-sheen relative w-full sm:w-44 h-40 sm:h-auto shrink-0 bg-gradient-to-b from-[#f2f6fc] to-[#fafcfe] border border-[#e5ecf6] rounded-[8px] flex items-center justify-center p-3.5 overflow-hidden">
           <SmartImage
             src={cardImage}
             fallbackSrc={product.imageSource}
             alt={product.catalogTitle || product.title}
-            className="ecom-card-img max-h-28 max-w-full object-contain group-hover:-rotate-1"
+            className="ecom-card-img max-h-[84%] max-w-[84%] w-auto h-auto object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.09)] group-hover:-rotate-1"
           />
           {onToggleWishlist && (
             <button
@@ -136,7 +136,7 @@ export default function ProductCard({
             ) : (
               <div>
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-[18px] font-bold text-[#3c3c3c] tabular-nums">
+                  <span className="font-price text-[18px] font-extrabold text-[#1e293b]">
                     {formatINR(netPrice)}
                   </span>
                   <span className="text-[11px] text-[#6f6f6f]">/{uomLabel}</span>
@@ -218,14 +218,14 @@ export default function ProductCard({
 
       <div>
         {/* Product Image Stage */}
-        <div className="card-stage-sheen h-[125px] sm:h-[150px] flex items-center justify-center mb-2.5 pt-2 rounded-[6px] overflow-hidden bg-[radial-gradient(circle_at_center,#f8fafc_0%,#ffffff_78%)]">
+        <div className="card-stage-sheen h-[132px] sm:h-[156px] p-3 sm:p-3.5 flex items-center justify-center mb-2.5 rounded-[8px] border border-[#e5ecf6] overflow-hidden bg-gradient-to-b from-[#f2f6fc] to-[#fafcfe]">
           <SmartImage
             src={cardImage}
             fallbackSrc={product.imageSource}
             alt={product.catalogTitle || product.title}
             loading={eagerImage ? 'eager' : 'lazy'}
             decoding="async"
-            className="ecom-card-img max-h-[115px] sm:max-h-[140px] max-w-[155px] w-auto h-auto object-contain group-hover:-rotate-1"
+            className="ecom-card-img max-h-[84%] max-w-[84%] w-auto h-auto object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.09)] group-hover:-rotate-1"
           />
         </div>
 
@@ -283,7 +283,7 @@ export default function ProductCard({
         ) : (
           <div className="min-h-[38px] space-y-0.5">
             <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-[15px] sm:text-[16px] font-bold text-[#3c3c3c] tabular-nums">
+              <span className="font-price text-[15.5px] sm:text-[16.5px] font-extrabold text-[#1e293b]">
                 {formatINR(netPrice)}
               </span>
               {discountPct > 0 && (

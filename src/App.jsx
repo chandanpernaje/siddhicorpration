@@ -30,7 +30,6 @@ import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import AdminPortal from './components/AdminPortal';
 import SuperAdminPortal from './components/SuperAdminPortal';
-import AIChatWidget from './components/AIChatWidget';
 import ToastContainer from './components/ToastContainer';
 
 const BRAND_DISPLAY_NAMES = {
@@ -1012,7 +1011,7 @@ export default function App() {
         />
 
         {/* Three-Column Siddhi Kabel B2B Utility Banner Strip (Moglix Style) */}
-        <div className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-1.5">
+        <div className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <a
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent(
@@ -1020,10 +1019,10 @@ export default function App() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="ecom-card card-sheen border-t-[3px] border-t-[#16a34a] px-4 py-3 flex items-center justify-between gap-3 group"
+              className="ecom-card card-sheen bg-gradient-to-br from-[#effdf2] via-[#fafffb] to-[#e5f9ea] border-[#c4eccb] border-t-[3px] border-t-[#16a34a] px-4 py-3.5 flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-10 h-10 rounded-full bg-[#f6fff5] group-hover:bg-[#16a34a] border border-[#d6f5d4] group-hover:border-[#16a34a] text-[#0a7205] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
+                <div className="relative w-11 h-11 rounded-full bg-white group-hover:bg-[#16a34a] border border-[#bde8c5] group-hover:border-[#16a34a] ring-4 ring-white/75 text-[#0a7205] group-hover:text-white flex items-center justify-center shrink-0 shadow-2xs transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
                   <MessageCircle className="w-5 h-5" />
                   <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16a34a] opacity-75" />
@@ -1031,45 +1030,45 @@ export default function App() {
                   </span>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#0a7205] transition-colors truncate">
+                  <div className="font-heading text-[13.5px] font-bold text-[#1e293b] group-hover:text-[#0a7205] transition-colors truncate">
                     WhatsApp Technical Support
                   </div>
-                  <div className="text-[11.5px] text-[#6f6f6f] truncate">
+                  <div className="text-[11.5px] text-[#475569] truncate">
                     Live engineer desk · +91 {primaryPhone}
                   </div>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#979797] group-hover:text-[#0a7205] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#64748b] group-hover:text-[#0a7205] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
             </a>
 
             <button
               type="button"
               onClick={() => handleOpenRfq()}
-              className="ecom-card card-sheen border-t-[3px] border-t-[#d9232d] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer group"
+              className="ecom-card card-sheen bg-gradient-to-br from-[#fff3f4] via-[#fffafa] to-[#ffe6e8] border-[#f6c8ce] border-t-[3px] border-t-[#d9232d] px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-[#fae0e1]/60 group-hover:bg-[#d9232d] border border-[#d9232d]/20 group-hover:border-[#d9232d] text-[#d9232d] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
+                <div className="w-11 h-11 rounded-full bg-white group-hover:bg-[#d9232d] border border-[#f5c2c7] group-hover:border-[#d9232d] ring-4 ring-white/75 text-[#d9232d] group-hover:text-white flex items-center justify-center shrink-0 shadow-2xs transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
                   <ClipboardList className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#d9232d] transition-colors truncate">
+                  <div className="font-heading text-[13.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors truncate">
                     Submit Bulk Project BOM (RFQ)
                   </div>
-                  <div className="text-[11.5px] text-[#6f6f6f] truncate">
+                  <div className="text-[11.5px] text-[#475569] truncate">
                     Drum lengths, panel schedules &amp; trade quotes
                   </div>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#979797] group-hover:text-[#d9232d] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#64748b] group-hover:text-[#d9232d] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => setIsQuotationCartOpen(true)}
-              className="ecom-card card-sheen border-t-[3px] border-t-[#086ac9] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer group"
+              className="ecom-card card-sheen bg-gradient-to-br from-[#eff6ff] via-[#f9fcff] to-[#e3efff] border-[#c4defa] border-t-[3px] border-t-[#086ac9] px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-10 h-10 rounded-full bg-[#dbedfe]/70 group-hover:bg-[#086ac9] border border-[#086ac9]/20 group-hover:border-[#086ac9] text-[#086ac9] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
+                <div className="relative w-11 h-11 rounded-full bg-white group-hover:bg-[#086ac9] border border-[#bcd8f8] group-hover:border-[#086ac9] ring-4 ring-white/75 text-[#086ac9] group-hover:text-white flex items-center justify-center shrink-0 shadow-2xs transition-all duration-200 group-hover:scale-110 group-hover:-rotate-6">
                   <FileText className="w-5 h-5" />
                   {cartCount > 0 && (
                     <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
@@ -1079,15 +1078,15 @@ export default function App() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[13px] font-bold text-[#3c3c3c] group-hover:text-[#086ac9] transition-colors truncate">
+                  <div className="font-heading text-[13.5px] font-bold text-[#1e293b] group-hover:text-[#086ac9] transition-colors truncate">
                     Active Quotation ({cartCount} Items)
                   </div>
-                  <div className="text-[11.5px] text-[#6f6f6f] truncate">
+                  <div className="text-[11.5px] text-[#475569] truncate">
                     Review prices, save revisions &amp; print GST quote
                   </div>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#979797] group-hover:text-[#086ac9] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#64748b] group-hover:text-[#086ac9] group-hover:translate-x-1 transition-all duration-200 shrink-0" />
             </button>
           </div>
         </div>
@@ -1139,7 +1138,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#efeff4]">
+    <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#f1f5fb_0%,#f8f2f5_48%,#f0f6fb_100%)]">
       <Header
         cartCount={cartCount}
         cartTotal={cartTotal}
@@ -1216,7 +1215,6 @@ export default function App() {
         onLoginAdmin={handleLoginAdmin}
         onSetPassword={handleSetPassword}
       />
-      <AIChatWidget products={products} onSelectProduct={handleSelectProduct} onAddToCart={handleAddToCart} />
       <ToastContainer
         toasts={toasts}
         onDismiss={dismissToast}

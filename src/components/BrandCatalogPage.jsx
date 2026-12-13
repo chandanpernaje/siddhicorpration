@@ -462,7 +462,7 @@ export default function BrandCatalogPage({
   return (
     <div className="max-w-[1440px] mx-auto w-full py-4 px-3 md:px-5 space-y-4">
       {/* Brand Header Banner */}
-      <div className="ecom-section bg-tech-grid relative overflow-hidden p-4 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[#efeff4]">
+      <div className="ecom-section bg-gradient-to-r from-[#f4f8ff] via-[#fbfcfe] to-[#fff5f6] bg-tech-grid relative overflow-hidden p-4 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[#d8e1f0]">
         <div
           className="absolute top-0 left-0 right-0 h-[3px]"
           style={{ backgroundColor: brand.primaryColor }}

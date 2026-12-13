@@ -11,7 +11,13 @@ import {
   ShieldCheck,
   Phone,
   Zap,
-  Rocket
+  Rocket,
+  Cable,
+  Cpu,
+  Tag,
+  Plug,
+  Wrench,
+  Building2
 } from 'lucide-react';
 import {
   BRAND_META,
@@ -22,11 +28,11 @@ import {
 import SmartImage from './SmartImage';
 
 const NAV_BRAND_TRIGGERS = [
-  { id: 'lapp', shortLabel: 'LAPP', label: 'LAPP Cables' },
-  { id: 'eaton', shortLabel: 'Eaton', label: 'Eaton Switchgear' },
-  { id: 'partex', shortLabel: 'Partex', label: 'Partex Marking' },
-  { id: 'mennekes', shortLabel: 'Mennekes', label: 'Mennekes CEE' },
-  { id: 'allied', shortLabel: 'Allied', label: 'Allied Electricals' }
+  { id: 'lapp', shortLabel: 'LAPP', label: 'LAPP Cables', icon: Cable, tint: 'bg-[#fff2e6] text-[#ea580c]' },
+  { id: 'eaton', shortLabel: 'Eaton', label: 'Eaton Switchgear', icon: Cpu, tint: 'bg-[#eaf4ff] text-[#0284c7]' },
+  { id: 'partex', shortLabel: 'Partex', label: 'Partex Marking', icon: Tag, tint: 'bg-[#fef9db] text-[#b45309]' },
+  { id: 'mennekes', shortLabel: 'Mennekes', label: 'Mennekes CEE', icon: Plug, tint: 'bg-[#ffeef0] text-[#d9232d]' },
+  { id: 'allied', shortLabel: 'Allied', label: 'Allied Electricals', icon: Wrench, tint: 'bg-[#ecfdf3] text-[#16a34a]' }
 ];
 
 export default function Navbar({
@@ -128,7 +134,7 @@ export default function Navbar({
         ref={navRef}
         aria-label="Main category navigation"
         onMouseLeave={() => setOpenMenuId(null)}
-        className="relative w-full bg-white border-b border-[#e3e3e3] z-30 no-print"
+        className="relative w-full bg-gradient-to-r from-[#f3f7ff] via-[#fcfdff] to-[#fff4f6] border-b border-[#e2e8f2] z-30 no-print"
       >
         <div className="max-w-[1440px] mx-auto px-3 md:px-5">
           {/* Category Flyout Strip (Responsive Mobile -> Laptop -> Wide Desktop) */}
@@ -137,10 +143,12 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleTabClick('catalogue')}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-[#fffbd6] border border-[#f2e28d] text-[#3c3c3c] hover:text-[#d9232d] shrink-0 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] bg-gradient-to-r from-[#fff8cf] to-[#ffefaf] border border-[#f2d672] text-[#1e293b] hover:text-[#d9232d] shrink-0 transition-colors cursor-pointer shadow-2xs"
             >
-              <Zap className="w-3.5 h-3.5 text-[#f5681e] fill-[#f5681e]" />
-              <span className="text-[11.5px] xl:text-[12px] font-semibold whitespace-nowrap">
+              <span className="w-5 h-5 rounded-full bg-white/90 flex items-center justify-center shrink-0">
+                <Zap className="w-3 h-3 text-[#f5681e] fill-[#f5681e]" />
+              </span>
+              <span className="text-[11.5px] xl:text-[12px] font-bold whitespace-nowrap">
                 Ex-Stock<span className="hidden xl:inline"> Dispatch</span>
               </span>
             </button>
@@ -151,13 +159,15 @@ export default function Navbar({
                 type="button"
                 onClick={() => handleTabClick('catalogue')}
                 aria-expanded={openMenuId === 'catalogue'}
-                className={`relative flex items-center gap-1 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] font-medium whitespace-nowrap rounded transition-colors cursor-pointer ${
+                className={`relative flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] font-semibold whitespace-nowrap rounded-[6px] transition-colors cursor-pointer ${
                   activeTab === 'catalogue' || openMenuId === 'catalogue'
-                    ? 'text-[#d9232d] bg-[#fae0e1]/40 font-semibold'
-                    : 'text-[#3c3c3c] hover:text-[#d9232d]'
+                    ? 'text-[#d9232d] bg-[#feeaed]'
+                    : 'text-[#1e293b] hover:text-[#d9232d] hover:bg-white/80'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="w-5 h-5 rounded-md bg-[#ffeef0] text-[#d9232d] flex items-center justify-center shrink-0">
+                  <LayoutGrid className="w-3 h-3" />
+                </span>
                 <span>All Electricals</span>
                 <ChevronDown
                   className={`hidden lg:inline w-3 h-3 transition-transform ${
@@ -176,6 +186,7 @@ export default function Navbar({
             {NAV_BRAND_TRIGGERS.map((item) => {
               const isActive = activeTab === item.id;
               const isMenuOpen = openMenuId === item.id;
+              const BrandIcon = item.icon;
               return (
                 <div
                   key={item.id}
@@ -186,12 +197,15 @@ export default function Navbar({
                     type="button"
                     onClick={() => handleTabClick(item.id)}
                     aria-expanded={isMenuOpen}
-                    className={`relative flex items-center gap-1 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] whitespace-nowrap rounded transition-colors cursor-pointer ${
+                    className={`relative flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] whitespace-nowrap rounded-[6px] transition-colors cursor-pointer ${
                       isActive || isMenuOpen
-                        ? 'text-[#d9232d] bg-[#fae0e1]/40 font-semibold'
-                        : 'text-[#3c3c3c] hover:text-[#d9232d] font-medium'
+                        ? 'text-[#d9232d] bg-[#feeaed] font-bold'
+                        : 'text-[#1e293b] hover:text-[#d9232d] hover:bg-white/80 font-semibold'
                     }`}
                   >
+                    <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${item.tint}`}>
+                      <BrandIcon className="w-3 h-3" />
+                    </span>
                     <span className="lg:hidden xl:inline">{item.label}</span>
                     <span className="hidden lg:inline xl:hidden">{item.shortLabel}</span>
                     <ChevronDown
@@ -212,11 +226,18 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleTabClick('about')}
-              className={`hidden md:flex items-center px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] font-medium whitespace-nowrap rounded transition-colors shrink-0 cursor-pointer ${
-                activeTab === 'about' ? 'text-[#d9232d] bg-[#fae0e1]/40 font-semibold' : 'text-[#3c3c3c] hover:text-[#d9232d]'
+              className={`hidden md:flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] font-semibold whitespace-nowrap rounded-[6px] transition-colors shrink-0 cursor-pointer ${
+                activeTab === 'about'
+                  ? 'text-[#d9232d] bg-[#feeaed]'
+                  : 'text-[#1e293b] hover:text-[#d9232d] hover:bg-white/80'
               }`}
             >
-              About<span className="hidden xl:inline">&nbsp;Us</span>
+              <span className="w-5 h-5 rounded-md bg-[#eef2ff] text-[#4f46e5] flex items-center justify-center shrink-0">
+                <Building2 className="w-3 h-3" />
+              </span>
+              <span>
+                About<span className="hidden xl:inline">&nbsp;Us</span>
+              </span>
             </button>
 
             <div className="flex items-center gap-1.5 shrink-0">
@@ -248,7 +269,7 @@ export default function Navbar({
 
         {/* Multi-Column Mega Flyout: All Electricals */}
         {openMenuId === 'catalogue' && (
-          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white/98 backdrop-blur-md shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] border-t border-[#efeff4] rounded-b-[10px] z-40 animate-fadeIn">
+          <div className="hidden lg:block absolute left-0 right-0 top-full bg-gradient-to-b from-[#ffffff]/98 to-[#f5f8fd]/98 backdrop-blur-md shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] border-t border-[#e2e8f2] rounded-b-[12px] z-40 animate-fadeIn">
             <div className="max-w-[1440px] mx-auto px-6 py-5">
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#efeff4]">
                 <div>
@@ -311,7 +332,7 @@ export default function Navbar({
 
         {/* Multi-Column Mega Flyout: Specific Brand */}
         {activeBrandMega && activeBrandMegaData && (
-          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white/98 backdrop-blur-md shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] border-t border-[#efeff4] rounded-b-[10px] z-40 animate-fadeIn">
+          <div className="hidden lg:block absolute left-0 right-0 top-full bg-gradient-to-b from-[#ffffff]/98 to-[#f5f8fd]/98 backdrop-blur-md shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] border-t border-[#e2e8f2] rounded-b-[12px] z-40 animate-fadeIn">
             <div className="h-[3px] w-full" style={{ backgroundColor: activeBrandMega.primaryColor }} />
             <div className="max-w-[1440px] mx-auto px-6 py-5">
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#efeff4]">
