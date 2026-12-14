@@ -30,7 +30,7 @@ import {
   matchesEnhancedQuery,
   scoreProductSearch,
   doesProductMatchCategory,
-  getCategoryThumbnail
+  resolveCategoryImage
 } from '../utils/productHelpers';
 import FilterToolbar, { PRICE_RANGE_OPTIONS } from './FilterToolbar';
 import LappPowerControlCatalog from './LappPowerControlCatalog';
@@ -524,7 +524,7 @@ export default function BrandCatalogPage({
             </button>
             {categories.map((cat) => {
               const active = !isAllView && activeCategory === cat.id;
-              const catImg = cat.image || getCategoryThumbnail(brandId, cat.id);
+              const catImg = resolveCategoryImage(brandId, cat);
               return (
                 <button
                   key={`mob-${cat.id}`}
@@ -580,7 +580,7 @@ export default function BrandCatalogPage({
 
               {categories.map((cat) => {
                 const active = !isAllView && activeCategory === cat.id;
-                const catImg = cat.image || getCategoryThumbnail(brandId, cat.id);
+                const catImg = resolveCategoryImage(brandId, cat);
                 return (
                   <button
                     key={cat.id}

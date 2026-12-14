@@ -365,6 +365,30 @@ export function doesProductMatchCategory(product, brandId, categoryObj) {
   return false;
 }
 
+const GENERIC_CATEGORY_FALLBACKS = new Set([
+  '/assets/products/lapp_1.png',
+  '/assets/products/allied_1.png'
+]);
+
+const BRAND_DEFAULT_THUMBNAILS = {
+  lapp: { expectedCatId: 'power-and-control-cables', path: '/assets/products/hd_lapp_1.png' },
+  eaton: { expectedCatId: 'contactors', path: '/assets/products/eaton_1.png' },
+  partex: { expectedCatId: 'marking-machines', path: '/assets/products/partex_1.png' },
+  mennekes: { expectedCatId: 'cee-panel-receptacles', path: '/assets/products/mennekes_1.png' },
+  allied: { expectedCatId: 'armoured-cables', path: '/assets/products/allied_armoured_cables.png' }
+};
+
+export function isStaleCategoryImage(brandId, categoryId, imgUrl) {
+  const raw = String(imgUrl || '').trim();
+  if (!raw || raw.includes('unsplash.com')) return true;
+  if (GENERIC_CATEGORY_FALLBACKS.has(raw)) return true;
+  const defaultEntry = BRAND_DEFAULT_THUMBNAILS[brandId];
+  if (defaultEntry && raw === defaultEntry.path && categoryId && categoryId !== defaultEntry.expectedCatId) {
+    return true;
+  }
+  return false;
+}
+
 export function getCategoryThumbnail(brandId, categoryId) {
   const map = {
     'power-and-control-cables': '/assets/products/hd_lapp_1.png',
@@ -400,6 +424,15 @@ export function getCategoryThumbnail(brandId, categoryId) {
   if (brandId === 'eaton') return '/assets/products/eaton_1.png';
   if (brandId === 'partex') return '/assets/products/partex_1.png';
   if (brandId === 'mennekes') return '/assets/products/mennekes_1.png';
-  if (brandId === 'allied') return '/assets/products/allied_1.png';
-  return '/assets/products/lapp_1.png';
+  if (brandId === 'allied') return '/assets/products/allied_armoured_cables.png';
+  return '/assets/products/hd_lapp_1.png';
+}
+
+export function resolveCategoryImage(brandId, catOrId, explicitImg) {
+  const categoryId = typeof catOrId === 'string' ? catOrId : catOrId?.id;
+  const raw = typeof catOrId === 'object' && catOrId !== null
+    ? (explicitImg !== undefined ? explicitImg : catOrId.image)
+    : explicitImg;
+  if (raw && !isStaleCategoryImage(brandId, categoryId, raw)) return raw;
+  return getCategoryThumbnail(brandId, categoryId);
 }

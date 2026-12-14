@@ -30,6 +30,7 @@ import {
   normalizePartKey,
   pickCsvField
 } from '../utils/formatters';
+import { getCategoryThumbnail, resolveCategoryImage } from '../utils/productHelpers';
 import SmartImage from './SmartImage';
 
 export default function AdminPortal({
@@ -496,7 +497,7 @@ export default function AdminPortal({
             name: name || id,
             title: row.title || `${name || id} Products`,
             description: row.description || '',
-            image: row.image || '/assets/products/lapp_1.png'
+            image: row.image || getCategoryThumbnail(brand, id)
           });
           addedCount++;
         }
@@ -670,12 +671,13 @@ export default function AdminPortal({
       alert('Please enter Category Name');
       return;
     }
+    const catId = newCatForm.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const created = {
-      id: newCatForm.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      id: catId,
       name: newCatForm.name,
       title: newCatForm.title || `${newCatForm.name} Products`,
       description: newCatForm.description || `Industrial solutions for ${newCatForm.name}`,
-      image: newCatForm.image || '/assets/products/lapp_1.png'
+      image: newCatForm.image || getCategoryThumbnail(newCatForm.brand, catId)
     };
     if (onAddCategory) onAddCategory(newCatForm.brand, created);
     setShowAddCatModal(false);
@@ -1367,7 +1369,7 @@ export default function AdminPortal({
                           {editing ? (
                             <div className="flex items-center gap-2 min-w-[220px]">
                               <SmartImage
-                                src={editCatForm.image || '/assets/products/lapp_1.png'}
+                                src={resolveCategoryImage(catBrand, cat.id, editCatForm.image)}
                                 alt={cat.name}
                                 className="w-10 h-10 rounded-lg border border-gray-200 object-cover bg-white shrink-0"
                               />
@@ -1397,7 +1399,7 @@ export default function AdminPortal({
                             </div>
                           ) : (
                             <SmartImage
-                              src={cat.image || '/assets/products/lapp_1.png'}
+                              src={resolveCategoryImage(catBrand, cat)}
                               alt={cat.name}
                               className="w-10 h-10 rounded-lg border border-gray-200 object-cover bg-white shrink-0"
                             />

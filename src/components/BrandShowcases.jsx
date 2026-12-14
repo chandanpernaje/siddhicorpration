@@ -3,8 +3,9 @@ import { ChevronLeft, ChevronRight, Cable, Cpu, Tag, Plug, Wrench, Award } from 
 import {
   BRAND_META,
   resolveBrandId,
+  resolveProductImage,
   doesProductMatchCategory,
-  getCategoryThumbnail
+  resolveCategoryImage
 } from '../utils/productHelpers';
 import SmartImage from './SmartImage';
 import ProductCard from './ProductCard';
@@ -275,7 +276,9 @@ const SPOTLIGHT_SECTIONS = [
 function pickDiverseBrandProducts(brandProducts, limit = 10) {
   if (!brandProducts || brandProducts.length === 0) return [];
   const picked = [];
+  const seenIds = new Set();
   const seenGroups = new Set();
+  const seenImages = new Set();
 
   // Prefer priced items with diverse series/productGroup first
   const sorted = [...brandProducts].sort((a, b) => {
@@ -285,9 +288,25 @@ function pickDiverseBrandProducts(brandProducts, limit = 10) {
     return 0;
   });
 
+  // Pass 1: unique group AND unique image
   for (const item of sorted) {
     const key = `${item.makeGroup || ''}::${item.productGroup || ''}`;
+    const img = resolveProductImage(item);
+    if (!seenGroups.has(key) && !seenImages.has(img)) {
+      seenIds.add(item.id);
+      seenGroups.add(key);
+      seenImages.add(img);
+      picked.push(item);
+      if (picked.length >= limit) return picked;
+    }
+  }
+
+  // Pass 2: unique group (even if fallback image repeats when limited assets exist)
+  for (const item of sorted) {
+    if (seenIds.has(item.id)) continue;
+    const key = `${item.makeGroup || ''}::${item.productGroup || ''}`;
     if (!seenGroups.has(key)) {
+      seenIds.add(item.id);
       seenGroups.add(key);
       picked.push(item);
       if (picked.length >= limit) return picked;
@@ -295,7 +314,8 @@ function pickDiverseBrandProducts(brandProducts, limit = 10) {
   }
 
   for (const item of sorted) {
-    if (!picked.some((p) => p.id === item.id)) {
+    if (!seenIds.has(item.id)) {
+      seenIds.add(item.id);
       picked.push(item);
       if (picked.length >= limit) break;
     }
@@ -412,7 +432,7 @@ export default function BrandShowcases({
                   {/* Related 4 Subcategory Tiles */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5 sm:gap-2">
                     {relatedCats.map((cat) => {
-                      const catImg = cat.image || getCategoryThumbnail(sec.brandId, cat.id);
+                      const catImg = resolveCategoryImage(sec.brandId, cat);
                       const catCount = products.filter(
                         (p) =>
                           resolveBrandId(p.make) === sec.brandId &&

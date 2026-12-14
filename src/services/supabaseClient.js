@@ -12,14 +12,16 @@ export function extractImageMeta(row) {
     const urls = raw.map((x) => String(x).trim()).filter(Boolean);
     return {
       image: urls[0] || '/assets/products/lapp_1.png',
-      images: urls.length ? urls : ['/assets/products/lapp_1.png']
+      images: urls.length ? urls : ['/assets/products/lapp_1.png'],
+      hasExplicitImage: urls.length > 0
     };
   }
   const str = String(raw).trim();
   if (!str) {
     return {
       image: '/assets/products/lapp_1.png',
-      images: ['/assets/products/lapp_1.png']
+      images: ['/assets/products/lapp_1.png'],
+      hasExplicitImage: false
     };
   }
   if (str.startsWith('[')) {
@@ -27,7 +29,7 @@ export function extractImageMeta(row) {
       const parsed = JSON.parse(str);
       if (Array.isArray(parsed) && parsed.length > 0) {
         const urls = parsed.map((x) => String(x).trim()).filter(Boolean);
-        if (urls.length > 0) return { image: urls[0], images: urls };
+        if (urls.length > 0) return { image: urls[0], images: urls, hasExplicitImage: true };
       }
     } catch {
       // fall through
@@ -36,7 +38,8 @@ export function extractImageMeta(row) {
   const list = str.split(',').map((x) => x.trim()).filter(Boolean);
   return {
     image: list[0] || '/assets/products/lapp_1.png',
-    images: list.length ? list : ['/assets/products/lapp_1.png']
+    images: list.length ? list : ['/assets/products/lapp_1.png'],
+    hasExplicitImage: list.length > 0
   };
 }
 

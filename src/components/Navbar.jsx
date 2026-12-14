@@ -22,7 +22,7 @@ import {
   BRAND_META,
   resolveBrandId,
   doesProductMatchCategory,
-  getCategoryThumbnail
+  resolveCategoryImage
 } from '../utils/productHelpers';
 import SmartImage from './SmartImage';
 
@@ -96,7 +96,7 @@ export default function Navbar({
         return {
           ...cat,
           skuCount: catProds.length || cat.productsCount || 0,
-          thumb: cat.image || getCategoryThumbnail(bId, cat.id),
+          thumb: resolveCategoryImage(bId, cat),
           topSeries
         };
       });

@@ -10,7 +10,12 @@ import {
   mapSupabaseRow,
   fetchAllSupabaseProducts
 } from './services/supabaseClient';
-import { resolveProductImage, doesProductMatchCategory } from './utils/productHelpers';
+import {
+  resolveProductImage,
+  doesProductMatchCategory,
+  isStaleCategoryImage,
+  resolveCategoryImage
+} from './utils/productHelpers';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import HeroCarousel from './components/HeroCarousel';
@@ -103,16 +108,24 @@ export default function App() {
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (parsed.lapp) {
-          parsed.lapp = parsed.lapp.map((c) => {
-            if (c.id === 'data-communication-systems') return { ...c, name: 'Data & Communication' };
-            if (c.id === 'domestic-housing-wire') {
-              return { ...c, description: 'ISI-marked, PVC-insulated with up to 1100V voltage with Flame Retardant Low Smoke.' };
+        Object.keys(parsed).forEach((bKey) => {
+          if (!Array.isArray(parsed[bKey])) return;
+          parsed[bKey] = parsed[bKey].map((c) => {
+            let nextCat = c;
+            if (isStaleCategoryImage(bKey, c.id, c.image)) {
+              const { image: _staleImg, ...rest } = c;
+              nextCat = rest;
             }
-            if (c.id === 'power-and-control-cables') return { ...c, productsCount: 24 };
-            return c;
+            if (bKey === 'lapp') {
+              if (nextCat.id === 'data-communication-systems') return { ...nextCat, name: 'Data & Communication' };
+              if (nextCat.id === 'domestic-housing-wire') {
+                return { ...nextCat, description: 'ISI-marked, PVC-insulated with up to 1100V voltage with Flame Retardant Low Smoke.' };
+              }
+              if (nextCat.id === 'power-and-control-cables') return { ...nextCat, productsCount: 24 };
+            }
+            return nextCat;
           });
-        }
+        });
         return parsed;
       } catch {
         // fallback
@@ -297,12 +310,17 @@ export default function App() {
             catRows.forEach((row) => {
               const brandKey = resolveBrandKeyFromName(row.make_name || '');
               if (!brandKey || !Array.isArray(next[brandKey])) return;
-              const { image } = extractImageMeta(row);
-              next[brandKey] = next[brandKey].map((cat) =>
-                cat.id === row.slug || cat.name?.toLowerCase() === row.group_name?.toLowerCase()
-                  ? { ...cat, description: row.description || cat.description, image: image || cat.image }
-                  : cat
-              );
+              const { image, hasExplicitImage } = extractImageMeta(row);
+              next[brandKey] = next[brandKey].map((cat) => {
+                if (cat.id !== row.slug && cat.name?.toLowerCase() !== row.group_name?.toLowerCase()) return cat;
+                const nextImage =
+                  hasExplicitImage && !isStaleCategoryImage(brandKey, cat.id, image)
+                    ? image
+                    : isStaleCategoryImage(brandKey, cat.id, cat.image)
+                      ? undefined
+                      : cat.image;
+                return { ...cat, description: row.description || cat.description, image: nextImage };
+              });
             });
             return next;
           });
@@ -341,16 +359,21 @@ export default function App() {
         if (!row) return;
         const brandKey = resolveBrandKeyFromName(row.make_name || '');
         if (!brandKey) return;
-        const { image } = extractImageMeta(row);
+        const { image, hasExplicitImage } = extractImageMeta(row);
         setBrandCategories((prev) =>
           Array.isArray(prev[brandKey])
             ? {
                 ...prev,
-                [brandKey]: prev[brandKey].map((cat) =>
-                  cat.id === row.slug || cat.name?.toLowerCase() === row.group_name?.toLowerCase()
-                    ? { ...cat, description: row.description || cat.description, image: image || cat.image }
-                    : cat
-                )
+                [brandKey]: prev[brandKey].map((cat) => {
+                  if (cat.id !== row.slug && cat.name?.toLowerCase() !== row.group_name?.toLowerCase()) return cat;
+                  const nextImage =
+                    hasExplicitImage && !isStaleCategoryImage(brandKey, cat.id, image)
+                      ? image
+                      : isStaleCategoryImage(brandKey, cat.id, cat.image)
+                        ? undefined
+                        : cat.image;
+                  return { ...cat, description: row.description || cat.description, image: nextImage };
+                })
               }
             : prev
         );
@@ -536,6 +559,7 @@ export default function App() {
         .ilike('company_name', makeName)
         .maybeSingle();
       if (makeRow) {
+        const catImage = resolveCategoryImage(brandKey, newCat);
         await supabase.from('make_group').upsert(
           {
             make_id: makeRow.id,
@@ -543,8 +567,8 @@ export default function App() {
             group_name: newCat.name,
             slug: newCat.id,
             description: newCat.description || '',
-            image_url: newCat.image || '/assets/products/lapp_1.png',
-            images: newCat.image || '/assets/products/lapp_1.png'
+            image_url: catImage,
+            images: catImage
           },
           { onConflict: 'make_id,slug' }
         );
