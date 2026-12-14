@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Phone,
   Zap,
-  Rocket,
   Cable,
   Cpu,
   Tag,
@@ -240,8 +239,8 @@ export default function Navbar({
               </span>
             </button>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              {currentAdmin && (
+            {currentAdmin && (
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleTabClick('admin')}
@@ -250,20 +249,8 @@ export default function Navbar({
                   <span className="w-2 h-2 rounded-full bg-[#0a7205]" />
                   <span>Admin</span>
                 </button>
-              )}
-
-              {/* Bulk RFQ Express Highlight Pill */}
-              <button
-                type="button"
-                onClick={() => handleTabClick('rfq')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-[#e5fbfa] border border-[#b7ece9] text-[#00a293] hover:bg-[#d2f5f3] shrink-0 transition-colors cursor-pointer"
-              >
-                <Rocket className="w-3.5 h-3.5" />
-                <span className="text-[11.5px] xl:text-[12px] font-semibold whitespace-nowrap">
-                  Bulk<span className="hidden xl:inline"> Project</span> RFQ
-                </span>
-              </button>
-            </div>
+              </div>
+            )}
           </div>
         </div>
 

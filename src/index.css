@@ -151,7 +151,7 @@
 
 .btn-shine:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px -4px rgba(217, 35, 45, 0.38);
+  box-shadow: 0 8px 18px -5px rgba(15, 23, 42, 0.24);
 }
 
 .btn-shine:active {

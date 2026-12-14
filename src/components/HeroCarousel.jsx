@@ -261,12 +261,12 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
             {/* Right Clean Studio Floating Showcase Stage */}
             <div key={`stage-${slide.id}`} className="w-full sm:w-[230px] md:w-[260px] xl:w-[300px] shrink-0 z-10 animate-slideUp">
               <div className="hero-float card-sheen bg-white/95 backdrop-blur-sm rounded-[12px] border border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.2)] p-2.5 sm:p-3.5 flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
-                <div className="w-full h-[140px] sm:h-[185px] md:h-[195px] p-3 sm:p-4 flex items-center justify-center bg-gradient-to-b from-[#f1f6fc] to-[#fafcfe] border border-[#e6edf7] rounded-[8px] overflow-hidden">
+                <div className="w-full h-[150px] sm:h-[195px] md:h-[205px] p-0.5 flex items-center justify-center bg-white border border-[#e6edf7] rounded-[8px] overflow-hidden">
                   <SmartImage
                     src={slide.productHeroImg}
                     fallbackSrc={slide.fallbackHeroImg}
                     alt={slide.brandName}
-                    className="max-h-[88%] max-w-[88%] w-auto h-auto object-contain drop-shadow-[0_12px_22px_rgba(15,23,42,0.14)] transition-transform duration-500 hover:scale-105"
+                    className="w-full h-full object-contain transition-transform duration-500 hover:scale-105"
                   />
                 </div>
                 <div className="w-full pt-2 mt-1.5 border-t border-[#efeff4] flex items-center justify-between text-[11px]">
@@ -344,11 +344,11 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
                 </h3>
                 <p className="text-[10.5px] sm:text-[11px] text-[#64748b] truncate">{tile.tag}</p>
               </div>
-              <div className="h-[78px] sm:h-[96px] p-2.5 flex items-center justify-center mt-1.5 sm:mt-2 rounded-[8px] bg-white/90 border border-white shadow-2xs overflow-hidden">
+              <div className="h-[84px] sm:h-[104px] p-0.5 flex items-center justify-center mt-1.5 sm:mt-2 rounded-[8px] bg-white border border-white shadow-2xs overflow-hidden">
                 <SmartImage
                   src={tile.img}
                   alt={tile.title}
-                  className="max-h-[86%] max-w-[86%] w-auto h-auto object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.1)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-2"
+                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
             </button>

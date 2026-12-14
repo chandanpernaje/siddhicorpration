@@ -425,12 +425,12 @@ export default function BrandShowcases({
                           onClick={() => onSelectCategory?.(sec.brandId, cat.id)}
                           className="bg-white rounded-[8px] border border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm p-2 flex flex-col items-center text-center transition-all duration-200 group cursor-pointer"
                         >
-                          <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-[10px] bg-gradient-to-b from-[#f3f6fc] to-[#ffffff] border border-[#e6ecf6] group-hover:bg-[#fff0f1] p-2 flex items-center justify-center mb-1.5 transition-colors">
+                          <div className="w-full h-14 sm:h-16 rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1.5 overflow-hidden">
                             <SmartImage
                               src={catImg}
                               alt={cat.name}
                               loading="lazy"
-                              className="max-h-[85%] max-w-[85%] w-auto h-auto object-contain drop-shadow-[0_4px_8px_rgba(15,23,42,0.1)] transition-transform duration-300 group-hover:scale-110"
+                              className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                             />
                           </div>
                           <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#1e293b] group-hover:text-[#d9232d] transition-colors line-clamp-2 leading-tight">
@@ -509,13 +509,12 @@ export default function BrandShowcases({
                   className="absolute top-0 left-0 right-0 h-[3px] opacity-85 group-hover:opacity-100 transition-opacity"
                   style={{ backgroundColor: accent }}
                 />
-                <div className="relative h-16 w-full rounded-[8px] bg-[radial-gradient(circle_at_center,#ffffff_0%,#f1f6fc_100%)] group-hover:bg-[radial-gradient(circle_at_center,#fff1f2_0%,#ffffff_100%)] border border-[#e7edf7] flex items-center justify-center p-2 mb-2.5 transition-colors">
-                  <span className="spin-orbital-hover pointer-events-none w-14 h-14 rounded-full border border-dashed border-slate-300/80 group-hover:border-[#d9232d]/40 absolute" />
+                <div className="h-16 w-full rounded-[8px] bg-white border border-[#e7edf7] flex items-center justify-center p-2 mb-2.5 overflow-hidden">
                   <SmartImage
                     src={bMeta.originalLogoImg || bMeta.logoImg}
                     fallbackSrc={bMeta.logoImg}
                     alt={bMeta.makeName}
-                    className="relative z-10 max-h-10 max-w-[126px] object-contain transition-transform duration-300 group-hover:scale-110"
+                    className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <span className="text-[13.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors">

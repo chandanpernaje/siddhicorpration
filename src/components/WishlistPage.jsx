@@ -61,12 +61,12 @@ export default function WishlistPage({
                 className="ecom-card p-2.5 sm:p-3.5 flex flex-col justify-between"
               >
                 <div onClick={() => onSelectProduct?.(product)} className="cursor-pointer group space-y-2">
-                  <div className="h-28 sm:h-36 flex items-center justify-center bg-white border border-[#efeff4] rounded-[6px] p-2">
+                  <div className="h-32 sm:h-40 flex items-center justify-center bg-white border border-[#e8eef7] rounded-[8px] overflow-hidden p-0.5">
                     <SmartImage
                       src={resolveProductImage(product)}
                       fallbackSrc={product.imageSource}
                       alt={product.title}
-                      className="ecom-card-img max-h-full max-w-full object-contain"
+                      className="ecom-card-img w-full h-full object-contain"
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-[#6f6f6f]">
@@ -98,8 +98,7 @@ export default function WishlistPage({
                     className="flex-1 py-2 px-2 sm:px-2.5 border border-[#d9232d] text-[#d9232d] hover:bg-[#d9232d] hover:text-white text-[11px] font-bold uppercase rounded-[4px] flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
                   >
                     <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                    <span className="sm:hidden">Quote</span>
-                    <span className="hidden sm:inline">Add to Quote</span>
+                    <span>Add to Cart</span>
                   </button>
                   <button
                     type="button"

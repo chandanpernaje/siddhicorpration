@@ -511,14 +511,6 @@ export default function Header({
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onOpenRfq}
-              className="text-[#3c3c3c] hover:text-[#d9232d] transition-colors font-semibold cursor-pointer"
-            >
-              Bulk BOM Quote
-            </button>
-            <span className="text-[#c4c4c4]">|</span>
             <a href={`mailto:${primaryEmail}`} className="hover:text-[#d9232d] transition-colors">
               {primaryEmail}
             </a>

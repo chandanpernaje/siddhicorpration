@@ -116,15 +116,14 @@ export default function ShopByCategory({ onSelectBrand, onSelectCategory, onView
                   onSelectBrand(tile.brandId);
                 }
               }}
-              className="ecom-card bg-white/95 hover:bg-white p-3 flex flex-col items-center text-center group cursor-pointer relative overflow-hidden"
+              className="ecom-card bg-white/95 hover:bg-white p-2.5 sm:p-3 flex flex-col items-center text-center group cursor-pointer relative overflow-hidden"
             >
-              <div className="relative w-[74px] h-[74px] sm:w-[86px] sm:h-[86px] flex items-center justify-center mb-2.5 rounded-full bg-[radial-gradient(circle_at_center,#eef4ff_0%,#f9fbff_75%)] group-hover:bg-[radial-gradient(circle_at_center,#fff0f2_0%,#ffffff_75%)] p-2.5 transition-colors">
-                <span className="spin-orbital-hover pointer-events-none absolute inset-0 rounded-full border border-dashed border-[#cbd5e1] group-hover:border-[#d9232d]/50" />
+              <div className="w-full h-[84px] sm:h-[96px] flex items-center justify-center mb-2 rounded-[8px] bg-white border border-[#e5edf7] p-0.5 overflow-hidden">
                 <SmartImage
                   src={tile.img}
                   alt={tile.title}
                   loading="lazy"
-                  className="relative z-10 max-h-[85%] max-w-[85%] w-auto h-auto object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.1)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
+                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
               <h3 className="text-[12px] sm:text-[12.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] leading-snug line-clamp-2 transition-colors">

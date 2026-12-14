@@ -16,7 +16,8 @@ import {
   CheckCircle2,
   Clock,
   Minus,
-  Plus
+  Plus,
+  Search
 } from 'lucide-react';
 import {
   lappDetailDescriptions,
@@ -91,6 +92,64 @@ const COLOUR_PRIORITY = {
   DBU: 16, 'DARK BLUE': 16
 };
 
+const BRAND_PDP_THEMES = {
+  lapp: {
+    addBtn:
+      'bg-gradient-to-r from-[#ff6a1a] via-[#FF5900] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] text-white',
+    activePill:
+      'bg-gradient-to-r from-[#ff6a1a] to-[#ea580c] text-white border-[#ea580c] shadow-xs ring-2 ring-[#ff6a1a]/25',
+    hoverBorder: 'hover:border-[#ea580c]',
+    badgePill: 'text-[#ea580c] bg-[#fff1e6] border-[#fad2af]',
+    thumbActive: 'border-[#ea580c] ring-2 ring-[#ea580c]/20',
+    priceTotal: 'text-[#ea580c]',
+    selectFocus: 'focus:border-[#ea580c]'
+  },
+  eaton: {
+    addBtn:
+      'bg-gradient-to-r from-[#0077d4] via-[#0065B3] to-[#005091] hover:from-[#005eb8] hover:to-[#003f75] text-white',
+    activePill:
+      'bg-gradient-to-r from-[#0077d4] to-[#005596] text-white border-[#0065B3] shadow-xs ring-2 ring-[#0065B3]/25',
+    hoverBorder: 'hover:border-[#0065B3]',
+    badgePill: 'text-[#0065B3] bg-[#eaf4ff] border-[#bcdbfa]',
+    thumbActive: 'border-[#0065B3] ring-2 ring-[#0065B3]/20',
+    priceTotal: 'text-[#0065B3]',
+    selectFocus: 'focus:border-[#0065B3]'
+  },
+  partex: {
+    addBtn:
+      'bg-gradient-to-r from-[#334155] via-[#1e293b] to-[#0f172a] hover:from-[#1e293b] hover:to-[#020617] text-white border-b-2 border-b-[#facc15]',
+    activePill:
+      'bg-gradient-to-r from-[#334155] to-[#1e293b] text-white border-[#1e293b] shadow-xs ring-2 ring-[#eab308]/35',
+    hoverBorder: 'hover:border-[#334155]',
+    badgePill: 'text-[#92400e] bg-[#fef9db] border-[#f4dc7a]',
+    thumbActive: 'border-[#334155] ring-2 ring-[#eab308]/35',
+    priceTotal: 'text-[#1e293b]',
+    selectFocus: 'focus:border-[#334155]'
+  },
+  mennekes: {
+    addBtn:
+      'bg-gradient-to-r from-[#e11d24] via-[#D71920] to-[#b91c1c] hover:from-[#c8161d] hover:to-[#991b1b] text-white',
+    activePill:
+      'bg-gradient-to-r from-[#e11d24] to-[#b91c1c] text-white border-[#D71920] shadow-xs ring-2 ring-[#D71920]/25',
+    hoverBorder: 'hover:border-[#D71920]',
+    badgePill: 'text-[#D71920] bg-[#fff0f1] border-[#f6c4c8]',
+    thumbActive: 'border-[#D71920] ring-2 ring-[#D71920]/20',
+    priceTotal: 'text-[#D71920]',
+    selectFocus: 'focus:border-[#D71920]'
+  },
+  allied: {
+    addBtn:
+      'bg-gradient-to-r from-[#9333ea] via-[#7E22CE] to-[#6b21a8] hover:from-[#7e22ce] hover:to-[#581c87] text-white',
+    activePill:
+      'bg-gradient-to-r from-[#9333ea] to-[#7E22CE] text-white border-[#7E22CE] shadow-xs ring-2 ring-[#7E22CE]/25',
+    hoverBorder: 'hover:border-[#7E22CE]',
+    badgePill: 'text-[#7E22CE] bg-[#f5edff] border-[#dfc4fa]',
+    thumbActive: 'border-[#7E22CE] ring-2 ring-[#7E22CE]/20',
+    priceTotal: 'text-[#7E22CE]',
+    selectFocus: 'focus:border-[#7E22CE]'
+  }
+};
+
 export default function ProductDetailPage({
   product,
   products = [],
@@ -110,6 +169,7 @@ export default function ProductDetailPage({
 
   const brandId = resolveBrandId(product.make);
   const brandMeta = BRAND_META[brandId] || BRAND_META.lapp;
+  const brandTheme = BRAND_PDP_THEMES[brandId] || BRAND_PDP_THEMES.lapp;
   const makeLower = (product.make || '').toLowerCase();
   const makeGroupLower = (product.makeGroup || '').toLowerCase();
   const isMennekes = makeLower === 'mennekes';
@@ -1219,198 +1279,173 @@ export default function ProductDetailPage({
     onNotify?.('Product reference copied to clipboard', 'info');
   };
 
+  const primaryMetricTiles =
+    !isGlandOrNut && !isItemMennekes && !isItemPartex
+      ? [
+          {
+            label: 'Outer dia',
+            value: activeItem.od || synthesized?.od || fallbackSynth?.od || '—'
+          },
+          {
+            label: 'Copper',
+            value: activeItem.copper || synthesized?.copper || fallbackSynth?.copper || '—'
+          },
+          {
+            label: 'Weight',
+            value: activeItem.weight || synthesized?.weight || fallbackSynth?.weight || '—'
+          }
+        ]
+      : [
+          { label: 'Brand', value: activeItem.make },
+          { label: 'Min Qty', value: `${moqValue} ${displayUom}` },
+          { label: 'Stock', value: activeItem.stockStatus || 'Ex-Stock' }
+        ];
+
   return (
-    <div className="w-full bg-[#efeff4] py-4 px-3 md:px-5">
+    <div className="w-full py-4 px-3 md:px-5">
       <div className="max-w-[1440px] mx-auto space-y-4">
-        {/* Moglix Breadcrumbs */}
-        <nav className="flex items-center gap-1.5 text-[12px] text-[#6f6f6f] flex-wrap">
+        {/* Breadcrumbs */}
+        <nav className="flex items-center gap-1.5 text-[12px] text-[#526075] flex-wrap px-1">
           <button
             type="button"
             onClick={() => (onNavigateHome ? onNavigateHome() : onBackToCatalog?.())}
-            className="hover:text-[#d9232d] cursor-pointer"
+            className="hover:text-[#d9232d] font-medium cursor-pointer"
           >
             Home
           </button>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
           <button
             type="button"
             onClick={() => (onNavigateBrand ? onNavigateBrand(brandId) : onBackToCatalog?.())}
-            className="hover:text-[#d9232d] cursor-pointer"
+            className="hover:text-[#d9232d] font-medium cursor-pointer"
           >
             {product.make}
           </button>
           {product.makeGroup && (
             <>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
               <button
                 type="button"
                 onClick={() =>
                   onNavigateCategory ? onNavigateCategory(brandId, product.makeGroup) : onBackToCatalog?.()
                 }
-                className="hover:text-[#d9232d] cursor-pointer"
+                className="hover:text-[#d9232d] font-medium cursor-pointer"
               >
                 {product.makeGroup}
               </button>
             </>
           )}
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#3c3c3c] font-medium line-clamp-1 max-w-[260px] sm:max-w-[420px]">
+          <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
+          <span className="text-[#1e293b] font-semibold line-clamp-1 max-w-[260px] sm:max-w-[460px]">
             {displayTitle}
           </span>
         </nav>
 
-        {/* Main Two-Column E-Commerce PDP Container */}
-        <div className="ecom-section bg-gradient-to-br from-[#ffffff] via-[#fafcff] to-[#f4f7fc] p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* LEFT COLUMN (5 Cols): Vertical Thumbnail Gallery + Dual Action Buttons */}
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-[78px] space-y-4">
-              <div className="flex flex-col-reverse sm:flex-row gap-3">
-                {galleryImages.length > 1 && (
-                  <div className="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-y-auto sm:max-h-[400px] no-scrollbar">
-                    {galleryImages.map((imgUrl, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setActiveThumbIdx(idx)}
-                        className={`w-16 h-16 shrink-0 rounded-[8px] border p-1.5 bg-[#f2f6fc] hover:bg-white flex items-center justify-center cursor-pointer transition-all ${
-                          activeThumbIdx === idx
-                            ? 'border-[#d9232d] bg-white ring-2 ring-[#d9232d]/20 shadow-xs'
-                            : 'border-[#dfe6f2] hover:border-[#94a3b8]'
-                        }`}
-                      >
-                        <SmartImage
-                          src={imgUrl}
-                          fallbackSrc={activeItem.imageSource}
-                          alt={`view-${idx + 1}`}
-                          className="max-w-[88%] max-h-[88%] object-contain"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
+        {/* Main 3-Column E-Commerce PDP Layout (Gallery | Title + Variant Matrix | Sticky Buy Box + Bulk RFQ + Tech Data) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-5 items-start">
+          {/* COLUMN 1 (4 Cols): Product Image Gallery + Bottom Horizontal Thumbnails */}
+          <div className="lg:col-span-4 lg:sticky lg:top-[78px] space-y-3">
+            <div className="ecom-section bg-gradient-to-b from-[#ffffff] to-[#f6f9fe] border-[#dce4f2] p-3.5 sm:p-4 space-y-3">
+              <div
+                onMouseMove={handleMouseMove}
+                onMouseLeave={resetZoom}
+                title="Hover to zoom"
+                className="relative border border-[#e2e8f2] rounded-[10px] bg-white p-0 flex items-center justify-center h-[270px] sm:h-[360px] overflow-hidden cursor-crosshair"
+              >
+                {/* Hover to Zoom Pill (Top-Right, matching reference) */}
+                <div className="hidden md:inline-flex items-center gap-1.5 absolute top-3 right-3 bg-[#1e293b]/90 text-white text-[11px] font-semibold px-3 py-1 rounded-full pointer-events-none z-10 shadow-xs">
+                  <Search className="w-3 h-3" />
+                  <span>Hover to zoom</span>
+                </div>
 
-                <div
-                  onMouseMove={handleMouseMove}
-                  onMouseLeave={resetZoom}
-                  title="Hover to inspect"
-                  className="card-stage-sheen flex-1 relative border border-[#dfe6f2] rounded-[10px] bg-[radial-gradient(circle_at_center,#ffffff_0%,#f1f6fc_100%)] p-5 sm:p-7 flex items-center justify-center min-h-[245px] sm:min-h-[390px] overflow-hidden cursor-crosshair"
-                >
-                  <div className="hidden md:inline-flex items-center absolute top-3 left-3 bg-white/90 backdrop-blur-xs border border-[#dce3ef] text-[#1e293b] text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full pointer-events-none z-10 shadow-2xs">
-                    Hover to zoom
-                  </div>
-
-                  <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
-                    {onToggleWishlist && (
-                      <button
-                        type="button"
-                        onClick={() => onToggleWishlist(activeItem)}
-                        aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-                        className={`w-9 h-9 rounded-full border shadow-xs flex items-center justify-center hover:scale-110 active:scale-90 transition-all duration-200 cursor-pointer ${
-                          isWishlisted
-                            ? 'bg-[#fae0e1] border-[#d9232d] text-[#d9232d]'
-                            : 'bg-white border-[#e3e3e3] text-[#6f6f6f] hover:text-[#d9232d] hover:border-[#d9232d]'
-                        }`}
-                      >
-                        <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#d9232d]' : ''}`} />
-                      </button>
-                    )}
+                {/* Wishlist & Share Actions (Top-Left) */}
+                <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
+                  {onToggleWishlist && (
                     <button
                       type="button"
-                      onClick={handleShare}
-                      aria-label="Share product"
-                      className="w-9 h-9 rounded-full border border-[#e3e3e3] bg-white shadow-xs text-[#6f6f6f] hover:text-[#086ac9] hover:border-[#086ac9] hover:scale-110 active:scale-90 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                      onClick={() => onToggleWishlist(activeItem)}
+                      aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+                      className={`w-8 h-8 rounded-full border shadow-xs flex items-center justify-center hover:scale-110 active:scale-90 transition-all duration-200 cursor-pointer ${
+                        isWishlisted
+                          ? 'bg-[#fae0e1] border-[#d9232d] text-[#d9232d]'
+                          : 'bg-white/95 border-[#dce3ef] text-[#64748b] hover:text-[#d9232d] hover:border-[#d9232d]'
+                      }`}
                     >
-                      <Share2 className="w-4 h-4" />
+                      <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#d9232d]' : ''}`} />
                     </button>
-                  </div>
-
-                  <SmartImage
-                    src={galleryImages[activeThumbIdx] || product.image}
-                    fallbackSrc={activeItem.imageSource}
-                    alt={displayTitle}
-                    style={zoomStyle}
-                    className="max-h-[215px] sm:max-h-[325px] max-w-[90%] w-auto object-contain drop-shadow-[0_12px_24px_rgba(15,23,42,0.12)] transition-transform duration-150 ease-out pointer-events-none"
-                  />
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    aria-label="Share product"
+                    className="w-8 h-8 rounded-full border border-[#dce3ef] bg-white/95 shadow-xs text-[#64748b] hover:text-[#086ac9] hover:border-[#086ac9] hover:scale-110 active:scale-90 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </button>
                 </div>
+
+                <SmartImage
+                  src={galleryImages[activeThumbIdx] || product.image}
+                  fallbackSrc={activeItem.imageSource}
+                  alt={displayTitle}
+                  style={zoomStyle}
+                  className="w-full h-full object-contain transition-transform duration-150 ease-out pointer-events-none"
+                />
               </div>
 
-              {/* Primary Dual E-Commerce CTAs (Moglix Style) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => onAddToCart?.(cartPayload, quantity)}
-                  className="h-12 rounded-[6px] border-2 border-[#d9232d] text-[#d9232d] hover:bg-[#fae0e1]/60 hover:shadow-sm active:scale-[0.98] font-bold text-[13px] uppercase flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer"
-                >
-                  <ShoppingCart className="w-4 h-4 shrink-0" />
-                  <span>Add to Quotation</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onBuyNow?.(cartPayload)}
-                  className="btn-shine h-12 rounded-[6px] bg-[#d9232d] hover:bg-[#be1d26] text-white font-bold text-[13px] uppercase flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md active:scale-[0.98]"
-                >
-                  <FileText className="w-4 h-4 shrink-0" />
-                  <span>Request Quote Now</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenRfq
-                      ? onOpenRfq({ product: displayTitle, brand: activeItem.make, quantity })
-                      : onBuyNow?.(cartPayload)
-                  }
-                  className="py-2.5 px-3 rounded-[6px] bg-[#f9f9fb] border border-[#e3e3e3] hover:border-[#086ac9] text-[#086ac9] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <ClipboardList className="w-4 h-4 shrink-0" />
-                  <span>Bulk B2B Quote (RFQ)</span>
-                </button>
-
-                <a
-                  href={whatsappEnquiryUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-2.5 px-3 rounded-[6px] bg-[#f6fff5] border border-[#d6f5d4] hover:border-[#0a7205] text-[#0a7205] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>WhatsApp Sales Desk</span>
-                </a>
+              {/* Bottom Horizontal Thumbnails */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5">
+                {galleryImages.map((imgUrl, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveThumbIdx(idx)}
+                    className={`w-[62px] h-[62px] sm:w-[68px] sm:h-[68px] shrink-0 rounded-[8px] border-2 p-0.5 bg-white flex items-center justify-center overflow-hidden cursor-pointer transition-all ${
+                      activeThumbIdx === idx
+                        ? `${brandTheme.thumbActive} shadow-xs`
+                        : 'border-[#dfe6f2] hover:border-[#94a3b8]'
+                    }`}
+                  >
+                    <SmartImage
+                      src={imgUrl}
+                      fallbackSrc={activeItem.imageSource}
+                      alt={`view-${idx + 1}`}
+                      className="w-full h-full object-contain"
+                    />
+                  </button>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* RIGHT COLUMN (7 Cols): Title, Pricing, Variant Matrix, Qty & B2B Assurances */}
-          <div className="lg:col-span-7 space-y-5">
-            {/* Title & SKU Header */}
-            <div className="border-b border-[#efeff4] pb-4">
-              <div className="flex flex-wrap items-center gap-2 text-[12px] mb-2">
-                <span className="text-[#6f6f6f]">Brand:</span>
+          {/* COLUMN 2 (5 Cols): Title, SKU, Unit Pricing & Variant Selection Matrix */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="ecom-section bg-gradient-to-br from-[#ffffff] via-[#fafcff] to-[#f4f8fe] border-[#dce4f2] p-4 sm:p-5 space-y-3">
+              {/* Brand, SKU & Availability Pills */}
+              <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
                 <button
                   type="button"
                   onClick={() => onNavigateBrand?.(brandId)}
-                  className="font-semibold text-[#086ac9] hover:underline cursor-pointer"
+                  className="font-bold text-[#086ac9] bg-[#eaf3ff] border border-[#c7defc] px-2 py-0.5 rounded-[4px] hover:bg-[#dcebff] cursor-pointer transition-colors"
                 >
                   {activeItem.make}
                 </button>
-                <span className="text-[#c4c4c4]">|</span>
-                <span className="inline-flex items-center gap-1.5 text-[#3c3c3c] font-mono font-semibold bg-[#efeff4] px-2 py-0.5 rounded-[3px]">
+                <span className="inline-flex items-center gap-1.5 text-[#1e293b] font-mono font-semibold bg-[#f1f5f9] border border-[#e2e8f0] px-2 py-0.5 rounded-[4px]">
                   SKU: {displayPartNo}
                   <button
                     type="button"
                     onClick={handleCopyPartNo}
                     title="Copy Part Number"
-                    className="text-[#6f6f6f] hover:text-[#3c3c3c] cursor-pointer"
+                    className="text-[#64748b] hover:text-[#1e293b] cursor-pointer"
                   >
                     {copiedPart ? <Check className="w-3.5 h-3.5 text-[#0a7205]" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[11px] font-semibold ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] font-semibold ${
                     isExStock
-                      ? 'bg-[#f6fff5] text-[#0a7205] border border-[#d6f5d4]'
-                      : 'bg-[#ffebe0] text-[#f5681e]'
+                      ? 'bg-[#eefcf2] text-[#0a7205] border border-[#c3eccb]'
+                      : 'bg-[#ffebe0] text-[#ea580c] border border-[#fbd1b5]'
                   }`}
                 >
                   {isExStock ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
@@ -1418,69 +1453,67 @@ export default function ProductDetailPage({
                 </span>
               </div>
 
-              <h1 className="text-[19px] sm:text-[22px] font-bold text-[#3c3c3c] leading-snug mb-1.5">
-                {displayTitle}
-              </h1>
-              <p className="text-[12.5px] sm:text-[13px] text-[#6f6f6f] leading-relaxed">
-                {isItemPartex
-                  ? [activeItem.manufacturerFamilyTitle || activeItem.productGroup, activeItem.manufacturerVariantGroup]
-                      .filter(Boolean)
-                      .join(' · ')
-                  : lappDetailDescriptions[(activeItem.productGroup || '').trim().toUpperCase()] ||
-                    activeItem.description ||
-                    activeItem.subtitle ||
-                    `${activeItem.make} ${activeItem.makeGroup}`}
-              </p>
-            </div>
+              <div>
+                <h1 className="text-[20px] sm:text-[23px] font-extrabold text-[#1e293b] leading-snug">
+                  {displayTitle}
+                </h1>
+                <p className="text-[12.5px] sm:text-[13px] text-[#526075] leading-relaxed mt-1">
+                  {isItemPartex
+                    ? [activeItem.manufacturerFamilyTitle || activeItem.productGroup, activeItem.manufacturerVariantGroup]
+                        .filter(Boolean)
+                        .join(' · ')
+                    : lappDetailDescriptions[(activeItem.productGroup || '').trim().toUpperCase()] ||
+                      activeItem.description ||
+                      activeItem.subtitle ||
+                      `${activeItem.make} ${activeItem.makeGroup}`}
+                </p>
+              </div>
 
-            {/* Moglix Price Block */}
-            <div className="bg-gradient-to-r from-[#fff6f6] via-[#fbfcff] to-[#f1f7ff] rounded-[10px] p-4 border border-[#e2e9f4] space-y-1.5 shadow-2xs">
-              {isPriceOnRequest ? (
-                <div>
-                  <div className="font-price text-[20px] font-extrabold text-[#1e293b]">Price on Request</div>
-                  <p className="text-[12px] text-[#526075] mt-0.5">
-                    Add to quotation or submit a Bulk RFQ for formal trade pricing from Siddhi Kabel.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <span className="font-price text-[25px] sm:text-[28px] font-extrabold text-[#1e293b]">
-                      {formatINR(unitInclGst)}
-                    </span>
-                    <span className="text-[12px] text-[#6f6f6f]">
-                      (Incl. of all taxes) / {displayUom}
-                    </span>
-                    {discountPct > 0 && (
-                      <>
-                        <span className="text-[13.5px] text-[#979797] line-through tabular-nums">
-                          List {formatINR(displayListPrice)}
-                        </span>
-                        <span className="text-[13.5px] font-bold text-[#0a7205]">{discountPct}% OFF</span>
-                      </>
-                    )}
+              {/* Price Display Block (Matching Reference Structure) */}
+              <div className="pt-2 border-t border-[#e5ecf5]">
+                {isPriceOnRequest ? (
+                  <div>
+                    <div className="font-price text-[22px] font-extrabold text-[#1e293b]">Price on Request</div>
+                    <p className="text-[12px] text-[#526075] mt-0.5">
+                      Add to quotation or raise an RFQ for formal B2B pricing from Siddhi Kabel.
+                    </p>
                   </div>
-                  <div className="text-[12px] text-[#3c3c3c]">
-                    {formatINR(unitNetPrice)} + {formatINR(unitGst)} GST (18%)
-                    <span className="ml-2 text-[#086ac9] font-medium">• GST Input Credit Invoice</span>
-                  </div>
-                  {quantity > 1 && (
-                    <div className="text-[12.5px] font-semibold text-[#0a7205] pt-1">
-                      Estimated Total for {quantity} {displayUom}: {formatINR(unitInclGst * quantity)} (incl. GST)
+                ) : (
+                  <div className="space-y-0.5">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <span className="font-price text-[26px] sm:text-[30px] font-extrabold text-[#1e293b]">
+                        {formatINR(unitNetPrice)}
+                      </span>
+                      <span className="text-[12.5px] font-medium text-[#526075]">
+                        + {formatINR(unitGst)} GST
+                      </span>
+                      {discountPct > 0 && (
+                        <>
+                          <span className="text-[12.5px] text-[#94a3b8] line-through font-price">
+                            List {formatINR(displayListPrice)}
+                          </span>
+                          <span className="text-[12.5px] font-bold text-[#0a7205] bg-[#eefcf2] px-1.5 py-0.5 rounded-[4px]">
+                            {discountPct}% OFF
+                          </span>
+                        </>
+                      )}
                     </div>
-                  )}
-                </>
-              )}
+                    <div className="text-[12px] text-[#64748b] font-medium">
+                      {formatINR(unitInclGst)} (incl. of all taxes) / {displayUom}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Cable Variant Configurator */}
             {isCableFamily && (
-              <div className="border border-[#e3e3e3] rounded-[8px] p-4 space-y-3.5 bg-white">
+              <div className="ecom-section bg-gradient-to-br from-[#ffffff] to-[#f7faff] border-[#dce4f2] p-4 space-y-3.5">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-[12.5px] font-bold text-[#3c3c3c]">Number of Cores</span>
-                      <span className="text-[11px] font-bold text-[#d9232d] bg-[#fae0e1]/60 px-2 py-0.5 rounded-[3px]">
+                      <span className="text-[12.5px] font-bold text-[#1e293b]">Number of Cores</span>
+                      <span className={`text-[11px] font-bold border px-2 py-0.5 rounded-[4px] ${brandTheme.badgePill}`}>
                         {selectedCore} Cores
                       </span>
                     </div>
@@ -1494,16 +1527,16 @@ export default function ProductDetailPage({
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-1.5">
+                  <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-10 xl:grid-cols-12 gap-1.5">
                     {displayCores.map((c) => (
                       <button
                         key={c}
                         type="button"
                         onClick={() => handleCorePick(c)}
-                        className={`w-full h-8 flex items-center justify-center rounded-[4px] text-[11.5px] border transition-all duration-150 cursor-pointer tabular-nums ${
+                        className={`w-full h-8 flex items-center justify-center rounded-[5px] text-[11.5px] border transition-all duration-150 cursor-pointer tabular-nums ${
                           selectedCore === c
-                            ? 'bg-[#d9232d] text-white border-[#d9232d] font-bold shadow-sm ring-2 ring-[#d9232d]/20 scale-[1.03]'
-                            : 'border-[#dddde1] text-[#3c3c3c] bg-white hover:border-[#d9232d] hover:-translate-y-0.5 hover:shadow-2xs'
+                            ? `${brandTheme.activePill} font-bold scale-[1.04]`
+                            : `border-[#dce3ef] text-[#1e293b] bg-white ${brandTheme.hoverBorder} hover:-translate-y-0.5 hover:shadow-2xs`
                         }`}
                       >
                         {c}
@@ -1512,11 +1545,11 @@ export default function ProductDetailPage({
                   </div>
                 </div>
 
-                <div className="space-y-1.5 pt-2.5 border-t border-[#efeff4]">
+                <div className="space-y-1.5 pt-2.5 border-t border-[#e5ecf5]">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-[12.5px] font-bold text-[#3c3c3c]">Conductor Cross Section</span>
-                      <span className="text-[11px] font-bold text-[#d9232d] bg-[#fae0e1]/60 px-2 py-0.5 rounded-[3px]">
+                      <span className="text-[12.5px] font-bold text-[#1e293b]">Conductor Cross Section</span>
+                      <span className={`text-[11px] font-bold border px-2 py-0.5 rounded-[4px] ${brandTheme.badgePill}`}>
                         {selectedCrossSection} Sqmm
                       </span>
                     </div>
@@ -1530,16 +1563,16 @@ export default function ProductDetailPage({
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
+                  <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-1.5">
                     {displaySizes.map((s) => (
                       <button
                         key={s}
                         type="button"
                         onClick={() => handleSizePick(s)}
-                        className={`w-full h-8 flex items-center justify-center rounded-[4px] text-[11.5px] border transition-all duration-150 cursor-pointer tabular-nums ${
+                        className={`w-full h-8 flex items-center justify-center rounded-[5px] text-[11.5px] border transition-all duration-150 cursor-pointer tabular-nums ${
                           selectedCrossSection === s
-                            ? 'bg-[#d9232d] text-white border-[#d9232d] font-bold shadow-sm ring-2 ring-[#d9232d]/20 scale-[1.03]'
-                            : 'border-[#dddde1] text-[#3c3c3c] bg-white hover:border-[#d9232d] hover:-translate-y-0.5 hover:shadow-2xs'
+                            ? `${brandTheme.activePill} font-bold scale-[1.04]`
+                            : `border-[#dce3ef] text-[#1e293b] bg-white ${brandTheme.hoverBorder} hover:-translate-y-0.5 hover:shadow-2xs`
                         }`}
                       >
                         {s}
@@ -1564,10 +1597,10 @@ export default function ProductDetailPage({
                             setSelectedPe('G');
                             setUserChangedVariant(true);
                           }}
-                          className={`px-3 py-1.5 rounded-[4px] text-[11.5px] font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-[6px] text-[11.5px] font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
                             selectedPe === 'G'
-                              ? 'bg-[#3c3c3c] text-white border-[#3c3c3c]'
-                              : 'bg-white text-[#3c3c3c] border-[#dddde1] hover:border-[#3c3c3c]'
+                              ? 'bg-[#1e293b] text-white border-[#1e293b] ring-2 ring-slate-900/15 shadow-xs'
+                              : 'bg-white text-[#1e293b] border-[#dce3ef] hover:border-[#1e293b]'
                           }`}
                         >
                           <span
@@ -1584,10 +1617,10 @@ export default function ProductDetailPage({
                             setSelectedPe('X');
                             setUserChangedVariant(true);
                           }}
-                          className={`px-3 py-1.5 rounded-[4px] text-[11.5px] font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-[6px] text-[11.5px] font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
                             selectedPe === 'X'
-                              ? 'bg-[#3c3c3c] text-white border-[#3c3c3c]'
-                              : 'bg-white text-[#3c3c3c] border-[#dddde1] hover:border-[#3c3c3c]'
+                              ? 'bg-[#1e293b] text-white border-[#1e293b] ring-2 ring-slate-900/15 shadow-xs'
+                              : 'bg-white text-[#1e293b] border-[#dce3ef] hover:border-[#1e293b]'
                           }`}
                         >
                           <span className="w-2.5 h-2.5 rounded-full bg-[#3c3c3c] border border-[#979797] inline-block shrink-0" />
@@ -1603,16 +1636,16 @@ export default function ProductDetailPage({
             {/* Non-Cable Variant Configurator */}
             {!isCableFamily &&
               (shownVariantSizes.length > 1 || shownVariantColours.length > 1 || shownMarkerChars.length > 1) && (
-                <div className="border border-[#e3e3e3] rounded-[8px] p-4 space-y-3.5 bg-white">
+                <div className="ecom-section bg-gradient-to-br from-[#ffffff] to-[#f7faff] border-[#dce4f2] p-4 space-y-3.5">
                   {shownVariantSizes.length > 1 && (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[12.5px] font-bold text-[#3c3c3c]">
+                          <span className="text-[12.5px] font-bold text-[#1e293b]">
                             {isItemPartex ? 'Variant' : 'Size / Rating'}
                           </span>
                           {selectedVariantSize && (
-                            <span className="max-w-full break-words text-[11px] font-bold text-[#d9232d] bg-[#fae0e1]/60 px-2 py-0.5 rounded-[3px]">
+                            <span className={`max-w-full break-words text-[11px] font-bold border px-2 py-0.5 rounded-[4px] ${brandTheme.badgePill}`}>
                               {selectedVariantSize}
                             </span>
                           )}
@@ -1633,7 +1666,7 @@ export default function ProductDetailPage({
                           value={selectedVariantSize}
                           onChange={(e) => handleVariantSizePick(e.target.value)}
                           aria-label="Select Partex product variant"
-                          className="w-full min-w-0 min-h-10 px-3 py-2 text-[12.5px] text-[#3c3c3c] bg-white border border-[#c4c4c4] rounded-[4px] focus:outline-none focus:border-[#d9232d]"
+                          className={`w-full min-w-0 min-h-10 px-3 py-2 text-[12.5px] text-[#3c3c3c] bg-white border border-[#c4c4c4] rounded-[4px] focus:outline-none ${brandTheme.selectFocus}`}
                         >
                           {shownVariantSizes.map((sz) => (
                             <option key={sz} value={sz}>
@@ -1663,10 +1696,10 @@ export default function ProductDetailPage({
                                   : isSilvynRill || isMetricGlandOrNut
                                     ? 'min-h-10 px-1.5 py-1 flex-col gap-0.5 text-[10px] leading-tight whitespace-normal'
                                     : 'h-8 px-1.5 text-[11px]'
-                              } flex items-center justify-center rounded-[4px] border transition-colors cursor-pointer tabular-nums ${
+                              } flex items-center justify-center rounded-[5px] border transition-all duration-150 cursor-pointer tabular-nums ${
                                 selectedVariantSize === sz
-                                  ? 'bg-[#d9232d] text-white border-[#d9232d] font-bold'
-                                  : 'border-[#dddde1] text-[#3c3c3c] bg-white hover:border-[#d9232d]'
+                                  ? `${brandTheme.activePill} font-bold scale-[1.03]`
+                                  : `border-[#dce3ef] text-[#1e293b] bg-white ${brandTheme.hoverBorder} hover:-translate-y-0.5 hover:shadow-2xs`
                               }`}
                             >
                               {isSilvynRill ? (
@@ -1742,8 +1775,8 @@ export default function ProductDetailPage({
                   {shownMarkerChars.length > 1 && (
                     <div className="space-y-1.5 pt-2.5 border-t border-[#efeff4]">
                       <div className="flex items-center gap-2">
-                        <span className="text-[12.5px] font-bold text-[#3c3c3c]">Printed letter / symbol</span>
-                        <span className="text-[11px] font-bold text-[#d9232d] bg-[#fae0e1]/60 px-2 py-0.5 rounded-[3px]">
+                        <span className="text-[12.5px] font-bold text-[#1e293b]">Printed letter / symbol</span>
+                        <span className={`text-[11px] font-bold border px-2 py-0.5 rounded-[4px] ${brandTheme.badgePill}`}>
                           {formatMarkerSymbol(selectedMarkerChar)}
                         </span>
                       </div>
@@ -1754,7 +1787,7 @@ export default function ProductDetailPage({
                           setUserChangedVariant(true);
                         }}
                         aria-label="Select Partex printed letter or symbol"
-                        className="w-full min-w-0 min-h-10 px-3 py-2 text-[12.5px] text-[#3c3c3c] bg-white border border-[#c4c4c4] rounded-[4px] focus:outline-none focus:border-[#d9232d]"
+                        className={`w-full min-w-0 min-h-10 px-3 py-2 text-[12.5px] text-[#1e293b] bg-white border border-[#c4c4c4] rounded-[4px] focus:outline-none ${brandTheme.selectFocus}`}
                       >
                         {shownMarkerChars.map((ch) => (
                           <option key={ch} value={ch}>
@@ -1766,18 +1799,39 @@ export default function ProductDetailPage({
                   )}
                 </div>
               )}
+          </div>
 
-            {/* Quantity Stepper + MOQ Presets (Moglix Style) */}
-            <div className="border border-[#e3e3e3] rounded-[8px] p-4 space-y-3 bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <span className="text-[13px] font-bold text-[#3c3c3c]">Update Quantity:</span>
-                  <div className="inline-flex items-center border border-[#c4c4c4] rounded-[4px] bg-white">
+          {/* COLUMN 3 (3 Cols): Sticky Buy Box + Bulk Order RFQ + Technical Data Card */}
+          <div className="lg:col-span-3 lg:sticky lg:top-[78px] space-y-3.5">
+            {/* 1. Primary Order & Quotation Calculation Box */}
+            <div className="ecom-section bg-gradient-to-b from-[#ffffff] to-[#f6f9fe] border-[#dce4f2] p-4 space-y-3">
+              {/* Unit Rate Line */}
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e5ecf5] text-[12px]">
+                <span className="text-[#64748b] font-medium">Unit Rate</span>
+                {isPriceOnRequest ? (
+                  <span className="font-bold text-[#1e293b]">Price on Request</span>
+                ) : (
+                  <span className="font-price font-bold text-[#1e293b]">
+                    {formatINR(unitInclGst)} <span className="font-normal text-[#64748b]">/ {displayUom} (incl. GST)</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Quantity Stepper Row */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[12.5px] font-bold text-[#1e293b]">Quantity</div>
+                    <div className="text-[11px] text-[#64748b]">
+                      Min. order: <strong>{moqValue} {displayUom}</strong>
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center border border-[#cbd5e1] rounded-[6px] bg-white shadow-2xs">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - qtyStep))}
                       aria-label="Decrease quantity"
-                      className="w-9 h-9 flex items-center justify-center text-[#3c3c3c] hover:bg-[#efeff4] cursor-pointer"
+                      className="w-8 h-8 flex items-center justify-center text-[#1e293b] hover:bg-[#f1f5f9] rounded-l-[5px] cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
@@ -1788,32 +1842,30 @@ export default function ProductDetailPage({
                       value={quantity}
                       onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
                       aria-label="Quantity"
-                      className="w-16 h-9 text-center text-[13.5px] font-bold text-[#3c3c3c] border-x border-[#e3e3e3] focus:outline-none"
+                      className="w-12 h-8 text-center text-[13px] font-bold text-[#1e293b] border-x border-[#e2e8f0] focus:outline-none tabular-nums"
                     />
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => q + qtyStep)}
                       aria-label="Increase quantity"
-                      className="w-9 h-9 flex items-center justify-center text-[#3c3c3c] hover:bg-[#efeff4] cursor-pointer"
+                      className="w-8 h-8 flex items-center justify-center text-[#1e293b] hover:bg-[#f1f5f9] rounded-r-[5px] cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <span className="text-[11.5px] text-[#6f6f6f]">
-                    Min. Order Qty: <strong>{moqValue} {displayUom}</strong>
-                  </span>
                 </div>
 
+                {/* Quick MOQ Preset Chips */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {[moqValue, moqValue * 2, moqValue * 5].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setQuantity(preset)}
-                      className={`px-2.5 py-1 rounded-[4px] text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      className={`px-2 py-0.5 rounded-[4px] text-[10.5px] font-semibold border transition-colors cursor-pointer ${
                         quantity === preset
-                          ? 'bg-[#3c3c3c] text-white border-[#3c3c3c]'
-                          : 'bg-[#f9f9fb] text-[#3c3c3c] border-[#dddde1] hover:border-[#d9232d]'
+                          ? 'bg-[#1e293b] text-white border-[#1e293b]'
+                          : `bg-[#f8fafc] text-[#475569] border-[#dce3ef] ${brandTheme.hoverBorder}`
                       }`}
                     >
                       {preset} {displayUom}
@@ -1822,57 +1874,118 @@ export default function ProductDetailPage({
                 </div>
               </div>
 
+              {/* Cable Multiple Caution Pill (Matching Screenshot) */}
               {isCableFamily && (
-                <div className="text-[11.5px] text-[#8a4500] flex items-center gap-2 py-1.5 px-2.5 bg-[#fffbd6] border border-[#f2e28d] rounded-[4px]">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#f5681e]" />
-                  <span>Order in multiples of 10 mtrs or 25 mtrs for multicore control cables.</span>
+                <div className="text-[11px] text-[#854d0e] flex items-start gap-1.5 py-1.5 px-2.5 bg-[#fff8dc] border border-[#f2d672] rounded-[6px] leading-snug">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#ea580c] mt-0.5" />
+                  <span>Caution: Order in multiples of 10 mtrs or 25 mtrs for multicore control cables.</span>
                 </div>
               )}
+
+              {/* Base Price / + GST / Price Incl. GST Breakdown Table */}
+              {!isPriceOnRequest && (
+                <div className="space-y-1.5 pt-2 border-t border-[#e5ecf5] text-[12px]">
+                  <div className="flex items-center justify-between text-[#526075]">
+                    <span>
+                      Base Price ({quantity} {displayUom}):
+                    </span>
+                    <span className="font-price font-semibold text-[#1e293b]">
+                      {formatINR(unitNetPrice * quantity)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[#526075]">
+                    <span>+ GST (18%):</span>
+                    <span className="font-price font-semibold text-[#1e293b]">
+                      {formatINR(unitGst * quantity)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#e5ecf5]">
+                    <span className="font-bold text-[#1e293b]">Price Incl. GST:</span>
+                    <span className={`font-price text-[17px] font-extrabold ${brandTheme.priceTotal}`}>
+                      {formatINR(unitInclGst * quantity)}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Primary CTA Button (OEM Brand Colored) */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => onAddToCart?.(cartPayload, quantity)}
+                  className={`btn-shine w-full h-11 rounded-[8px] ${brandTheme.addBtn} font-bold text-[13px] uppercase tracking-wide flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all cursor-pointer`}
+                >
+                  <ShoppingCart className="w-4 h-4 shrink-0" />
+                  <span>Add to Cart</span>
+                </button>
+              </div>
             </div>
 
-            {/* Physical Dimensions (for cables) */}
-            {!isGlandOrNut && !isItemMennekes && !isItemPartex && (
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="p-3 rounded-[6px] bg-[#f9f9fb] border border-[#efeff4] text-center">
-                  <div className="text-[11px] text-[#6f6f6f]">Outer Diameter</div>
-                  <div className="text-[13px] font-bold text-[#3c3c3c] mt-0.5">
-                    {activeItem.od || synthesized?.od || fallbackSynth?.od || '—'}
-                  </div>
-                </div>
-                <div className="p-3 rounded-[6px] bg-[#f9f9fb] border border-[#efeff4] text-center">
-                  <div className="text-[11px] text-[#6f6f6f]">Copper Weight</div>
-                  <div className="text-[13px] font-bold text-[#3c3c3c] mt-0.5">
-                    {activeItem.copper || synthesized?.copper || fallbackSynth?.copper || '—'}
-                  </div>
-                </div>
-                <div className="p-3 rounded-[6px] bg-[#f9f9fb] border border-[#efeff4] text-center">
-                  <div className="text-[11px] text-[#6f6f6f]">Cable Weight</div>
-                  <div className="text-[13px] font-bold text-[#3c3c3c] mt-0.5">
-                    {activeItem.weight || synthesized?.weight || fallbackSynth?.weight || '—'}
-                  </div>
-                </div>
+            {/* 2. Mint-Green Bulk Order? / RAISE RFQ Card (Matching Screenshot) */}
+            <div className="ecom-section bg-gradient-to-br from-[#effcf2] via-[#f8fff9] to-[#e4f9eb] border-[#c1ecc9] p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[14px] font-bold text-[#14532d]">Bulk Order?</h3>
+                <ClipboardList className="w-4 h-4 text-[#16a34a]" />
               </div>
-            )}
+              <p className="text-[11.5px] text-[#336044] leading-relaxed">
+                Need a large quantity? Raise an RFQ to get our best custom B2B pricing for your project.
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenRfq
+                    ? onOpenRfq({ product: displayTitle, brand: activeItem.make, quantity })
+                    : onBuyNow?.(cartPayload)
+                }
+                className="btn-shine w-full h-10 rounded-[8px] bg-gradient-to-r from-[#16a34a] to-[#15803d] hover:from-[#15803d] hover:to-[#166534] text-white font-bold text-[12.5px] uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-xs hover:shadow-md transition-all cursor-pointer"
+              >
+                <span>Raise RFQ</span>
+              </button>
+              <a
+                href={whatsappEnquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-1.5 px-2.5 rounded-[6px] bg-white/90 hover:bg-white border border-[#bde8c5] text-[#0a7205] text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>WhatsApp Sales Desk</span>
+              </a>
+            </div>
 
-            {/* Moglix-Style Assurance Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11.5px]">
-              <div className="card-sheen group p-2.5 rounded-[6px] bg-[#f9f9fb] border border-[#efeff4] hover:border-[#0a7205]/40 hover:bg-white hover:shadow-sm transition-all duration-200 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#0a7205] shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="font-medium text-[#3c3c3c]">100% Genuine OEM</span>
+            {/* 3. Compact TECHNICAL DATA Quick Stats Card (Matching Screenshot) */}
+            <div className="ecom-section bg-gradient-to-br from-[#f4f7fc] to-[#ffffff] border-[#dce4f2] p-3.5 space-y-2">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b]">
+                Technical Data
               </div>
-              <div className="card-sheen group p-2.5 rounded-[6px] bg-[#f9f9fb] border border-[#efeff4] hover:border-[#086ac9]/40 hover:bg-white hover:shadow-sm transition-all duration-200 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#086ac9] shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="font-medium text-[#3c3c3c]">GST Tax Invoice</span>
-              </div>
-              <div className="card-sheen group p-2.5 rounded-[6px] bg-[#f9f9fb] border border-[#efeff4] hover:border-[#d9232d]/40 hover:bg-white hover:shadow-sm transition-all duration-200 flex items-center gap-2">
-                <Truck className="w-4 h-4 text-[#d9232d] shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="font-medium text-[#3c3c3c]">Bengaluru Hub Dispatch</span>
-              </div>
-              <div className="card-sheen group p-2.5 rounded-[6px] bg-[#f9f9fb] border border-[#efeff4] hover:border-[#0a7205]/40 hover:bg-white hover:shadow-sm transition-all duration-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#0a7205] shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="font-medium text-[#3c3c3c]">MOQ {moqValue} {displayUom}</span>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {primaryMetricTiles.map((metric) => (
+                  <div key={metric.label} className="bg-white border border-[#e5ecf5] rounded-[6px] px-1.5 py-2">
+                    <div className="text-[10px] text-[#64748b] truncate">{metric.label}</div>
+                    <div className="text-[12px] font-bold text-[#1e293b] mt-0.5 truncate">{metric.value}</div>
+                  </div>
+                ))}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Full-Width Assurance Highlight Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11.5px]">
+          <div className="card-sheen group p-2.5 rounded-[8px] bg-gradient-to-r from-[#ffffff] to-[#f4fbf5] border border-[#d6ecd9] hover:shadow-xs transition-all duration-200 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#0a7205] shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="font-semibold text-[#1e293b]">100% Genuine OEM</span>
+          </div>
+          <div className="card-sheen group p-2.5 rounded-[8px] bg-gradient-to-r from-[#ffffff] to-[#f2f7ff] border border-[#d5e3f8] hover:shadow-xs transition-all duration-200 flex items-center gap-2">
+            <FileText className="w-4 h-4 text-[#086ac9] shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="font-semibold text-[#1e293b]">GST Tax Invoice</span>
+          </div>
+          <div className="card-sheen group p-2.5 rounded-[8px] bg-gradient-to-r from-[#ffffff] to-[#fff5f6] border border-[#f5d5d9] hover:shadow-xs transition-all duration-200 flex items-center gap-2">
+            <Truck className="w-4 h-4 text-[#d9232d] shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="font-semibold text-[#1e293b]">Bengaluru Hub Dispatch</span>
+          </div>
+          <div className="card-sheen group p-2.5 rounded-[8px] bg-gradient-to-r from-[#ffffff] to-[#f4fbf5] border border-[#d6ecd9] hover:shadow-xs transition-all duration-200 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#0a7205] shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="font-semibold text-[#1e293b]">MOQ {moqValue} {displayUom}</span>
           </div>
         </div>
 
