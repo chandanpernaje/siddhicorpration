@@ -1,76 +1,52 @@
 import React from 'react';
-import { Layers } from 'lucide-react';
-import SmartImage from './SmartImage';
+import { ArrowRight, Cable, Plug, Shield, Tag, ToggleRight } from 'lucide-react';
 import useReveal from '../hooks/useReveal';
 
-const CATEGORY_TILES = [
+const CATEGORY_LINKS = [
   {
     id: 'cables',
-    title: 'Power & Control Cables',
-    subtitle: 'ÖLFLEX® Classic, SY & CY',
-    img: '/assets/products/hd_lapp_1.png',
-    brandId: 'lapp',
-    categoryId: 'power-and-control-cables'
-  },
-  {
-    id: 'data',
-    title: 'Data & Bus Cables',
-    subtitle: 'UNITRONIC® LiYY & LiYCY',
-    img: '/assets/products/hd_lapp_2.png',
-    brandId: 'lapp',
-    categoryId: 'data-communication-systems'
-  },
-  {
-    id: 'glands',
-    title: 'Cable Glands & Conduits',
-    subtitle: 'SKINTOP® & SILVYN® Systems',
-    img: '/assets/products/hd_lapp_3.png',
-    brandId: 'lapp',
-    categoryId: 'cable-glands-and-nuts'
+    title: 'Cables',
+    subtitle: 'ÖLFLEX® Power, Control & Instrumentation',
+    icon: Cable,
+    iconBoxClass: 'bg-[#fff0e6] text-[#d9480f]',
+    brandId: 'lapp'
   },
   {
     id: 'switchgear',
-    title: 'Circuit Breakers & UPS',
-    subtitle: 'Eaton MCCB, ACB & VCB',
-    img: '/assets/products/eaton_2.png',
-    brandId: 'eaton',
-    categoryId: 'mcb-mpcb-mccb'
+    title: 'Switchgear',
+    subtitle: 'MCCB, ACB, VCB & Fuses',
+    icon: Shield,
+    iconBoxClass: 'bg-[#eaf2ff] text-[#2563eb]',
+    brandId: 'eaton'
   },
   {
     id: 'contactors',
-    title: 'Contactors & Fuses',
-    subtitle: 'DILM Starters & Bussmann®',
-    img: '/assets/products/eaton_1.png',
+    title: 'Contactors',
+    subtitle: 'DILM Starters & Relays',
+    icon: ToggleRight,
+    iconBoxClass: 'bg-[#e8f2ff] text-[#0284c7]',
     brandId: 'eaton',
     categoryId: 'contactors'
   },
   {
     id: 'markers',
-    title: 'Wire & Cable Markers',
-    subtitle: 'Partex Markers & Printers',
-    img: '/assets/products/partex_2.png',
-    brandId: 'partex',
-    categoryId: 'cable-wire-markers'
+    title: 'Markers',
+    subtitle: 'Partex Wire & Cable ID',
+    icon: Tag,
+    iconBoxClass: 'bg-[#ffeef0] text-[#e11d48]',
+    brandId: 'partex'
   },
   {
     id: 'plugs',
-    title: 'CEE Plugs & Sockets',
-    subtitle: 'Mennekes IP44 / IP67',
-    img: '/assets/products/mennekes_2.png',
-    brandId: 'mennekes',
-    categoryId: 'cee-plugs'
-  },
-  {
-    id: 'allied',
-    title: 'Armoured & Earthing',
-    subtitle: 'LT/HT Cables & VDE Tools',
-    img: '/assets/products/allied_armoured_cables.png',
-    brandId: 'allied',
-    categoryId: 'armoured-cables'
+    title: 'Plugs',
+    subtitle: 'Mennekes CEE & AMAXX',
+    icon: Plug,
+    iconBoxClass: 'bg-[#ffecee] text-[#d9232d]',
+    brandId: 'mennekes'
   }
 ];
 
-export default function ShopByCategory({ onSelectBrand, onSelectCategory, onViewAllProducts }) {
+export default function ShopByCategory({ onSelectBrand, onSelectCategory }) {
   const [revealRef, revealed] = useReveal();
 
   return (
@@ -78,61 +54,52 @@ export default function ShopByCategory({ onSelectBrand, onSelectCategory, onView
       ref={revealRef}
       className={`max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2 reveal-section ${revealed ? 'is-revealed' : ''}`}
     >
-      <section className="ecom-section bg-gradient-to-br from-[#f4f8ff] via-[#fafcff] to-[#ebf2fd] border-[#d6e2f5] relative overflow-hidden p-4 md:p-5 space-y-3.5">
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#dde7f7]">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-[10px] bg-[#e5efff] border border-[#c7dcfa] text-[#086ac9] flex items-center justify-center shrink-0 shadow-2xs">
-              <Layers className="w-4.5 h-4.5" />
-            </span>
-            <div>
-              <h2 className="text-[16px] sm:text-[18px] font-bold uppercase tracking-wide text-[#1e293b]">
-                SHOP BY CATEGORY
-              </h2>
-              <p className="text-[12px] text-[#526075] mt-0.5">
-                Genuine industrial cables, switchgear, wire identification &amp; industrial connectors
-              </p>
-            </div>
-          </div>
-          {onViewAllProducts && (
-            <button
-              type="button"
-              onClick={onViewAllProducts}
-              className="btn-shine px-4 py-1.5 rounded-[6px] bg-white hover:bg-[#d9232d] border border-[#f5c2c7] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-colors shrink-0 cursor-pointer shadow-2xs"
-            >
-              VIEW ALL
-            </button>
-          )}
+      <section className="rounded-[12px] bg-white border border-[#e5eaf2] shadow-2xs p-4 sm:p-5 space-y-3.5">
+        <div>
+          <h2 className="text-[17px] sm:text-[18px] font-bold text-[#0f172a] leading-tight">
+            Shop by Category
+          </h2>
+          <p className="text-[12.5px] sm:text-[13px] text-[#64748b] mt-0.5">
+            Jump straight to industrial cables, switchgear, marking &amp; power connectors
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3">
-          {CATEGORY_TILES.map((tile) => (
-            <button
-              key={tile.id}
-              type="button"
-              onClick={() => {
-                if (tile.categoryId && onSelectCategory) {
-                  onSelectCategory(tile.brandId, tile.categoryId);
-                } else if (onSelectBrand) {
-                  onSelectBrand(tile.brandId);
-                }
-              }}
-              className="ecom-card bg-white/95 hover:bg-white p-2.5 sm:p-3 flex flex-col items-center text-center group cursor-pointer relative overflow-hidden"
-            >
-              <div className="w-full h-[84px] sm:h-[96px] flex items-center justify-center mb-2 rounded-[8px] bg-white border border-[#e5edf7] p-0.5 overflow-hidden">
-                <SmartImage
-                  src={tile.img}
-                  alt={tile.title}
-                  loading="lazy"
-                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <h3 className="text-[12px] sm:text-[12.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] leading-snug line-clamp-2 transition-colors">
-                {tile.title}
-              </h3>
-              <p className="text-[10.5px] text-[#64748b] mt-0.5 line-clamp-1">{tile.subtitle}</p>
-              <span className="pointer-events-none absolute left-4 right-4 bottom-0 h-[2.5px] rounded-full bg-[#d9232d] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-center" />
-            </button>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+          {CATEGORY_LINKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={`${item.title} — ${item.subtitle}`}
+                onClick={() => {
+                  if (item.categoryId && onSelectCategory) {
+                    onSelectCategory(item.brandId, item.categoryId);
+                  } else if (onSelectBrand) {
+                    onSelectBrand(item.brandId);
+                  }
+                }}
+                className="group w-full rounded-[10px] bg-[#f8fafc] hover:bg-white border border-[#e9eef5] hover:border-[#f3b4b8] px-3 py-3 flex items-center justify-between gap-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.12)] cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span
+                    className={`w-10 h-10 rounded-[8px] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${item.iconBoxClass}`}
+                  >
+                    <Icon className="w-5 h-5" strokeWidth={1.8} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[13.5px] font-bold text-[#0f172a] group-hover:text-[#b91c1c] leading-snug truncate transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-[11.5px] text-[#64748b] leading-snug truncate mt-0.5">
+                      {item.subtitle}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-[#94a3b8] group-hover:text-[#b91c1c] group-hover:translate-x-0.5 transition-all duration-200 shrink-0" />
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>

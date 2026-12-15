@@ -239,30 +239,41 @@ const SPOTLIGHT_SECTIONS = [
       'power-and-control-cables',
       'data-communication-systems',
       'cable-glands-and-nuts',
-      'cable-protective'
+      'cable-protective',
+      'cabinet-single-core',
+      'domestic-housing-wire'
     ]
   },
   {
     brandId: 'eaton',
     heading: 'EATON SWITCHGEAR, BREAKERS, FUSES & UPS',
     viewAllLabel: 'VIEW ALL EATON',
-    featuredCats: ['contactors', 'mcb-mpcb-mccb', 'acb', 'bussmann-fuse']
+    featuredCats: ['contactors', 'mcb-mpcb-mccb', 'acb', 'vcb', 'bussmann-fuse', 'ups']
   },
   {
     brandId: 'partex',
     heading: 'PARTEX WIRE MARKERS, TIES & PRINTING SYSTEMS',
     viewAllLabel: 'VIEW ALL PARTEX',
-    featuredCats: ['cable-wire-markers', 'marking-machines', 'cable-ties', 'heat-shrink-tubes']
+    featuredCats: [
+      'marking-machines',
+      'cable-wire-markers',
+      'cable-ties',
+      'accessories',
+      'customised-labels',
+      'heat-shrink-tubes'
+    ]
   },
   {
     brandId: 'mennekes',
     heading: 'MENNEKES CEE PLUGS, RECEPTACLES & INLETS',
     viewAllLabel: 'VIEW ALL MENNEKES',
     featuredCats: [
-      'cee-plugs',
       'cee-panel-receptacles',
+      'cee-plugs',
+      'cee-connectors',
       'fused-switched-receptacles',
-      'panel-inlets'
+      'panel-inlets',
+      'amaxx-boards'
     ]
   },
   {
@@ -334,16 +345,27 @@ export default function BrandShowcases({
   onSelectCategory
 }) {
   const [brandsRevealRef, brandsRevealed] = useReveal();
+  const [selectedCatByBrand, setSelectedCatByBrand] = useState({});
   const wishlistSet = useMemo(() => new Set(wishlistIds), [wishlistIds]);
 
   const brandData = useMemo(() => {
     const map = {};
     ['lapp', 'eaton', 'partex', 'mennekes', 'allied'].forEach((bId) => {
       const bProducts = products.filter((p) => resolveBrandId(p.make) === bId);
+      const bCats = brandCategories?.[bId] || [];
+      const catCounts = {};
+      const catFeaturedMap = {};
+      bCats.forEach((cat) => {
+        const matched = bProducts.filter((p) => doesProductMatchCategory(p, bId, cat));
+        catCounts[cat.id] = matched.length;
+        catFeaturedMap[cat.id] = pickDiverseBrandProducts(matched, 12);
+      });
       map[bId] = {
         totalSkus: bProducts.length,
         featuredSkus: pickDiverseBrandProducts(bProducts, 10),
-        categories: brandCategories?.[bId] || []
+        categories: bCats,
+        catCounts,
+        catFeaturedMap
       };
     });
     return map;
@@ -354,10 +376,27 @@ export default function BrandShowcases({
       {/* Moglix Two-Pane Category & Brand Spotlight Sections */}
       {SPOTLIGHT_SECTIONS.map((sec) => {
         const bMeta = BRAND_META[sec.brandId];
-        const data = brandData[sec.brandId] || { totalSkus: 0, featuredSkus: [], categories: [] };
-        const relatedCats = sec.featuredCats
-          .map((catId) => data.categories.find((c) => c.id === catId))
-          .filter(Boolean);
+        const data = brandData[sec.brandId] || {
+          totalSkus: 0,
+          featuredSkus: [],
+          categories: [],
+          catCounts: {},
+          catFeaturedMap: {}
+        };
+        const orderedCats = [
+          ...sec.featuredCats.map((catId) => data.categories.find((c) => c.id === catId)).filter(Boolean),
+          ...data.categories.filter((c) => !sec.featuredCats.includes(c.id))
+        ];
+        const relatedCats = orderedCats.slice(0, 6);
+
+        const activeCatId = selectedCatByBrand[sec.brandId] || null;
+        const activeCatObj = activeCatId
+          ? relatedCats.find((c) => c.id === activeCatId) || data.categories.find((c) => c.id === activeCatId) || null
+          : null;
+        const carouselSkus = activeCatObj
+          ? data.catFeaturedMap?.[activeCatObj.id] || []
+          : data.featuredSkus;
+        const activeCatTotal = activeCatObj ? data.catCounts?.[activeCatObj.id] ?? 0 : data.totalSkus;
 
         const accentColor = BRAND_ACCENT_COLORS[sec.brandId] || '#d9232d';
         const theme = BRAND_PASTEL_THEMES[sec.brandId] || BRAND_PASTEL_THEMES.lapp;
@@ -367,7 +406,7 @@ export default function BrandShowcases({
           <section
             key={sec.brandId}
             id={`brand-${sec.brandId}`}
-            className={`ecom-section ${theme.sectionBg} relative overflow-hidden p-4 md:p-5 scroll-mt-24`}
+            className={`ecom-section ${theme.sectionBg} relative overflow-hidden p-3.5 sm:p-4 md:p-5 scroll-mt-24`}
           >
             {/* Top 3px OEM Brand Accent Stripe */}
             <div
@@ -396,11 +435,24 @@ export default function BrandShowcases({
 
             {/* Two-Pane Body: Left Brand + Related Categories Sidebar | Right Live SKU Carousel */}
             <div className="flex flex-col lg:flex-row gap-3.5 lg:gap-4">
-              <div className={`lg:w-[255px] xl:w-[295px] shrink-0 rounded-[10px] border p-3 flex flex-col justify-between space-y-2.5 ${theme.sidebarBg}`}>
+              <div className={`w-full lg:w-[335px] xl:w-[385px] shrink-0 rounded-[10px] border p-2.5 sm:p-3 flex flex-col justify-between space-y-2.5 ${theme.sidebarBg}`}>
                 <div>
-                  <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#1e293b] mb-2">
-                    Authorized Brand &amp; Subcategories
-                  </h3>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#1e293b]">
+                      Authorized Brand &amp; Subcategories
+                    </h3>
+                    {activeCatObj && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
+                        }
+                        className="text-[10.5px] font-bold text-[#086ac9] hover:text-[#d9232d] underline underline-offset-2 shrink-0 cursor-pointer"
+                      >
+                        All SKUs
+                      </button>
+                    )}
+                  </div>
 
                   {/* Brand Store Card */}
                   <button
@@ -429,23 +481,48 @@ export default function BrandShowcases({
                     </span>
                   </button>
 
-                  {/* Related 4 Subcategory Tiles */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5 sm:gap-2">
+                  {/* Related Subcategory Tiles (3x2 grid for 6-category brands) */}
+                  <div
+                    className={`grid ${
+                      relatedCats.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'
+                    } gap-1.5 sm:gap-2`}
+                  >
                     {relatedCats.map((cat) => {
                       const catImg = resolveCategoryImage(sec.brandId, cat);
-                      const catCount = products.filter(
-                        (p) =>
-                          resolveBrandId(p.make) === sec.brandId &&
-                          doesProductMatchCategory(p, sec.brandId, cat)
-                      ).length;
+                      const catCount = data.catCounts?.[cat.id] ?? 0;
+                      const isActiveCat = activeCatObj?.id === cat.id;
                       return (
                         <button
                           key={cat.id}
                           type="button"
-                          onClick={() => onSelectCategory?.(sec.brandId, cat.id)}
-                          className="bg-white rounded-[8px] border border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm p-2 flex flex-col items-center text-center transition-all duration-200 group cursor-pointer"
+                          aria-pressed={isActiveCat}
+                          onClick={() =>
+                            setSelectedCatByBrand((prev) => ({
+                              ...prev,
+                              [sec.brandId]: prev[sec.brandId] === cat.id ? null : cat.id
+                            }))
+                          }
+                          style={
+                            isActiveCat
+                              ? {
+                                  borderColor: accentColor,
+                                  boxShadow: `0 0 0 1px ${accentColor}, 0 6px 14px -4px rgba(15,23,42,0.12)`
+                                }
+                              : undefined
+                          }
+                          className={`relative rounded-[8px] border p-1.5 sm:p-2 flex flex-col items-center text-center transition-all duration-200 group cursor-pointer ${
+                            isActiveCat
+                              ? 'bg-white -translate-y-0.5'
+                              : 'bg-white/95 hover:bg-white border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm'
+                          }`}
                         >
-                          <div className="w-full h-14 sm:h-16 rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1.5 overflow-hidden">
+                          {isActiveCat && (
+                            <span
+                              className="absolute top-0 left-2 right-2 h-[2.5px] rounded-b-full"
+                              style={{ backgroundColor: accentColor }}
+                            />
+                          )}
+                          <div className="w-full h-11 sm:h-12 xl:h-13 rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1 overflow-hidden">
                             <SmartImage
                               src={catImg}
                               alt={cat.name}
@@ -453,10 +530,16 @@ export default function BrandShowcases({
                               className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                             />
                           </div>
-                          <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#1e293b] group-hover:text-[#d9232d] transition-colors line-clamp-2 leading-tight">
+                          <span
+                            className={`text-[9.5px] sm:text-[10.5px] leading-tight line-clamp-2 transition-colors ${
+                              isActiveCat
+                                ? 'font-bold text-[#0f172a]'
+                                : 'font-semibold text-[#1e293b] group-hover:text-[#d9232d]'
+                            }`}
+                          >
                             {cat.name}
                           </span>
-                          <span className="text-[9.5px] sm:text-[10px] text-[#64748b] mt-0.5">{catCount} SKUs</span>
+                          <span className="text-[9px] text-[#64748b] mt-0.5">{catCount} SKUs</span>
                         </button>
                       );
                     })}
@@ -465,22 +548,87 @@ export default function BrandShowcases({
               </div>
 
               {/* Right Live Product Cards Infinite Horizontal Marquee */}
-              <div className="flex-1 min-w-0">
-                <SpotlightCarousel
-                  items={data.featuredSkus}
-                  renderItem={(prod, uniqueKey) => (
-                    <ProductCard
-                      key={uniqueKey}
-                      product={prod}
-                      compact
-                      eagerImage
-                      isWishlisted={wishlistSet.has(prod.partNo || prod.id)}
-                      onToggleWishlist={onToggleWishlist}
-                      onSelectProduct={onSelectProduct}
-                      onAddToCart={onAddToCart}
-                    />
-                  )}
-                />
+              <div className="flex-1 min-w-0 flex flex-col">
+                {activeCatObj && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-2.5 py-1.5 rounded-[8px] bg-white/85 border border-slate-200/80 shadow-2xs">
+                    <div className="flex items-center gap-2 min-w-0 text-[12px]">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: accentColor }}
+                      />
+                      <span className="font-bold text-[#1e293b] truncate">{activeCatObj.name}</span>
+                      <span className="text-[#64748b] text-[11px] shrink-0">
+                        ({activeCatTotal} {activeCatTotal === 1 ? 'SKU' : 'SKUs'})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onSelectCategory?.(sec.brandId, activeCatObj.id)}
+                        className="text-[11px] font-bold text-[#086ac9] hover:text-[#d9232d] cursor-pointer"
+                      >
+                        Open Category →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
+                        }
+                        className="text-[11px] font-semibold text-[#64748b] hover:text-[#1e293b] cursor-pointer"
+                      >
+                        Show All
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {carouselSkus.length > 0 ? (
+                  <SpotlightCarousel
+                    key={`${sec.brandId}-${activeCatObj?.id || 'all'}`}
+                    items={carouselSkus}
+                    renderItem={(prod, uniqueKey) => (
+                      <ProductCard
+                        key={uniqueKey}
+                        product={prod}
+                        compact
+                        eagerImage
+                        isWishlisted={wishlistSet.has(prod.partNo || prod.id)}
+                        onToggleWishlist={onToggleWishlist}
+                        onSelectProduct={onSelectProduct}
+                        onAddToCart={onAddToCart}
+                      />
+                    )}
+                  />
+                ) : (
+                  <div className="flex-1 min-h-[260px] rounded-[10px] bg-white/90 border border-slate-200 p-6 flex flex-col items-center justify-center text-center">
+                    <div className="text-[14px] font-bold text-[#1e293b] mb-1">
+                      {activeCatObj?.name || bMeta.makeName}
+                    </div>
+                    <p className="text-[12px] text-[#64748b] max-w-md mb-4">
+                      No standard catalog SKUs are listed under this category yet. View details in the brand catalog or show all {bMeta.makeName} products.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
+                        }
+                        className="px-3.5 py-1.5 rounded-[6px] bg-slate-100 hover:bg-slate-200 text-[#1e293b] text-[11.5px] font-bold cursor-pointer"
+                      >
+                        Show All {bMeta.makeName} SKUs
+                      </button>
+                      {activeCatObj && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectCategory?.(sec.brandId, activeCatObj.id)}
+                          className="px-3.5 py-1.5 rounded-[6px] bg-[#086ac9] hover:bg-[#0654a1] text-white text-[11.5px] font-bold cursor-pointer"
+                        >
+                          Open Category Page →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </section>

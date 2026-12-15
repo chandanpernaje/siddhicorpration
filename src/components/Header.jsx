@@ -15,8 +15,7 @@ import {
   Menu,
   ClipboardList,
   ArrowRight,
-  Layers,
-  MapPin
+  Layers
 } from 'lucide-react';
 import { companyInfo as defaultCompanyInfo, initialBrandCategories } from '../data/brandCategories';
 import { formatINR } from '../utils/formatters';
@@ -530,7 +529,7 @@ export default function Header({
 
       {/* Main E-Commerce Header Row */}
       <div className="max-w-[1440px] mx-auto px-3 md:px-5 py-2 md:py-0 md:h-[62px] flex items-center justify-between gap-2 md:gap-4">
-        {/* Left: Mobile Menu + Brand Logo + Dispatch Hub */}
+        {/* Left: Mobile Menu + Brand Logo */}
         <div className="flex items-center gap-2 md:gap-3.5 shrink-0">
           <button
             type="button"
@@ -552,23 +551,6 @@ export default function Header({
               alt="Siddhi Kabel Corporation Private Limited"
               className="h-7 sm:h-9 md:h-10 w-auto object-contain block"
             />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenRfq?.()}
-            className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] bg-[#fff5f5] hover:bg-[#ffe9eb] border border-[#fad5d8] transition-colors text-left cursor-pointer"
-            title="Bengaluru Central Dispatch Hub"
-          >
-            <span className="w-7 h-7 rounded-full bg-white border border-[#fad5d8] flex items-center justify-center shrink-0 shadow-2xs">
-              <MapPin className="w-3.5 h-3.5 text-[#d9232d]" />
-            </span>
-            <div className="leading-tight">
-              <div className="text-[10.5px] font-medium text-[#64748b]">Dispatch Hub · GST Ready</div>
-              <div className="text-[12px] font-bold text-[#1e293b]">
-                {currentUser?.pincode ? `${currentUser.city || 'PIN'} ${currentUser.pincode}` : 'Bengaluru 560085'}
-              </div>
-            </div>
           </button>
         </div>
 
