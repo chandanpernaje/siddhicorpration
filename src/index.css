@@ -170,7 +170,7 @@
 
 .hero-progress-bar {
   transform-origin: left center;
-  animation: heroProgress 5.2s linear forwards;
+  animation: heroProgress 5s linear forwards;
 }
 
 /* Seamless Infinite Horizontal Product Marquee (Right -> Left) */
@@ -293,6 +293,22 @@
 
 .animate-slideUp {
   animation: slideUpFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Slow Synchronized Hero & Category Cross-Transition */
+@keyframes heroSlowFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hero-slow-transition {
+  animation: heroSlowFade 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Slow Dashed Orbital Ring Rotation */
@@ -425,9 +441,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-section {
+  .reveal-section,
+  .hero-slow-transition {
     opacity: 1 !important;
     transform: none !important;
+    animation: none !important;
   }
 }
 

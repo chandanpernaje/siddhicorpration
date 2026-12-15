@@ -1029,6 +1029,8 @@ export default function App() {
     mainView = (
       <div className="space-y-2 bg-[#efeff4] pb-4">
         <HeroCarousel
+          brandCategories={brandCategories}
+          products={products}
           onExploreBrand={(b) => handleSelectTab(b)}
           onSelectCategory={(b, catId) => handleSelectCategory(b, catId)}
           onOpenQuote={() => setIsQuotationCartOpen(true)}

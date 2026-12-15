@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -8,6 +8,13 @@ import {
   Pause,
   Play
 } from 'lucide-react';
+import { initialBrandCategories } from '../data/brandCategories';
+import {
+  BRAND_META,
+  resolveBrandId,
+  resolveCategoryImage,
+  doesProductMatchCategory
+} from '../utils/productHelpers';
 import SmartImage from './SmartImage';
 
 const SLIDES = [
@@ -113,84 +120,143 @@ const SLIDES = [
   }
 ];
 
-const GOLD_PROMO_TILES = [
-  {
-    title: 'Control Cables',
-    tag: 'ÖLFLEX® 110 / SY / CY',
-    cta: '350+ SKUs',
+const BRAND_SEQUENCE = ['lapp', 'eaton', 'partex', 'mennekes', 'allied'];
+
+const BRAND_TILE_THEMES = {
+  lapp: {
     accent: '#FF5900',
     pastel: 'bg-gradient-to-br from-[#fff7f0] via-[#fffcfa] to-[#ffecdc] border-[#f9d7ba]',
-    img: '/assets/products/hd_lapp_1.png',
-    brandId: 'lapp',
-    categoryId: 'power-and-control-cables'
+    badge: 'LAPP'
   },
-  {
-    title: 'MCCB & Contactors',
-    tag: 'Eaton Switchgear',
-    cta: 'Shop OEM',
+  eaton: {
     accent: '#0065B3',
     pastel: 'bg-gradient-to-br from-[#eff6ff] via-[#f9fcff] to-[#e1edff] border-[#c8dcfb]',
-    img: '/assets/products/eaton_1.png',
-    brandId: 'eaton',
-    categoryId: 'contactors'
+    badge: 'EATON'
   },
-  {
-    title: 'Wire & Cable Markers',
-    tag: 'Partex Marking',
-    cta: '4,400+ Variants',
+  partex: {
     accent: '#D97706',
     pastel: 'bg-gradient-to-br from-[#fffdf0] via-[#fffef7] to-[#fef4ce] border-[#f3e198]',
-    img: '/assets/products/partex_2.png',
-    brandId: 'partex',
-    categoryId: 'cable-wire-markers'
+    badge: 'PARTEX'
   },
-  {
-    title: 'CEE Plugs & Sockets',
-    tag: 'Mennekes IP44/IP67',
-    cta: '190+ SKUs',
+  mennekes: {
     accent: '#D71920',
     pastel: 'bg-gradient-to-br from-[#fff2f3] via-[#fffafa] to-[#ffe4e6] border-[#f7c8ce]',
-    img: '/assets/products/mennekes_2.png',
-    brandId: 'mennekes',
-    categoryId: 'cee-plugs'
+    badge: 'MENNEKES'
+  },
+  allied: {
+    accent: '#15803d',
+    pastel: 'bg-gradient-to-br from-[#f1fcf5] via-[#f9fefb] to-[#e4f8eb] border-[#c4ebd0]',
+    badge: 'ALLIED'
   }
-];
+};
 
-export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQuote }) {
-  const [index, setIndex] = useState(0);
+const SLIDE_INTERVAL_MS = 5000;
+
+export default function HeroCarousel({
+  onExploreBrand,
+  onSelectCategory,
+  onOpenQuote,
+  brandCategories = initialBrandCategories,
+  products = []
+}) {
+  const [heroState, setHeroState] = useState({ slideIndex: 0, catPage: 0 });
   const [paused, setPaused] = useState(false);
+
+  const allCategoryTiles = useMemo(() => {
+    const tiles = [];
+    BRAND_SEQUENCE.forEach((bId) => {
+      const cats = brandCategories?.[bId] || initialBrandCategories[bId] || [];
+      const bProds = products.filter((p) => resolveBrandId(p.make) === bId);
+      const bMeta = BRAND_META[bId] || {};
+      const tileTheme = BRAND_TILE_THEMES[bId] || BRAND_TILE_THEMES.lapp;
+
+      cats.forEach((cat) => {
+        const skuCount = bProds.filter((p) => doesProductMatchCategory(p, bId, cat)).length;
+        tiles.push({
+          key: `${bId}-${cat.id}`,
+          title: cat.name,
+          tag:
+            skuCount > 0
+              ? `${skuCount.toLocaleString('en-IN')} Genuine SKUs`
+              : cat.usedIn || bMeta.tagline || 'Explore Range',
+          cta: tileTheme.badge,
+          accent: tileTheme.accent,
+          pastel: tileTheme.pastel,
+          img: resolveCategoryImage(bId, cat),
+          brandId: bId,
+          categoryId: cat.id
+        });
+      });
+    });
+    return tiles;
+  }, [brandCategories, products]);
+
+  const totalCatPages = Math.max(1, Math.ceil(allCategoryTiles.length / 4));
+  const currentCatPage = heroState.catPage % totalCatPages;
+  const index = heroState.slideIndex % SLIDES.length;
   const slide = SLIDES[index];
+
+  const visibleTiles = useMemo(() => {
+    if (!allCategoryTiles.length) return [];
+    const start = currentCatPage * 4;
+    const count = Math.min(4, allCategoryTiles.length);
+    const items = [];
+    for (let i = 0; i < count; i += 1) {
+      items.push(allCategoryTiles[(start + i) % allCategoryTiles.length]);
+    }
+    return items;
+  }, [allCategoryTiles, currentCatPage]);
+
+  const brandStartPage = useMemo(() => {
+    const map = {};
+    BRAND_SEQUENCE.forEach((bId) => {
+      const idxInAll = allCategoryTiles.findIndex((t) => t.brandId === bId);
+      map[bId] = idxInAll >= 0 ? Math.floor(idxInAll / 4) : 0;
+    });
+    return map;
+  }, [allCategoryTiles]);
 
   useEffect(() => {
     if (paused) return undefined;
     const timer = window.setTimeout(() => {
-      setIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 5200);
+      setHeroState((prev) => ({
+        slideIndex: (prev.slideIndex + 1) % SLIDES.length,
+        catPage: (prev.catPage + 1) % totalCatPages
+      }));
+    }, SLIDE_INTERVAL_MS);
     return () => window.clearTimeout(timer);
-  }, [index, paused]);
+  }, [heroState.slideIndex, heroState.catPage, paused, totalCatPages]);
+
+  const handleStep = (delta) => {
+    setHeroState((prev) => ({
+      slideIndex: (prev.slideIndex + delta + SLIDES.length) % SLIDES.length,
+      catPage: (prev.catPage + delta + totalCatPages) % totalCatPages
+    }));
+  };
 
   return (
     <section className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-3.5 pb-1">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         {/* LEFT: Premium Animated Hero Showcase + 5-Tab Live Progress Strip */}
-        <div
-          className="lg:col-span-8 ecom-section overflow-hidden flex flex-col justify-between group/hero"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          <div className={`relative flex-1 bg-gradient-to-br ${slide.gradient} px-4 sm:px-11 py-4 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5 min-h-[215px] sm:min-h-[290px] overflow-hidden`}>
+        <div className="lg:col-span-8 ecom-section overflow-hidden flex flex-col justify-between group/hero">
+          <div
+            className={`relative flex-1 bg-gradient-to-br ${slide.gradient} transition-colors duration-1000 px-4 sm:px-11 py-4 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5 min-h-[215px] sm:min-h-[290px] overflow-hidden`}
+          >
             {/* Subtle Engineering Texture + Breathing Ambient Radial Aura */}
             <div className="absolute inset-0 bg-tech-grid opacity-60 pointer-events-none" />
             <div
-              className="hidden sm:block aura-pulse absolute -right-12 -top-12 w-72 h-72 rounded-full blur-3xl pointer-events-none transition-colors duration-500"
+              className="hidden sm:block aura-pulse absolute -right-12 -top-12 w-72 h-72 rounded-full blur-3xl pointer-events-none transition-colors duration-1000"
               style={{ backgroundColor: slide.orbColor }}
             />
-            <div className="absolute top-0 left-0 right-0 h-1 transition-colors duration-300" style={{ backgroundColor: slide.accentColor }} />
+            <div
+              className="absolute top-0 left-0 right-0 h-1 transition-colors duration-1000"
+              style={{ backgroundColor: slide.accentColor }}
+            />
 
             {/* Floating Glass Prev/Next/Pause Controls */}
             <button
               type="button"
-              onClick={() => setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
+              onClick={() => handleStep(-1)}
               className="hidden sm:flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-11 bg-white/85 backdrop-blur-sm hover:bg-white border border-slate-200/90 rounded-[6px] shadow-md items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-75 group-hover/hero:opacity-100 transition-all cursor-pointer hover:scale-105"
               aria-label="Previous banner"
             >
@@ -198,7 +264,7 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
             </button>
             <button
               type="button"
-              onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
+              onClick={() => handleStep(1)}
               className="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-11 bg-white/85 backdrop-blur-sm hover:bg-white border border-slate-200/90 rounded-[6px] shadow-md items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-75 group-hover/hero:opacity-100 transition-all cursor-pointer hover:scale-105"
               aria-label="Next banner"
             >
@@ -209,13 +275,13 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
               type="button"
               onClick={() => setPaused((p) => !p)}
               aria-label={paused ? 'Resume banner rotation' : 'Pause banner rotation'}
-              className="hidden sm:flex absolute right-3 top-3 z-20 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm border border-slate-200/80 text-[#6f6f6f] hover:text-[#3c3c3c] items-center justify-center opacity-0 group-hover/hero:opacity-100 transition-opacity cursor-pointer shadow-2xs"
+              className="hidden sm:flex absolute right-3 top-3 z-20 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm border border-slate-200/80 text-[#6f6f6f] hover:text-[#3c3c3c] items-center justify-center opacity-70 group-hover/hero:opacity-100 transition-opacity cursor-pointer shadow-2xs"
             >
               {paused ? <Play className="w-3 h-3 fill-current" /> : <Pause className="w-3 h-3" />}
             </button>
 
             {/* Left Editorial & CTA Content */}
-            <div key={`copy-${slide.id}`} className="w-full flex-1 space-y-2 sm:space-y-2.5 z-10 min-w-0 animate-slideUp">
+            <div key={`copy-${slide.id}`} className="w-full flex-1 space-y-2 sm:space-y-2.5 z-10 min-w-0 hero-slow-transition">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="bg-white px-2.5 py-1 rounded-[6px] border border-slate-200/90 h-7 sm:h-8 flex items-center shrink-0 shadow-xs">
                   <SmartImage
@@ -259,7 +325,7 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
             </div>
 
             {/* Right Clean Studio Floating Showcase Stage */}
-            <div key={`stage-${slide.id}`} className="w-full sm:w-[230px] md:w-[260px] xl:w-[300px] shrink-0 z-10 animate-slideUp">
+            <div key={`stage-${slide.id}`} className="w-full sm:w-[230px] md:w-[260px] xl:w-[300px] shrink-0 z-10 hero-slow-transition">
               <div className="hero-float card-sheen bg-white/95 backdrop-blur-sm rounded-[12px] border border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.2)] p-2.5 sm:p-3.5 flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
                 <div className="w-full h-[150px] sm:h-[195px] md:h-[205px] p-0.5 flex items-center justify-center bg-white border border-[#e6edf7] rounded-[8px] overflow-hidden">
                   <SmartImage
@@ -294,7 +360,12 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setIndex(idx)}
+                  onClick={() =>
+                    setHeroState({
+                      slideIndex: idx,
+                      catPage: brandStartPage[s.id] ?? 0
+                    })
+                  }
                   className={`relative min-w-[98px] sm:min-w-0 py-2 sm:py-2.5 px-2 text-center border-r last:border-r-0 border-[#e2e8f2] transition-colors cursor-pointer shrink-0 ${
                     isActive
                       ? 'text-[#d9232d] bg-[#fff0f1]'
@@ -307,7 +378,7 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
                   </div>
                   {isActive && (
                     <span
-                      key={`prog-${index}-${paused ? 'p' : 'r'}`}
+                      key={`prog-${heroState.slideIndex}-${heroState.catPage}-${paused ? 'p' : 'r'}`}
                       className={`absolute left-0 right-0 bottom-0 h-[3px] bg-[#d9232d] ${
                         paused ? '' : 'hero-progress-bar'
                       }`}
@@ -319,11 +390,14 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
           </div>
         </div>
 
-        {/* RIGHT: 2x2 Quick-Action Promotional Grid with Brand Pastel Tints & Sheen */}
-        <div className="lg:col-span-4 grid grid-cols-2 gap-2.5 sm:gap-3">
-          {GOLD_PROMO_TILES.map((tile) => (
+        {/* RIGHT: Synchronized 2x2 Sequential Category Grid (Cycles All Brand Categories 4 at a Time Every 5s) */}
+        <div
+          key={`cat-grid-${currentCatPage}`}
+          className="lg:col-span-4 grid grid-cols-2 gap-2.5 sm:gap-3 hero-slow-transition"
+        >
+          {visibleTiles.map((tile) => (
             <button
-              key={tile.title}
+              key={tile.key}
               type="button"
               onClick={() => onSelectCategory?.(tile.brandId, tile.categoryId)}
               className={`ecom-card card-sheen ${tile.pastel} p-2.5 sm:p-3 flex flex-col justify-between text-left group cursor-pointer relative overflow-hidden`}
@@ -339,10 +413,10 @@ export default function HeroCarousel({ onExploreBrand, onSelectCategory, onOpenQ
                   </span>
                   <ArrowRight className="w-3 h-3 text-[#64748b] group-hover:text-[#d9232d] group-hover:translate-x-0.5 transition-all" />
                 </div>
-                <h3 className="text-[12px] sm:text-[13.5px] font-bold text-[#1e293b] group-hover:text-[#086ac9] leading-snug transition-colors">
+                <h3 className="text-[12px] sm:text-[13px] font-bold text-[#1e293b] group-hover:text-[#086ac9] leading-snug line-clamp-2 transition-colors">
                   {tile.title}
                 </h3>
-                <p className="text-[10.5px] sm:text-[11px] text-[#64748b] truncate">{tile.tag}</p>
+                <p className="text-[10.5px] sm:text-[11px] text-[#64748b] truncate mt-0.5">{tile.tag}</p>
               </div>
               <div className="h-[84px] sm:h-[104px] p-0.5 flex items-center justify-center mt-1.5 sm:mt-2 rounded-[8px] bg-white border border-white shadow-2xs overflow-hidden">
                 <SmartImage

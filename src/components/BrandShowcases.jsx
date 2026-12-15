@@ -435,103 +435,103 @@ export default function BrandShowcases({
 
             {/* Two-Pane Body: Left Brand + Related Categories Sidebar | Right Live SKU Carousel */}
             <div className="flex flex-col lg:flex-row gap-3.5 lg:gap-4">
-              <div className={`w-full lg:w-[335px] xl:w-[385px] shrink-0 rounded-[10px] border p-2.5 sm:p-3 flex flex-col justify-between space-y-2.5 ${theme.sidebarBg}`}>
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#1e293b]">
-                      Authorized Brand &amp; Subcategories
-                    </h3>
-                    {activeCatObj && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
-                        }
-                        className="text-[10.5px] font-bold text-[#086ac9] hover:text-[#d9232d] underline underline-offset-2 shrink-0 cursor-pointer"
-                      >
-                        All SKUs
-                      </button>
-                    )}
-                  </div>
+              <div className={`w-full lg:w-[360px] xl:w-[420px] shrink-0 rounded-[10px] border p-3 flex flex-col gap-2.5 ${theme.sidebarBg}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#1e293b]">
+                    Authorized Brand &amp; Subcategories
+                  </h3>
+                  {activeCatObj && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
+                      }
+                      className="text-[10.5px] font-bold text-[#086ac9] hover:text-[#d9232d] underline underline-offset-2 shrink-0 cursor-pointer"
+                    >
+                      All SKUs
+                    </button>
+                  )}
+                </div>
 
-                  {/* Brand Store Card */}
-                  <button
-                    type="button"
-                    onClick={() => onSelectBrand?.(sec.brandId)}
-                    className="w-full bg-white rounded-[8px] border border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm p-2.5 mb-2.5 flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="h-8 w-16 rounded-[6px] bg-[#f8fafc] border border-[#e8edf5] p-1 flex items-center justify-center shrink-0">
-                        <SmartImage
-                          src={bMeta.originalLogoImg || bMeta.logoImg}
-                          fallbackSrc={bMeta.logoImg}
-                          alt={bMeta.makeName}
-                          className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[12px] sm:text-[12.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors truncate">
-                          {bMeta.makeName} Store
-                        </div>
-                        <div className="text-[10.5px] text-[#64748b]">{data.totalSkus} Genuine SKUs</div>
-                      </div>
+                {/* Brand Store Card */}
+                <button
+                  type="button"
+                  onClick={() => onSelectBrand?.(sec.brandId)}
+                  className="w-full bg-white rounded-[8px] border border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm p-2.5 flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer group shrink-0"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-8 w-16 rounded-[6px] bg-[#f8fafc] border border-[#e8edf5] p-1 flex items-center justify-center shrink-0">
+                      <SmartImage
+                        src={bMeta.originalLogoImg || bMeta.logoImg}
+                        fallbackSrc={bMeta.logoImg}
+                        alt={bMeta.makeName}
+                        className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                      />
                     </div>
-                    <span className="text-[11px] font-bold text-[#086ac9] group-hover:translate-x-0.5 transition-transform shrink-0">
-                      Shop →
-                    </span>
-                  </button>
+                    <div className="min-w-0">
+                      <div className="text-[12px] sm:text-[12.5px] font-bold text-[#1e293b] group-hover:text-[#d9232d] transition-colors truncate">
+                        {bMeta.makeName} Store
+                      </div>
+                      <div className="text-[10.5px] text-[#64748b]">{data.totalSkus} Genuine SKUs</div>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-bold text-[#086ac9] group-hover:translate-x-0.5 transition-transform shrink-0">
+                    Shop →
+                  </span>
+                </button>
 
-                  {/* Related Subcategory Tiles (3x2 grid for 6-category brands) */}
-                  <div
-                    className={`grid ${
-                      relatedCats.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'
-                    } gap-1.5 sm:gap-2`}
-                  >
-                    {relatedCats.map((cat) => {
-                      const catImg = resolveCategoryImage(sec.brandId, cat);
-                      const catCount = data.catCounts?.[cat.id] ?? 0;
-                      const isActiveCat = activeCatObj?.id === cat.id;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          aria-pressed={isActiveCat}
-                          onClick={() =>
-                            setSelectedCatByBrand((prev) => ({
-                              ...prev,
-                              [sec.brandId]: prev[sec.brandId] === cat.id ? null : cat.id
-                            }))
-                          }
-                          style={
-                            isActiveCat
-                              ? {
-                                  borderColor: accentColor,
-                                  boxShadow: `0 0 0 1px ${accentColor}, 0 6px 14px -4px rgba(15,23,42,0.12)`
-                                }
-                              : undefined
-                          }
-                          className={`relative rounded-[8px] border p-1.5 sm:p-2 flex flex-col items-center text-center transition-all duration-200 group cursor-pointer ${
-                            isActiveCat
-                              ? 'bg-white -translate-y-0.5'
-                              : 'bg-white/95 hover:bg-white border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm'
-                          }`}
-                        >
-                          {isActiveCat && (
-                            <span
-                              className="absolute top-0 left-2 right-2 h-[2.5px] rounded-b-full"
-                              style={{ backgroundColor: accentColor }}
-                            />
-                          )}
-                          <div className="w-full h-11 sm:h-12 xl:h-13 rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1 overflow-hidden">
-                            <SmartImage
-                              src={catImg}
-                              alt={cat.name}
-                              loading="lazy"
-                              className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                            />
-                          </div>
+                {/* Related Subcategory Tiles (fills full height evenly with equal row gaps) */}
+                <div
+                  className={`flex-1 grid ${
+                    relatedCats.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'
+                  } lg:grid-rows-2 gap-2.5`}
+                >
+                  {relatedCats.map((cat) => {
+                    const catImg = resolveCategoryImage(sec.brandId, cat);
+                    const catCount = data.catCounts?.[cat.id] ?? 0;
+                    const isActiveCat = activeCatObj?.id === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        aria-pressed={isActiveCat}
+                        onClick={() =>
+                          setSelectedCatByBrand((prev) => ({
+                            ...prev,
+                            [sec.brandId]: prev[sec.brandId] === cat.id ? null : cat.id
+                          }))
+                        }
+                        style={
+                          isActiveCat
+                            ? {
+                                borderColor: accentColor,
+                                boxShadow: `0 0 0 1px ${accentColor}, 0 6px 14px -4px rgba(15,23,42,0.12)`
+                              }
+                            : undefined
+                        }
+                        className={`h-full relative rounded-[8px] border p-2 flex flex-col items-center justify-between text-center transition-all duration-200 group cursor-pointer ${
+                          isActiveCat
+                            ? 'bg-white -translate-y-0.5'
+                            : 'bg-white/95 hover:bg-white border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm'
+                        }`}
+                      >
+                        {isActiveCat && (
                           <span
-                            className={`text-[9.5px] sm:text-[10.5px] leading-tight line-clamp-2 transition-colors ${
+                            className="absolute top-0 left-2 right-2 h-[2.5px] rounded-b-full"
+                            style={{ backgroundColor: accentColor }}
+                          />
+                        )}
+                        <div className="relative w-full h-14 sm:h-16 lg:flex-1 lg:min-h-[76px] xl:min-h-[84px] rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1.5 overflow-hidden">
+                          <SmartImage
+                            src={catImg}
+                            alt={cat.name}
+                            loading="lazy"
+                            className="w-full h-full lg:absolute lg:inset-0 lg:p-1 object-contain transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                        <div className="w-full flex flex-col items-center shrink-0">
+                          <span
+                            className={`text-[10px] sm:text-[11px] xl:text-[11.5px] leading-tight line-clamp-2 transition-colors ${
                               isActiveCat
                                 ? 'font-bold text-[#0f172a]'
                                 : 'font-semibold text-[#1e293b] group-hover:text-[#d9232d]'
@@ -539,11 +539,11 @@ export default function BrandShowcases({
                           >
                             {cat.name}
                           </span>
-                          <span className="text-[9px] text-[#64748b] mt-0.5">{catCount} SKUs</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                          <span className="text-[9.5px] sm:text-[10px] text-[#64748b] mt-0.5">{catCount} SKUs</span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
