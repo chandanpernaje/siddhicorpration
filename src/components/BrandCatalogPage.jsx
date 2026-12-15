@@ -26,13 +26,12 @@ import {
   extractCoreOption,
   extractCrossSectionOption,
   extractSizeOptionLabel,
-  normalizeColourDisplay,
   matchesEnhancedQuery,
   scoreProductSearch,
   doesProductMatchCategory,
   resolveCategoryImage
 } from '../utils/productHelpers';
-import FilterToolbar, { PRICE_RANGE_OPTIONS } from './FilterToolbar';
+import FilterToolbar, { PRICE_RANGE_OPTIONS, getAvailablePriceOptions } from './FilterToolbar';
 import LappPowerControlCatalog from './LappPowerControlCatalog';
 import TechnicalComparisonTable from './TechnicalComparisonTable';
 import ProductCard from './ProductCard';
@@ -96,9 +95,7 @@ export default function BrandCatalogPage({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSlice, setActiveSlice] = useState('all');
   const [coreFilter, setCoreFilter] = useState('all');
-  const [crossSectionFilter, setCrossSectionFilter] = useState('all');
   const [sizeFilter, setSizeFilter] = useState('all');
-  const [colourFilter, setColourFilter] = useState('all');
   const [priceFilter, setPriceFilter] = useState('all');
   const [stockFilter, setStockFilter] = useState('all');
   const [sortBy, setSortBy] = useState('relevance');
@@ -118,9 +115,7 @@ export default function BrandCatalogPage({
       setActiveSlice('all');
     }
     setCoreFilter('all');
-    setCrossSectionFilter('all');
     setSizeFilter('all');
-    setColourFilter('all');
     setPriceFilter('all');
     setStockFilter('all');
     setSortBy('relevance');
@@ -287,33 +282,38 @@ export default function BrandCatalogPage({
         ]
       : [];
 
-  const { coreOptions, crossSectionOptions, sizeOptions, colourOptions, stockOptions } = useMemo(() => {
+  const getUnifiedSizeOption = (item) =>
+    brandId === 'mennekes'
+      ? extractSizeOptionLabel(item)
+      : extractCrossSectionOption(item) || extractSizeOptionLabel(item);
+
+  const { coreOptions, sizeOptions, stockOptions, priceOptions } = useMemo(() => {
     const coreSet = new Set();
-    const csSet = new Set();
     const sizeSet = new Set();
-    const colourSet = new Set();
     const stockSet = new Set();
 
     categoryProducts.forEach((item) => {
       const c = extractCoreOption(item);
       if (c) coreSet.add(c);
-      const cs = extractCrossSectionOption(item);
-      if (cs) csSet.add(cs);
-      const sz = extractSizeOptionLabel(item);
+      const sz = getUnifiedSizeOption(item);
       if (sz) sizeSet.add(sz);
-      const col = normalizeColourDisplay(item.colour);
-      if (col) colourSet.add(col);
       if (item.stockStatus) stockSet.add(item.stockStatus);
     });
 
     return {
       coreOptions: Array.from(coreSet).sort((a, b) => (parseInt(a, 10) || 999) - (parseInt(b, 10) || 999)),
-      crossSectionOptions: Array.from(csSet).sort((a, b) => (parseFloat(a) || 999) - (parseFloat(b) || 999)),
-      sizeOptions: Array.from(sizeSet).slice(0, 18),
-      colourOptions: Array.from(colourSet).sort(),
-      stockOptions: Array.from(stockSet)
+      sizeOptions: Array.from(sizeSet)
+        .sort((a, b) => {
+          const na = parseFloat(a);
+          const nb = parseFloat(b);
+          if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+          return String(a).localeCompare(String(b));
+        })
+        .slice(0, 24),
+      stockOptions: Array.from(stockSet),
+      priceOptions: getAvailablePriceOptions(categoryProducts)
     };
-  }, [categoryProducts]);
+  }, [categoryProducts, brandId]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim();
@@ -321,9 +321,7 @@ export default function BrandCatalogPage({
       const sliceOk = activeSlice === 'all' || (item[sliceKey] || item.makeGroup) === activeSlice;
       const queryOk = matchesEnhancedQuery(item, q);
       const coreOk = coreFilter === 'all' || extractCoreOption(item) === coreFilter;
-      const csOk = crossSectionFilter === 'all' || extractCrossSectionOption(item) === crossSectionFilter;
-      const sizeOk = sizeFilter === 'all' || extractSizeOptionLabel(item) === sizeFilter;
-      const colourOk = colourFilter === 'all' || normalizeColourDisplay(item.colour) === colourFilter;
+      const sizeOk = sizeFilter === 'all' || getUnifiedSizeOption(item) === sizeFilter;
       const stockOk = stockFilter === 'all' || (item.stockStatus || 'Ex-Stock') === stockFilter;
       let priceOk = true;
       if (priceFilter !== 'all') {
@@ -336,7 +334,7 @@ export default function BrandCatalogPage({
           if (pr) priceOk = net >= pr.min && net <= pr.max;
         }
       }
-      return sliceOk && queryOk && coreOk && csOk && sizeOk && colourOk && stockOk && priceOk;
+      return sliceOk && queryOk && coreOk && sizeOk && stockOk && priceOk;
     });
 
     if (sortBy === 'name-asc') {
@@ -365,12 +363,11 @@ export default function BrandCatalogPage({
     sliceKey,
     searchQuery,
     coreFilter,
-    crossSectionFilter,
     sizeFilter,
-    colourFilter,
     stockFilter,
     priceFilter,
-    sortBy
+    sortBy,
+    brandId
   ]);
 
   let sections = [];
@@ -428,7 +425,7 @@ export default function BrandCatalogPage({
         (byProductGroup[pg][0]?.makeGroup || '').toLowerCase() === 'cabinet single core';
       return {
         title: pg,
-        subtitle: lappSeriesSubtitles[pg] || `${byProductGroup[pg].length} items in ${pg} series`,
+        subtitle: lappSeriesSubtitles[pg] || '',
         items: isSingleCore ? sortByColorThenSize(byProductGroup[pg]) : byProductGroup[pg]
       };
     });
@@ -639,6 +636,7 @@ export default function BrandCatalogPage({
           ) : (
             <>
               <FilterToolbar
+                hideHeader
                 badge={brand.makeName}
                 logoImg={brand.logoImg}
                 title={currentCategory.title}
@@ -662,29 +660,18 @@ export default function BrandCatalogPage({
                   setPageMap({});
                 }}
                 coreOptions={coreOptions}
-                crossSectionFilter={crossSectionFilter}
-                setCrossSectionFilter={(v) => {
-                  setCrossSectionFilter(v);
-                  setPageMap({});
-                }}
-                crossSectionOptions={crossSectionOptions}
                 sizeFilter={sizeFilter}
                 setSizeFilter={(v) => {
                   setSizeFilter(v);
                   setPageMap({});
                 }}
                 sizeOptions={sizeOptions}
-                colourFilter={colourFilter}
-                setColourFilter={(v) => {
-                  setColourFilter(v);
-                  setPageMap({});
-                }}
-                colourOptions={colourOptions}
                 priceFilter={priceFilter}
                 setPriceFilter={(v) => {
                   setPriceFilter(v);
                   setPageMap({});
                 }}
+                priceOptions={priceOptions}
                 stockFilter={stockFilter}
                 setStockFilter={(v) => {
                   setStockFilter(v);
@@ -701,9 +688,7 @@ export default function BrandCatalogPage({
                   setSearchQuery('');
                   setActiveSlice('all');
                   setCoreFilter('all');
-                  setCrossSectionFilter('all');
                   setSizeFilter('all');
-                  setColourFilter('all');
                   setPriceFilter('all');
                   setStockFilter('all');
                   setSortBy('relevance');
@@ -719,7 +704,7 @@ export default function BrandCatalogPage({
                       : section.items;
                   const isMarkerGrouped = displayItems.length !== section.items.length;
                   const sectionSubtitle = isMarkerGrouped
-                    ? `${displayItems.length} product sheets · ${section.items.length} SKUs`
+                    ? `${displayItems.length} product sheets`
                     : section.subtitle;
 
                   let visibleItems = displayItems;
@@ -878,9 +863,7 @@ export default function BrandCatalogPage({
                       setSearchQuery('');
                       setActiveSlice('all');
                       setCoreFilter('all');
-                      setCrossSectionFilter('all');
                       setSizeFilter('all');
-                      setColourFilter('all');
                       setPriceFilter('all');
                       setStockFilter('all');
                     }}

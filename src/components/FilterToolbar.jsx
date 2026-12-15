@@ -1,5 +1,6 @@
 import React from 'react';
 import { Filter, X, Search, LayoutGrid, List, ArrowUpDown } from 'lucide-react';
+import { getNetPrice, isPriceOnRequest } from '../utils/productHelpers';
 import SmartImage from './SmartImage';
 
 export const SORT_OPTIONS = [
@@ -20,6 +21,22 @@ export const PRICE_RANGE_OPTIONS = [
   { id: 'por', label: 'Price on Request', min: -1, max: -1 }
 ];
 
+export function getAvailablePriceOptions(items = []) {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  const matching = PRICE_RANGE_OPTIONS.filter((opt) => {
+    if (opt.id === 'all') return false;
+    return items.some((item) => {
+      const por = isPriceOnRequest(item);
+      if (opt.id === 'por') return por;
+      if (por) return false;
+      const net = getNetPrice(item);
+      return net >= opt.min && net <= opt.max;
+    });
+  });
+  if (matching.length <= 1) return [];
+  return [PRICE_RANGE_OPTIONS[0], ...matching];
+}
+
 export default function FilterToolbar({
   badge,
   logoImg,
@@ -30,7 +47,7 @@ export default function FilterToolbar({
   slicerItems = [],
   activeSlice = 'all',
   onSelectSlice,
-  searchQuery,
+  searchQuery = '',
   setSearchQuery,
   coreFilter = 'all',
   setCoreFilter,
@@ -41,11 +58,9 @@ export default function FilterToolbar({
   sizeFilter = 'all',
   setSizeFilter,
   sizeOptions = [],
-  colourFilter = 'all',
-  setColourFilter,
-  colourOptions = [],
   priceFilter = 'all',
   setPriceFilter,
+  priceOptions = PRICE_RANGE_OPTIONS,
   stockFilter = 'all',
   setStockFilter,
   stockOptions = [],
@@ -55,8 +70,14 @@ export default function FilterToolbar({
   setViewMode,
   totalShown,
   totalCount,
-  onReset
+  onReset,
+  hideHeader = false
 }) {
+  const unifiedSizeValue = sizeOptions.length > 0 ? sizeFilter : crossSectionFilter;
+  const unifiedSizeSetter = sizeOptions.length > 0 ? setSizeFilter : setCrossSectionFilter;
+  const unifiedSizeOptions = sizeOptions.length > 0 ? sizeOptions : crossSectionOptions;
+  const resolvedPriceOptions = Array.isArray(priceOptions) ? priceOptions : [];
+
   const activeFilters = [];
   if (activeSlice && activeSlice !== 'all') {
     const matched = slicerItems.find((s) => s.id === activeSlice);
@@ -66,27 +87,21 @@ export default function FilterToolbar({
       clear: () => onSelectSlice?.('all')
     });
   }
-  if (coreFilter && coreFilter !== 'all') {
+  if (coreOptions.length > 1 && coreFilter && coreFilter !== 'all') {
     activeFilters.push({ key: 'core', label: `Core: ${coreFilter}`, clear: () => setCoreFilter?.('all') });
   }
-  if (crossSectionFilter && crossSectionFilter !== 'all') {
+  if (unifiedSizeOptions.length > 1 && unifiedSizeValue && unifiedSizeValue !== 'all') {
     activeFilters.push({
-      key: 'cs',
-      label: `Cross-section: ${crossSectionFilter}`,
-      clear: () => setCrossSectionFilter?.('all')
+      key: 'size',
+      label: `Size: ${unifiedSizeValue}`,
+      clear: () => unifiedSizeSetter?.('all')
     });
   }
-  if (sizeFilter && sizeFilter !== 'all') {
-    activeFilters.push({ key: 'size', label: `Size: ${sizeFilter}`, clear: () => setSizeFilter?.('all') });
-  }
-  if (colourFilter && colourFilter !== 'all') {
-    activeFilters.push({ key: 'colour', label: `Colour: ${colourFilter}`, clear: () => setColourFilter?.('all') });
-  }
-  if (priceFilter && priceFilter !== 'all') {
-    const pLabel = PRICE_RANGE_OPTIONS.find((p) => p.id === priceFilter)?.label || priceFilter;
+  if (resolvedPriceOptions.length > 1 && priceFilter && priceFilter !== 'all') {
+    const pLabel = resolvedPriceOptions.find((p) => p.id === priceFilter)?.label || priceFilter;
     activeFilters.push({ key: 'price', label: `Price: ${pLabel}`, clear: () => setPriceFilter?.('all') });
   }
-  if (stockFilter && stockFilter !== 'all') {
+  if (stockOptions.length > 1 && stockFilter && stockFilter !== 'all') {
     activeFilters.push({ key: 'stock', label: `Stock: ${stockFilter}`, clear: () => setStockFilter?.('all') });
   }
   if (searchQuery && searchQuery.trim() !== '') {
@@ -97,70 +112,128 @@ export default function FilterToolbar({
     });
   }
 
+  const showShowingCount = activeFilters.length > 0 || (Number.isFinite(totalShown) && Number.isFinite(totalCount) && totalShown !== totalCount);
+
+  const hasDropdownFilters =
+    (coreOptions.length > 1 && setCoreFilter) ||
+    (unifiedSizeOptions.length > 1 && unifiedSizeSetter) ||
+    (resolvedPriceOptions.length > 1 && setPriceFilter) ||
+    (stockOptions.length > 1 && setStockFilter);
+
   return (
-    <div className="ecom-section p-3.5 sm:p-4 space-y-3 border border-[#efeff4]">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#efeff4]">
-        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          {logoImg ? (
-            <div className="bg-white px-2 py-0.5 rounded border border-slate-100 flex items-center shrink-0">
-              <SmartImage
-                src={logoImg}
-                alt={badge || title}
-                className="h-4 sm:h-5 w-auto object-contain block mix-blend-multiply"
-              />
+    <div className="ecom-section p-3.5 sm:p-4 space-y-3 border border-[#e3e8f0] bg-white">
+      {!hideHeader && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#efeff4]">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            {logoImg ? (
+              <div className="bg-white px-2 py-0.5 rounded border border-slate-100 flex items-center shrink-0">
+                <SmartImage
+                  src={logoImg}
+                  alt={badge || title}
+                  className="h-4 sm:h-5 w-auto object-contain block mix-blend-multiply"
+                />
+              </div>
+            ) : badge ? (
+              <span
+                className="text-white text-[10.5px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wide shrink-0"
+                style={{ backgroundColor: accentColor }}
+              >
+                {badge}
+              </span>
+            ) : null}
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-black text-slate-900 leading-tight">{title}</h2>
+              {subtitle && (
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5 line-clamp-2">{subtitle}</p>
+              )}
             </div>
-          ) : badge ? (
-            <span
-              className="text-white text-[10.5px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wide shrink-0"
-              style={{ backgroundColor: accentColor }}
-            >
-              {badge}
-            </span>
-          ) : null}
-          <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-black text-slate-900 leading-tight">{title}</h2>
-            {subtitle && (
-              <p className="text-[11px] text-slate-500 font-medium mt-0.5 line-clamp-2">{subtitle}</p>
-            )}
           </div>
+        </div>
+      )}
+
+      {/* Primary Prominent Row: Large Search Bar + Sort: Relevance Right Next to Search + View Toggle */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div
+          className="flex-1 min-w-0 flex items-center bg-white border-2 rounded-[8px] pl-3.5 pr-1.5 h-10 shadow-2xs transition-colors"
+          style={{ borderColor: searchQuery ? accentColor : '#cbd5e1' }}
+        >
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery?.(e.target.value)}
+            placeholder="Search by Part No, Series, Size or Specification..."
+            className="w-full bg-transparent text-[13px] font-medium text-slate-900 placeholder-slate-400 outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery?.('')}
+              className="p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+              title="Clear search"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+          <span
+            className="w-7 h-7 rounded-[6px] flex items-center justify-center text-white shrink-0 ml-1 shadow-2xs"
+            style={{ backgroundColor: accentColor }}
+          >
+            <Search className="w-3.5 h-3.5" />
+          </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
-            Showing <strong className="text-slate-950">{totalShown}</strong> of{' '}
-            <strong className="text-slate-950">{totalCount}</strong>
-          </div>
+          {setSortBy && (
+            <div className="flex items-center gap-1.5 bg-white border border-slate-300 hover:border-slate-400 rounded-[8px] px-3 h-10 shadow-2xs flex-1 sm:flex-initial">
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span className="text-[11.5px] font-bold text-slate-600 shrink-0">Sort:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort products"
+                className="text-[12.5px] font-bold bg-transparent text-slate-900 focus:outline-none cursor-pointer pr-1"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {setViewMode && (
-            <div className="hidden sm:flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50 p-0.5">
+            <div className="hidden sm:flex items-center border border-slate-300 rounded-[8px] overflow-hidden bg-slate-50 p-0.5 h-10 shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 aria-label="Grid view"
-                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                className={`h-full px-2 rounded-[6px] transition-colors cursor-pointer flex items-center justify-center ${
                   viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
                 aria-label="List view"
-                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                className={`h-full px-2 rounded-[6px] transition-colors cursor-pointer flex items-center justify-center ${
                   viewMode === 'list' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <List className="w-3.5 h-3.5" />
+                <List className="w-4 h-4" />
               </button>
             </div>
           )}
         </div>
       </div>
 
+      {/* Series / Product Options Slicer */}
       {slicerItems.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mr-1 flex items-center gap-1 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100">
+          <span className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mr-1 flex items-center gap-1 shrink-0">
             <Filter className="w-3 h-3" style={{ color: accentColor }} />
             <span>{slicerLabel}:</span>
           </span>
@@ -171,16 +244,16 @@ export default function FilterToolbar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectSlice?.(item.id)}
-                className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer shadow-2xs ${
+                className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer shadow-2xs ${
                   active
-                    ? 'text-white font-extrabold shadow-xs'
+                    ? 'text-white font-bold shadow-xs'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
                 }`}
                 style={active ? { backgroundColor: accentColor, borderColor: accentColor } : {}}
               >
                 <span className="text-left leading-tight">{item.label}</span>
                 <span
-                  className={`text-[9px] font-black min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center shrink-0 ${
+                  className={`text-[9.5px] font-bold min-w-[18px] h-[16px] px-1 rounded-full flex items-center justify-center shrink-0 ${
                     active ? 'bg-slate-900/80 text-white' : 'bg-slate-100 text-slate-700'
                   }`}
                 >
@@ -192,159 +265,91 @@ export default function FilterToolbar({
         </div>
       )}
 
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:flex-wrap">
-          <span className="col-span-2 sm:col-auto text-[10.5px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 shrink-0">
-            <Filter className="w-3 h-3" style={{ color: accentColor }} />
-            <span>Filters:</span>
-          </span>
+      {/* Clean Technical Filters Row (No Duplicate Sections, No Colour Filter, Relevant Price Only) */}
+      {(hasDropdownFilters || activeFilters.length > 0 || showShowingCount) && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100">
+          {hasDropdownFilters ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 shrink-0">
+                <Filter className="w-3 h-3" style={{ color: accentColor }} />
+                <span>Filters:</span>
+              </span>
 
-          {coreOptions.length > 0 && setCoreFilter && (
-            <select
-              value={coreFilter}
-              onChange={(e) => setCoreFilter(e.target.value)}
-              aria-label="Filter by Core"
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-hidden cursor-pointer"
-            >
-              <option value="all">Core: All</option>
-              {coreOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+              {coreOptions.length > 1 && setCoreFilter && (
+                <select
+                  value={coreFilter}
+                  onChange={(e) => setCoreFilter(e.target.value)}
+                  aria-label="Filter by Core"
+                  className="h-8 text-xs font-semibold bg-slate-50 hover:bg-white border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 text-slate-800 focus:outline-none cursor-pointer"
+                >
+                  <option value="all">Core: All</option>
+                  {coreOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {unifiedSizeOptions.length > 1 && unifiedSizeSetter && (
+                <select
+                  value={unifiedSizeValue}
+                  onChange={(e) => unifiedSizeSetter(e.target.value)}
+                  aria-label="Filter by Size"
+                  className="h-8 text-xs font-semibold bg-slate-50 hover:bg-white border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 text-slate-800 focus:outline-none cursor-pointer"
+                >
+                  <option value="all">All Sizes</option>
+                  {unifiedSizeOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {resolvedPriceOptions.length > 1 && setPriceFilter && (
+                <select
+                  value={priceFilter}
+                  onChange={(e) => setPriceFilter(e.target.value)}
+                  aria-label="Filter by Price"
+                  className="h-8 text-xs font-semibold bg-slate-50 hover:bg-white border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 text-slate-800 focus:outline-none cursor-pointer"
+                >
+                  {resolvedPriceOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.id === 'all' ? 'Price: All' : opt.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {stockOptions.length > 1 && setStockFilter && (
+                <select
+                  value={stockFilter}
+                  onChange={(e) => setStockFilter(e.target.value)}
+                  aria-label="Filter by Stock Availability"
+                  className="h-8 text-xs font-semibold bg-slate-50 hover:bg-white border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 text-slate-800 focus:outline-none cursor-pointer"
+                >
+                  <option value="all">Stock: All</option>
+                  {stockOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          ) : (
+            <div />
           )}
 
-          {crossSectionOptions.length > 0 && setCrossSectionFilter && (
-            <select
-              value={crossSectionFilter}
-              onChange={(e) => setCrossSectionFilter(e.target.value)}
-              aria-label="Filter by Cross-section"
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-hidden cursor-pointer"
-            >
-              <option value="all">Cross-section: All</option>
-              {crossSectionOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {sizeOptions.length > 0 && setSizeFilter && (
-            <select
-              value={sizeFilter}
-              onChange={(e) => setSizeFilter(e.target.value)}
-              aria-label="Filter by Size or Rating"
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-hidden cursor-pointer"
-            >
-              <option value="all">Size / Rating: All</option>
-              {sizeOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {colourOptions.length > 0 && setColourFilter && (
-            <select
-              value={colourFilter}
-              onChange={(e) => setColourFilter(e.target.value)}
-              aria-label="Filter by Colour"
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-hidden cursor-pointer"
-            >
-              <option value="all">Colour: All</option>
-              {colourOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {setPriceFilter && (
-            <select
-              value={priceFilter}
-              onChange={(e) => setPriceFilter(e.target.value)}
-              aria-label="Filter by Price"
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-hidden cursor-pointer"
-            >
-              {PRICE_RANGE_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.id === 'all' ? 'Price: All' : opt.label}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {stockOptions.length > 1 && setStockFilter && (
-            <select
-              value={stockFilter}
-              onChange={(e) => setStockFilter(e.target.value)}
-              aria-label="Filter by Stock Availability"
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-hidden cursor-pointer"
-            >
-              <option value="all">Stock: All</option>
-              {stockOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-          {setSortBy && (
-            <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span className="text-[11px] font-bold text-slate-600 shrink-0">Sort:</span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Sort products"
-                className="text-xs font-bold bg-transparent text-slate-900 focus:outline-hidden cursor-pointer"
-              >
-                {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+          {showShowingCount && (
+            <div className="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full shrink-0">
+              Showing <strong className="text-slate-950">{totalShown}</strong> of{' '}
+              <strong className="text-slate-950">{totalCount}</strong>
             </div>
           )}
-
-          <div
-            className="flex items-center bg-slate-50 hover:bg-white focus-within:bg-white border rounded-lg pl-3 pr-1 py-1 transition-all w-full sm:w-64"
-            style={{ borderColor: searchQuery ? accentColor : '#cbd5e1' }}
-          >
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter Part No, series, spec..."
-              className="w-full bg-transparent text-xs text-slate-900 placeholder-slate-400 outline-none py-0.5"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-                title="Clear filter search"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-            <span
-              className="w-6 h-6 rounded-md flex items-center justify-center text-white shrink-0 ml-1"
-              style={{ backgroundColor: accentColor }}
-            >
-              <Search className="w-3 h-3" />
-            </span>
-          </div>
         </div>
-      </div>
+      )}
 
       {activeFilters.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#efeff4]">

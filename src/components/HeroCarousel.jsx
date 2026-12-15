@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -152,6 +152,146 @@ const BRAND_TILE_THEMES = {
 
 const SLIDE_INTERVAL_MS = 5000;
 
+/* Independent per-box delays & intervals (supports 4, 5, or 6+ right-side boxes without lockstep movement) */
+const RIGHT_SLOT_SCHEDULES = [
+  { initialDelayMs: 1200, intervalMs: 4300 },
+  { initialDelayMs: 2500, intervalMs: 5100 },
+  { initialDelayMs: 3800, intervalMs: 4700 },
+  { initialDelayMs: 5000, intervalMs: 5600 },
+  { initialDelayMs: 6200, intervalMs: 5300 },
+  { initialDelayMs: 7400, intervalMs: 6000 }
+];
+
+const INNER_TRANSITION_MS = 850;
+
+function RightFixedCategoryBox({ slotIdx, slotTiles = [], paused = false, onSelectCategory }) {
+  const schedule = RIGHT_SLOT_SCHEDULES[slotIdx % RIGHT_SLOT_SCHEDULES.length];
+  const [slotState, setSlotState] = useState({ currentIdx: 0, prevIdx: null, stepSeq: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+  const startedRef = useRef(false);
+  const clearTimerRef = useRef(null);
+
+  const count = slotTiles.length;
+  const currentIdx = count > 0 ? slotState.currentIdx % count : 0;
+  const prevIdx =
+    slotState.prevIdx !== null && count > 1 ? slotState.prevIdx % count : null;
+
+  const activeTile = slotTiles[currentIdx];
+  const outgoingTile = prevIdx !== null && prevIdx !== currentIdx ? slotTiles[prevIdx] : null;
+
+  useEffect(() => {
+    return () => {
+      if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused || isHovered || count <= 1) return undefined;
+    const waitMs = startedRef.current ? schedule.intervalMs : schedule.initialDelayMs;
+    const timer = window.setTimeout(() => {
+      startedRef.current = true;
+      setSlotState((prev) => {
+        const nextIdx = (prev.currentIdx + 1) % count;
+        return {
+          currentIdx: nextIdx,
+          prevIdx: prev.currentIdx,
+          stepSeq: prev.stepSeq + 1
+        };
+      });
+      if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = window.setTimeout(() => {
+        setSlotState((prev) => ({ ...prev, prevIdx: null }));
+      }, INNER_TRANSITION_MS);
+    }, waitMs);
+
+    return () => window.clearTimeout(timer);
+  }, [paused, isHovered, count, schedule.initialDelayMs, schedule.intervalMs, slotState.currentIdx]);
+
+  if (!activeTile) return null;
+
+  const renderTileCopy = (tile) => (
+    <div className="min-w-0">
+      <div className="flex items-center justify-between gap-1 mb-1">
+        <span className="inline-block text-[9.5px] sm:text-[10px] font-bold uppercase text-[#d9232d] bg-white/90 group-hover:bg-[#d9232d] group-hover:text-white border border-[#f5c2c7]/60 px-1.5 py-0.5 rounded-[4px] transition-colors shadow-2xs">
+          {tile.cta}
+        </span>
+        <ArrowRight className="w-3 h-3 text-[#64748b] group-hover:text-[#d9232d] group-hover:translate-x-0.5 transition-all" />
+      </div>
+      <h3 className="text-[12px] sm:text-[13px] font-bold text-[#1e293b] group-hover:text-[#086ac9] leading-snug line-clamp-2 transition-colors">
+        {tile.title}
+      </h3>
+      <p className="text-[10.5px] sm:text-[11px] text-[#64748b] truncate mt-0.5">{tile.tag}</p>
+    </div>
+  );
+
+  return (
+    <button
+      type="button"
+      data-slot-delay={schedule.initialDelayMs}
+      data-slot-interval={schedule.intervalMs}
+      onClick={() => onSelectCategory?.(activeTile.brandId, activeTile.categoryId)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="ecom-card card-sheen bg-white p-2.5 sm:p-3 flex flex-col justify-between text-left group cursor-pointer relative overflow-hidden"
+    >
+      <span
+        className="absolute top-0 left-0 right-0 h-[3px] opacity-85 group-hover:opacity-100 transition-[background-color,opacity] duration-700"
+        style={{ backgroundColor: activeTile.accent }}
+      />
+
+      {/* Top Copy Slot: outer box stays fixed while outgoing & incoming text cross-slide inside */}
+      <div className="grid grid-cols-1 grid-rows-1 min-h-[76px] sm:min-h-[80px] overflow-hidden min-w-0">
+        {outgoingTile && (
+          <div
+            key={`out-copy-${slotState.stepSeq}`}
+            className="col-start-1 row-start-1 inner-slide-out min-w-0"
+            aria-hidden="true"
+          >
+            {renderTileCopy(outgoingTile)}
+          </div>
+        )}
+        <div
+          key={`in-copy-${slotState.stepSeq}`}
+          className={`col-start-1 row-start-1 min-w-0 ${slotState.stepSeq > 0 ? 'inner-slide-in' : ''}`}
+        >
+          {renderTileCopy(activeTile)}
+        </div>
+      </div>
+
+      {/* Bottom Thumbnail Slot: fixed white thumbnail frame with zero-blink dual-layer inner scroll */}
+      <div className="h-[84px] sm:h-[104px] p-0.5 grid grid-cols-1 grid-rows-1 items-center justify-items-center mt-1.5 sm:mt-2 rounded-[8px] bg-white border border-white shadow-2xs overflow-hidden">
+        {outgoingTile && (
+          <div
+            key={`out-img-${slotState.stepSeq}`}
+            className="col-start-1 row-start-1 w-full h-full flex items-center justify-center inner-slide-out"
+            aria-hidden="true"
+          >
+            <SmartImage
+              src={outgoingTile.img}
+              alt=""
+              loading="eager"
+              className="w-full h-full object-contain"
+            />
+          </div>
+        )}
+        <div
+          key={`in-img-${slotState.stepSeq}`}
+          className={`col-start-1 row-start-1 w-full h-full flex items-center justify-center ${
+            slotState.stepSeq > 0 ? 'inner-slide-in' : ''
+          }`}
+        >
+          <SmartImage
+            src={activeTile.img}
+            alt={activeTile.title}
+            loading="eager"
+            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+          />
+        </div>
+      </div>
+    </button>
+  );
+}
+
 export default function HeroCarousel({
   onExploreBrand,
   onSelectCategory,
@@ -159,7 +299,7 @@ export default function HeroCarousel({
   brandCategories = initialBrandCategories,
   products = []
 }) {
-  const [heroState, setHeroState] = useState({ slideIndex: 0, catPage: 0 });
+  const [slideIndex, setSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   const allCategoryTiles = useMemo(() => {
@@ -191,47 +331,29 @@ export default function HeroCarousel({
     return tiles;
   }, [brandCategories, products]);
 
-  const totalCatPages = Math.max(1, Math.ceil(allCategoryTiles.length / 4));
-  const currentCatPage = heroState.catPage % totalCatPages;
-  const index = heroState.slideIndex % SLIDES.length;
+  const index = slideIndex % SLIDES.length;
   const slide = SLIDES[index];
 
-  const visibleTiles = useMemo(() => {
-    if (!allCategoryTiles.length) return [];
-    const start = currentCatPage * 4;
-    const count = Math.min(4, allCategoryTiles.length);
-    const items = [];
-    for (let i = 0; i < count; i += 1) {
-      items.push(allCategoryTiles[(start + i) % allCategoryTiles.length]);
-    }
-    return items;
-  }, [allCategoryTiles, currentCatPage]);
-
-  const brandStartPage = useMemo(() => {
-    const map = {};
-    BRAND_SEQUENCE.forEach((bId) => {
-      const idxInAll = allCategoryTiles.findIndex((t) => t.brandId === bId);
-      map[bId] = idxInAll >= 0 ? Math.floor(idxInAll / 4) : 0;
+  const slotBuckets = useMemo(() => {
+    const slotCount = Math.min(4, allCategoryTiles.length || 0);
+    const buckets = Array.from({ length: slotCount }, () => []);
+    if (!slotCount) return buckets;
+    allCategoryTiles.forEach((tile, idx) => {
+      buckets[idx % slotCount].push(tile);
     });
-    return map;
+    return buckets;
   }, [allCategoryTiles]);
 
   useEffect(() => {
     if (paused) return undefined;
     const timer = window.setTimeout(() => {
-      setHeroState((prev) => ({
-        slideIndex: (prev.slideIndex + 1) % SLIDES.length,
-        catPage: (prev.catPage + 1) % totalCatPages
-      }));
+      setSlideIndex((prev) => (prev + 1) % SLIDES.length);
     }, SLIDE_INTERVAL_MS);
     return () => window.clearTimeout(timer);
-  }, [heroState.slideIndex, heroState.catPage, paused, totalCatPages]);
+  }, [slideIndex, paused]);
 
   const handleStep = (delta) => {
-    setHeroState((prev) => ({
-      slideIndex: (prev.slideIndex + delta + SLIDES.length) % SLIDES.length,
-      catPage: (prev.catPage + delta + totalCatPages) % totalCatPages
-    }));
+    setSlideIndex((prev) => (prev + delta + SLIDES.length) % SLIDES.length);
   };
 
   return (
@@ -360,12 +482,7 @@ export default function HeroCarousel({
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() =>
-                    setHeroState({
-                      slideIndex: idx,
-                      catPage: brandStartPage[s.id] ?? 0
-                    })
-                  }
+                  onClick={() => setSlideIndex(idx)}
                   className={`relative min-w-[98px] sm:min-w-0 py-2 sm:py-2.5 px-2 text-center border-r last:border-r-0 border-[#e2e8f2] transition-colors cursor-pointer shrink-0 ${
                     isActive
                       ? 'text-[#d9232d] bg-[#fff0f1]'
@@ -378,7 +495,7 @@ export default function HeroCarousel({
                   </div>
                   {isActive && (
                     <span
-                      key={`prog-${heroState.slideIndex}-${heroState.catPage}-${paused ? 'p' : 'r'}`}
+                      key={`prog-${slideIndex}-${paused ? 'p' : 'r'}`}
                       className={`absolute left-0 right-0 bottom-0 h-[3px] bg-[#d9232d] ${
                         paused ? '' : 'hero-progress-bar'
                       }`}
@@ -390,42 +507,16 @@ export default function HeroCarousel({
           </div>
         </div>
 
-        {/* RIGHT: Synchronized 2x2 Sequential Category Grid (Cycles All Brand Categories 4 at a Time Every 5s) */}
-        <div
-          key={`cat-grid-${currentCatPage}`}
-          className="lg:col-span-4 grid grid-cols-2 gap-2.5 sm:gap-3 hero-slow-transition"
-        >
-          {visibleTiles.map((tile) => (
-            <button
-              key={tile.key}
-              type="button"
-              onClick={() => onSelectCategory?.(tile.brandId, tile.categoryId)}
-              className={`ecom-card card-sheen ${tile.pastel} p-2.5 sm:p-3 flex flex-col justify-between text-left group cursor-pointer relative overflow-hidden`}
-            >
-              <span
-                className="absolute top-0 left-0 right-0 h-[3px] opacity-85 group-hover:opacity-100 transition-opacity"
-                style={{ backgroundColor: tile.accent }}
-              />
-              <div>
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="inline-block text-[9.5px] sm:text-[10px] font-bold uppercase text-[#d9232d] bg-white/90 group-hover:bg-[#d9232d] group-hover:text-white border border-[#f5c2c7]/60 px-1.5 py-0.5 rounded-[4px] transition-colors shadow-2xs">
-                    {tile.cta}
-                  </span>
-                  <ArrowRight className="w-3 h-3 text-[#64748b] group-hover:text-[#d9232d] group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <h3 className="text-[12px] sm:text-[13px] font-bold text-[#1e293b] group-hover:text-[#086ac9] leading-snug line-clamp-2 transition-colors">
-                  {tile.title}
-                </h3>
-                <p className="text-[10.5px] sm:text-[11px] text-[#64748b] truncate mt-0.5">{tile.tag}</p>
-              </div>
-              <div className="h-[84px] sm:h-[104px] p-0.5 flex items-center justify-center mt-1.5 sm:mt-2 rounded-[8px] bg-white border border-white shadow-2xs overflow-hidden">
-                <SmartImage
-                  src={tile.img}
-                  alt={tile.title}
-                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-            </button>
+        {/* RIGHT: Fixed 2x2 Category Boxes — Each Box Scrolls Its Own Content Independently With Distinct Delay & Timing */}
+        <div className="lg:col-span-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+          {slotBuckets.map((tilesForSlot, slotIdx) => (
+            <RightFixedCategoryBox
+              key={`right-slot-${slotIdx}`}
+              slotIdx={slotIdx}
+              slotTiles={tilesForSlot}
+              paused={paused}
+              onSelectCategory={onSelectCategory}
+            />
           ))}
         </div>
       </div>

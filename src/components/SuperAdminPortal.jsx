@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { ShieldAlert, ArrowLeft, LogOut, Users, Database, Download, UserPlus, CheckCircle } from 'lucide-react';
+import SmartImage from './SmartImage';
 
 export default function SuperAdminPortal({
   superAdminUser,
-  admins,
+  onLoginAdmin,
+  admins = [],
   onAddAdmin,
   customers,
   products,
@@ -11,6 +13,9 @@ export default function SuperAdminPortal({
   onClose,
   onLogout
 }) {
+  const [loginEmail, setLoginEmail] = useState('superadmin@siddhikabel.com');
+  const [loginPwd, setLoginPwd] = useState('');
+  const [loginErr, setLoginErr] = useState('');
   const [activeTab, setActiveTab] = useState('staff');
   const [staffForm, setStaffForm] = useState({
     name: '',
@@ -20,6 +25,118 @@ export default function SuperAdminPortal({
     department: 'Sales & Inventory'
   });
   const [createdBanner, setCreatedBanner] = useState(false);
+
+  if (!superAdminUser || superAdminUser.role !== 'super_admin') {
+    const handleSuperGateLogin = (e) => {
+      e.preventDefault();
+      setLoginErr('');
+      const emailLower = loginEmail.trim().toLowerCase();
+      if (emailLower === 'superadmin@siddhikabel.com' && (loginPwd === 'superadmin' || loginPwd === '123456')) {
+        onLoginAdmin?.({
+          id: 'ADM-001',
+          name: 'Super Administrator',
+          email: 'superadmin@siddhikabel.com',
+          role: 'super_admin',
+          department: 'Executive Management'
+        });
+        return;
+      }
+      const match = (admins || []).find(
+        (a) =>
+          a.email?.toLowerCase() === emailLower &&
+          a.role === 'super_admin' &&
+          (!a.password || a.password === loginPwd)
+      );
+      if (match) {
+        onLoginAdmin?.({
+          id: match.id || 'ADM-SUPER',
+          name: match.name || 'Super Administrator',
+          email: match.email,
+          role: 'super_admin',
+          department: match.department || 'Executive Management'
+        });
+        return;
+      }
+      setLoginErr('Invalid Super Admin credentials.');
+    };
+
+    return (
+      <div className="w-full bg-gradient-to-br from-[#fffdf4] via-[#ffffff] to-[#f4f8ff] min-h-screen py-12 px-4 sm:px-6 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.16)] border border-[#e2e8f0] overflow-hidden">
+          <div className="h-[3px] w-full bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#d9232d]" />
+          <div className="p-6 sm:p-8 space-y-6">
+            <div className="text-center space-y-3">
+              <div className="inline-flex items-center justify-center bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-4 py-2 shadow-2xs">
+                <SmartImage
+                  src="/assets/siddhi_logo.png"
+                  alt="Siddhi Kabel Corporation Pvt Ltd"
+                  className="h-8 w-auto object-contain"
+                />
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#fffbeb] border border-[#fde68a] text-[#b45309] text-[10.5px] font-bold mb-1.5">
+                  <ShieldAlert className="w-3.5 h-3.5" />
+                  <span>Executive Console</span>
+                </div>
+                <h1 className="text-xl font-black text-[#0f172a] tracking-tight">Super Admin Login</h1>
+                <p className="text-xs text-[#64748b] mt-1">
+                  Separate executive authentication for staff governance and database controls.
+                </p>
+              </div>
+            </div>
+
+            {loginErr && (
+              <div className="bg-[#fff1f2] border border-[#fecdd3] text-[#be123c] text-xs p-3 rounded-xl font-medium">
+                {loginErr}
+              </div>
+            )}
+
+            <form onSubmit={handleSuperGateLogin} className="space-y-4 text-xs">
+              <div>
+                <label className="font-bold text-[#334155] block mb-1">Super Admin Email</label>
+                <input
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl font-semibold text-[#0f172a] focus:border-[#d97706] focus:ring-2 focus:ring-[#d97706]/15 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-[#334155] block mb-1">Security Key / Password</label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={loginPwd}
+                  onChange={(e) => setLoginPwd(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl font-semibold text-[#0f172a] focus:border-[#d97706] focus:ring-2 focus:ring-[#d97706]/15 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn-shine w-full py-2.5 bg-gradient-to-r from-[#d97706] to-[#b45309] text-white rounded-xl font-bold text-sm shadow-sm cursor-pointer"
+              >
+                Sign In to Super Admin Console
+              </button>
+            </form>
+
+            <div className="pt-3 border-t border-[#eef2f7] flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={onClose}
+                className="text-[#475569] hover:text-[#d9232d] font-bold flex items-center gap-1 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Return to Storefront</span>
+              </button>
+              <span className="text-[11px] text-[#94a3b8]">Restricted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleAddStaff = (e) => {
     e.preventDefault();

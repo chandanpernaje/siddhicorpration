@@ -45,14 +45,8 @@ const TRUST_VALUE_PROPS = [
 
 export default function Footer({ onSelectBrand, onSelectCategory, companyInfo = defaultCompanyInfo }) {
   const [enquiry, setEnquiry] = useState({ contact: '', message: '' });
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!enquiry.contact.trim() || !enquiry.message.trim()) return;
-    setSent(true);
-    setEnquiry({ contact: '', message: '' });
-  };
+  const [sentRecord, setSentRecord] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const primaryPhone = companyInfo?.phones?.[0] || '9886058511';
   const secondaryPhone = companyInfo?.phones?.[1] || '9620000947';
@@ -62,6 +56,71 @@ export default function Footer({ onSelectBrand, onSelectCategory, companyInfo = 
     typeof companyInfo?.address === 'object'
       ? companyInfo.address?.full
       : companyInfo?.address || defaultCompanyInfo.address;
+
+  const digitsPhone = String(primaryPhone).replace(/\D/g, '');
+  const waPhone = digitsPhone.startsWith('91') ? digitsPhone : `91${digitsPhone}`;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const contact = enquiry.contact.trim();
+    const message = enquiry.message.trim();
+    if (!contact || !message || submitting) return;
+
+    const subject = `Quick Enquiry - ${contact}`;
+    const body = [
+      'Hello Siddhi Kabel Sales Desk,',
+      '',
+      'Quick Enquiry from Website Footer:',
+      `Phone / Email: ${contact}`,
+      'Part No / Requirement:',
+      message
+    ].join('\n');
+
+    const mailtoUrl = `mailto:${secondaryEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+      body
+    )}`;
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      secondaryEmail
+    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(body)}`;
+
+    const endpoint = import.meta.env?.VITE_ENQUIRY_ENDPOINT || '';
+    let sentViaEndpoint = false;
+
+    if (endpoint) {
+      setSubmitting(true);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            to: secondaryEmail,
+            contact,
+            message,
+            subject,
+            source: 'Footer Quick Enquiry'
+          })
+        });
+        sentViaEndpoint = res.ok;
+      } catch {
+        sentViaEndpoint = false;
+      } finally {
+        setSubmitting(false);
+      }
+    }
+
+    if (!sentViaEndpoint && typeof document !== 'undefined') {
+      const link = document.createElement('a');
+      link.href = mailtoUrl;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    setSentRecord({ contact, message, targetEmail: secondaryEmail, mailtoUrl, gmailUrl, whatsappUrl, sentViaEndpoint });
+    setEnquiry({ contact: '', message: '' });
+  };
 
   return (
     <footer className="bg-[#f3f6fb] border-t border-[#dde4f0] mt-6 no-print">
@@ -204,17 +263,54 @@ export default function Footer({ onSelectBrand, onSelectCategory, companyInfo = 
           {/* Quick Enquiry Box */}
           <div className="sm:col-span-2 md:col-span-3 lg:col-span-1 bg-white/90 p-3.5 rounded-[10px] border border-[#dfe6f2] shadow-2xs">
             <h5 className="text-[13.5px] font-bold text-[#1e293b] mb-2.5">Quick Enquiry</h5>
-            {sent ? (
-              <div className="p-3 rounded-[6px] bg-[#f6fff5] border border-[#d6f5d4] text-[12px] text-[#0a7205] space-y-1.5">
+            {sentRecord ? (
+              <div className="p-3 rounded-[6px] bg-[#f6fff5] border border-[#d6f5d4] text-[12px] text-[#0a7205] space-y-2">
                 <div className="flex items-center gap-1.5 font-bold">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Enquiry Received</span>
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    {sentRecord.sentViaEndpoint
+                      ? `Sent to ${sentRecord.targetEmail}`
+                      : `Email Ready for ${sentRecord.targetEmail}`}
+                  </span>
                 </div>
-                <p className="text-[11px]">Our sales engineer will respond shortly.</p>
+                <p className="text-[11px] text-[#1e293b] leading-snug">
+                  {sentRecord.sentViaEndpoint
+                    ? 'Your enquiry has been submitted to our sales team.'
+                    : 'Your email client was opened with the enquiry details. You can also send via:'}
+                </p>
+                {!sentRecord.sentViaEndpoint && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    <a
+                      href={sentRecord.mailtoUrl}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-[#bde8c5] text-[#0a7205] hover:bg-[#ecfdf3] text-[11px] font-semibold"
+                    >
+                      <Mail className="w-3 h-3" />
+                      <span>Mail App</span>
+                    </a>
+                    <a
+                      href={sentRecord.gmailUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-[#c8dcfb] text-[#086ac9] hover:bg-[#eff6ff] text-[11px] font-semibold"
+                    >
+                      <Mail className="w-3 h-3" />
+                      <span>Gmail</span>
+                    </a>
+                    <a
+                      href={sentRecord.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#0a7205] text-white hover:bg-[#085c04] text-[11px] font-semibold"
+                    >
+                      <MessageCircle className="w-3 h-3" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                )}
                 <button
                   type="button"
-                  onClick={() => setSent(false)}
-                  className="text-[11px] underline font-semibold cursor-pointer"
+                  onClick={() => setSentRecord(null)}
+                  className="block text-[11px] underline font-semibold cursor-pointer pt-0.5"
                 >
                   Send another
                 </button>
@@ -239,10 +335,11 @@ export default function Footer({ onSelectBrand, onSelectCategory, companyInfo = 
                 />
                 <button
                   type="submit"
-                  className="btn-shine w-full h-9 bg-[#d9232d] hover:bg-[#be1d26] text-white font-semibold rounded-[4px] text-[12px] flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md transition-all active:scale-[0.98] cursor-pointer"
+                  disabled={submitting}
+                  className="btn-shine w-full h-9 bg-[#d9232d] hover:bg-[#be1d26] disabled:opacity-60 text-white font-semibold rounded-[4px] text-[12px] flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md transition-all active:scale-[0.98] cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send Enquiry</span>
+                  <span>{submitting ? 'Sending...' : 'Send Enquiry'}</span>
                 </button>
               </form>
             )}

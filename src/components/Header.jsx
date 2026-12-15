@@ -4,7 +4,6 @@ import {
   Phone,
   X,
   Search,
-  ShieldCheck,
   ChevronDown,
   ChevronRight,
   LogOut,
@@ -51,10 +50,8 @@ export default function Header({
   onOpenRfq,
   onOpenAccount,
   onOpenAuth,
-  onOpenAdmin,
   onOpenMobileMenu,
   currentUser,
-  currentAdmin,
   onLogout,
   searchQuery,
   setSearchQuery,
@@ -624,62 +621,7 @@ export default function Header({
         <div className="flex items-center gap-1 sm:gap-2 md:gap-3.5 shrink-0">
           {/* Account Dropdown */}
           <div ref={accountMenuRef} className="relative">
-            {currentAdmin ? (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-1.5 px-2 py-1.5 rounded-[6px] hover:bg-[#f9f9fb] text-[#3c3c3c] cursor-pointer"
-                >
-                  <ShieldCheck className="w-4 h-4 text-[#d9232d]" />
-                  <span className="hidden lg:inline text-[12px] font-semibold max-w-[110px] truncate">
-                    {currentAdmin.name}
-                  </span>
-                  <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-[#6f6f6f]" />
-                </button>
-                {dropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-60 bg-white rounded-[8px] shadow-[0_4px_18px_rgba(0,0,0,0.16)] border border-[#e3e3e3] py-1.5 z-50 animate-fadeIn">
-                    <div className="px-4 py-2 border-b border-[#efeff4]">
-                      <p className="text-[13px] font-bold text-[#3c3c3c]">{currentAdmin.name}</p>
-                      <p className="text-[11px] text-[#6f6f6f]">{currentAdmin.email}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        onOpenAdmin?.();
-                      }}
-                      className="w-full text-left px-4 py-2 text-[12.5px] font-semibold text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-[#d9232d]" />
-                      Open Admin Portal
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        onOpenWishlist?.();
-                      }}
-                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#3c3c3c] hover:bg-[#f9f9fb] flex items-center gap-2 cursor-pointer"
-                    >
-                      <Heart className="w-4 h-4 text-[#6f6f6f]" />
-                      Saved Wishlist ({wishlistCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        onLogout();
-                      }}
-                      className="w-full text-left px-4 py-2 text-[12.5px] text-[#d9232d] hover:bg-[#fae0e1]/40 flex items-center gap-2 font-medium cursor-pointer border-t border-[#efeff4] mt-1"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Logout
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : currentUser ? (
+            {currentUser ? (
               <div>
                 <button
                   type="button"

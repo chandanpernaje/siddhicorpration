@@ -1,29 +1,35 @@
 import React, { useState, useEffect } from 'react';
 import {
   X,
-  ShieldCheck,
-  ShieldAlert,
   AlertCircle,
   ArrowRight,
   CheckCircle2,
   Mail,
   Key,
-  Lock
+  UserPlus,
+  LogIn,
+  KeyRound,
+  ShieldCheck
 } from 'lucide-react';
+import SmartImage from './SmartImage';
+
+function normalizeCustomerView(rawView) {
+  if (rawView === 'register' || rawView === 'forgot_password' || rawView === 'login') {
+    return rawView;
+  }
+  return 'login';
+}
 
 export default function AuthModal({
   isOpen,
   onClose,
   initialView = 'register',
-  customers,
+  customers = [],
   onRegisterCustomer,
   onLoginCustomer,
-  onLoginAdmin,
   onSetPassword
 }) {
-  if (!isOpen) return null;
-
-  const [view, setView] = useState(initialView);
+  const [view, setView] = useState(() => normalizeCustomerView(initialView));
   const [regForm, setRegForm] = useState({
     email: '',
     companyName: '',
@@ -48,20 +54,30 @@ export default function AuthModal({
   const [loginForm, setLoginForm] = useState({ identifier: '', password: '' });
   const [loginErr, setLoginErr] = useState('');
 
-  const [adminForm, setAdminForm] = useState({ email: 'sales@siddhikabel.com', password: '123456' });
-  const [adminErr, setAdminErr] = useState('');
-
-  const [superForm, setSuperForm] = useState({ email: 'superadmin@siddhikabel.com', password: 'superadmin' });
-  const [superErr, setSuperErr] = useState('');
-
   useEffect(() => {
-    if (initialView) {
-      setView(initialView === 'customer' ? 'login' : initialView);
-      setAdminErr('');
-      setSuperErr('');
+    if (isOpen) {
+      setView(normalizeCustomerView(initialView));
+      setRegErr('');
       setLoginErr('');
+      setForgotErr('');
     }
   }, [initialView, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined' || typeof window === 'undefined') return undefined;
+    const prevOverflow = document.body.style?.overflow || '';
+    if (document.body.style) document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      if (document.body.style) document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
 
   const handleRegister = (e) => {
     e.preventDefault();
@@ -165,268 +181,223 @@ export default function AuthModal({
     onClose();
   };
 
-  const handleAdminLogin = (e) => {
-    e.preventDefault();
-    setAdminErr('');
-    const emailLower = adminForm.email.trim().toLowerCase();
-    const pwd = adminForm.password;
-    if (emailLower === 'sales@siddhikabel.com' && pwd === '123456') {
-      onLoginAdmin({
-        id: 'ADM-003',
-        name: 'Siddhi Sales Admin',
-        email: 'sales@siddhikabel.com',
-        role: 'admin',
-        department: 'Sales & Inventory Management'
-      });
-      onClose();
-    } else if (emailLower === 'admin@siddhikabel.com' && (pwd === '123456' || pwd === 'admin')) {
-      onLoginAdmin({
-        id: 'ADM-002',
-        name: 'Operations Admin',
-        email: 'admin@siddhikabel.com',
-        role: 'admin',
-        department: 'Sales & Warehouse Logistics'
-      });
-      onClose();
-    } else {
-      setAdminErr('Invalid Admin credentials. Use email: sales@siddhikabel.com and password: 123456');
-    }
-  };
+  const TABS = [
+    { id: 'register', label: 'Customer Registration', icon: UserPlus },
+    { id: 'login', label: 'Customer Login', icon: LogIn },
+    { id: 'forgot_password', label: 'Forgot Password', icon: KeyRound }
+  ];
 
-  const handleSuperLogin = (e) => {
-    e.preventDefault();
-    setSuperErr('');
-    if (superForm.email.trim() === 'superadmin@siddhikabel.com') {
-      onLoginAdmin({
-        id: 'ADM-001',
-        name: 'Super Administrator',
-        email: 'superadmin@siddhikabel.com',
-        role: 'super_admin',
-        department: 'Executive Management'
-      });
-      onClose();
-    } else {
-      setSuperErr('Invalid Super Admin credentials. Use superadmin@siddhikabel.com');
-    }
-  };
+  const inputCls =
+    'w-full px-3 sm:px-3.5 py-2 bg-white border border-[#cbd5e1] hover:border-[#94a3b8] rounded-lg text-[13.5px] sm:text-[12.5px] text-[#0f172a] placeholder-[#94a3b8] focus:border-[#d9232d] focus:ring-2 focus:ring-[#d9232d]/12 focus:outline-none transition-all';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-fadeIn">
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-6">
-        <div className="bg-[#FAF3EB] border-b border-[#E8DAC8] p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#C9252C] text-white flex items-center justify-center font-black text-sm shadow-xs">
-              SK
+    <div
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Customer B2B Portal"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-2.5 sm:p-4 animate-fadeIn"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative bg-white border border-[#e2e8f0] rounded-2xl shadow-[0_24px_64px_-12px_rgba(15,23,42,0.18)] max-w-2xl w-full max-h-[calc(100dvh-1.25rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden"
+      >
+        <div className="h-[3px] w-full spectrum-ribbon shrink-0" />
+
+        {/* Light Pastel Header (Pinned so Logo & Close Never Clip) */}
+        <div className="shrink-0 bg-gradient-to-r from-[#f3f8ff] via-[#ffffff] to-[#fff4f0] border-b border-[#e5eaf2] px-3.5 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="bg-white border border-[#e2e8f0] rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 shadow-2xs shrink-0">
+              <SmartImage
+                src="/assets/siddhi_logo.png"
+                alt="Siddhi Kabel Corporation Pvt Ltd"
+                className="h-5 sm:h-7 w-auto object-contain block"
+              />
             </div>
-            <div>
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">Siddhi Kabel B2B Portal</h3>
-              <p className="text-[11px] text-slate-500 font-medium">Customer Database &amp; Authorised Access</p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <h3 className="text-[13.5px] sm:text-[15px] font-bold text-[#0f172a] leading-tight">
+                  Customer B2B Portal
+                </h3>
+                <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#effdf4] border border-[#bbf7d0] text-[#15803d] text-[9.5px] sm:text-[10px] font-bold">
+                  <ShieldCheck className="w-3 h-3 shrink-0" />
+                  <span>GST Verified</span>
+                </span>
+              </div>
+              <p className="text-[10.5px] sm:text-[11px] text-[#64748b] line-clamp-2 sm:truncate mt-0.5">
+                Register your company, sign in to manage quotations, or reset your password
+              </p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-colors cursor-pointer"
+            aria-label="Close customer authentication modal"
+            className="p-1.5 rounded-full bg-white border border-[#e2e8f0] text-[#64748b] hover:text-[#d9232d] hover:border-[#f5c2c7] transition-colors cursor-pointer shadow-2xs shrink-0 self-start sm:self-center"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex border-b border-gray-200 bg-gray-50 overflow-x-auto text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => {
-              setView('register');
-              setRegErr('');
-            }}
-            className={`py-2.5 px-4 whitespace-nowrap transition-colors cursor-pointer ${
-              view === 'register'
-                ? 'border-b-2 border-[#C9252C] bg-white text-[#C9252C]'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Customer Registration
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setView('login');
-              setLoginErr('');
-            }}
-            className={`py-2.5 px-4 whitespace-nowrap transition-colors cursor-pointer ${
-              view === 'login'
-                ? 'border-b-2 border-[#C9252C] bg-white text-[#C9252C]'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Customer Login
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setView('forgot_password');
-              setForgotErr('');
-            }}
-            className={`py-2.5 px-4 whitespace-nowrap transition-colors cursor-pointer ${
-              view === 'forgot_password'
-                ? 'border-b-2 border-[#C9252C] bg-white text-[#C9252C]'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Forgot Password
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setView('admin_login');
-              setAdminErr('');
-            }}
-            className={`py-2.5 px-4 whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
-              view === 'admin_login'
-                ? 'border-b-2 border-slate-900 bg-white text-slate-900'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-            <span>Admin Login</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setView('super_admin_login');
-              setSuperErr('');
-            }}
-            className={`py-2.5 px-4 whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
-              view === 'super_admin_login'
-                ? 'border-b-2 border-amber-600 bg-white text-amber-900 font-extrabold'
-                : 'text-amber-800 hover:text-amber-950'
-            }`}
-          >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-            <span>Super Admin</span>
-          </button>
-        </div>
+        {/* Light Pill Tab Bar (Pinned): Strictly Customer Registration | Customer Login | Forgot Password */}
+        {view !== 'password_set_step' && (
+          <div className="shrink-0 px-3.5 sm:px-5 pt-2.5 sm:pt-3 pb-1 bg-white">
+            <div className="grid grid-cols-3 gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-xl bg-[#f1f5f9] border border-[#e2e8f0]">
+              {TABS.map((tab) => {
+                const Icon = tab.icon;
+                const active = view === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setView(tab.id);
+                      setRegErr('');
+                      setLoginErr('');
+                      setForgotErr('');
+                    }}
+                    className={`py-1.5 sm:py-2 px-1 sm:px-3 rounded-lg text-[10.5px] sm:text-xs leading-tight font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center transition-all cursor-pointer ${
+                      active
+                        ? 'bg-white text-[#d9232d] shadow-xs border border-[#f5c2c7]/80'
+                        : 'text-[#475569] hover:text-[#0f172a] hover:bg-white/60 border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="sm:whitespace-nowrap">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
-        <div className="p-6">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-5 bg-gradient-to-b from-white via-white to-[#f8fafc]/70">
           {view === 'register' && (
-            <form onSubmit={handleRegister} className="space-y-4">
-              <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
-                Register your company to generate quotation numbers, request price re-checks, and place verified RFQs.
+            <form onSubmit={handleRegister} className="space-y-3 sm:space-y-3.5">
+              <div className="bg-gradient-to-r from-[#fff8f1] to-[#fffdf7] border border-[#fde1c4] rounded-xl p-2.5 sm:p-3 text-[11.5px] sm:text-xs text-[#9a3412] flex items-start gap-2">
+                <UserPlus className="w-4 h-4 text-[#ea580c] shrink-0 mt-0.5" />
+                <span>
+                  Register your company to generate official quotation numbers, save BOM revisions, and track verified B2B enquiries.
+                </span>
               </div>
+
               {regErr && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-lg flex items-center gap-2">
+                <div className="bg-[#fff1f2] border border-[#fecdd3] text-[#be123c] text-xs p-3 rounded-xl flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{regErr}</span>
                 </div>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Company Name *</label>
+                  <label className="font-bold text-[#334155] block mb-1">Company Name *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Aaviza Electronics Pvt Ltd"
                     value={regForm.companyName}
                     onChange={(e) => setRegForm({ ...regForm, companyName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Email Address *</label>
+                  <label className="font-bold text-[#334155] block mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
                     placeholder="e.g. procurement@company.com"
                     value={regForm.email}
                     onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="font-bold text-slate-700 block mb-1">Company Address *</label>
+                  <label className="font-bold text-[#334155] block mb-1">Company Address *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. No 24, Erangattu Thottam, Industrial Estate"
                     value={regForm.address}
                     onChange={(e) => setRegForm({ ...regForm, address: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">City *</label>
+                  <label className="font-bold text-[#334155] block mb-1">City *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Bengaluru"
                     value={regForm.city}
                     onChange={(e) => setRegForm({ ...regForm, city: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">State *</label>
+                  <label className="font-bold text-[#334155] block mb-1">State *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Karnataka"
                     value={regForm.state}
                     onChange={(e) => setRegForm({ ...regForm, state: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Pin Code *</label>
+                  <label className="font-bold text-[#334155] block mb-1">Pin Code *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. 560085"
                     value={regForm.pincode}
                     onChange={(e) => setRegForm({ ...regForm, pincode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">
-                    GST Number <span className="text-gray-400 font-normal">(Not Mandatory - No duplicates allowed)</span>
+                  <label className="font-bold text-[#334155] block mb-1">
+                    GST Number <span className="text-[#94a3b8] font-normal">(Optional · Unique)</span>
                   </label>
                   <input
                     type="text"
                     placeholder="e.g. 29AAAAA0000A1Z5"
                     value={regForm.gstNumber}
                     onChange={(e) => setRegForm({ ...regForm, gstNumber: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden uppercase font-mono"
+                    className={`${inputCls} uppercase font-mono`}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Contact Person *</label>
+                  <label className="font-bold text-[#334155] block mb-1">Contact Person *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Mariappan M."
                     value={regForm.contactPerson}
                     onChange={(e) => setRegForm({ ...regForm, contactPerson: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Contact Number *</label>
+                  <label className="font-bold text-[#334155] block mb-1">Contact Number *</label>
                   <input
                     type="tel"
                     required
                     placeholder="e.g. 9886058511"
                     value={regForm.contactNumber}
                     onChange={(e) => setRegForm({ ...regForm, contactNumber: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
               </div>
-              <div className="pt-3">
+
+              <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-[#C9252C] hover:bg-[#A31B21] text-white font-bold rounded-lg text-xs shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="btn-shine w-full py-2.5 bg-gradient-to-r from-[#d9232d] to-[#b91c24] text-white font-bold rounded-xl text-xs sm:text-[13px] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Complete B2B Registration &amp; Generate Customer ID</span>
+                  <span>Complete Registration &amp; Generate Customer ID</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -435,69 +406,72 @@ export default function AuthModal({
 
           {view === 'password_set_step' && newCustomer && (
             <div className="space-y-4">
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-900 space-y-2">
+              <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4 text-[#166534] space-y-2">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <CheckCircle2 className="w-5 h-5 text-[#16a34a]" />
                   <h4 className="text-sm font-bold">Registration Successful! Customer Record Created.</h4>
                 </div>
                 <p className="text-xs">
                   Your official Siddhi Kabel Customer ID has been assigned:
-                  <strong className="text-emerald-800 text-sm ml-1.5 font-mono bg-white px-2 py-0.5 rounded border border-emerald-300">
+                  <strong className="text-[#15803d] text-sm ml-1.5 font-mono bg-white px-2.5 py-0.5 rounded-md border border-[#86efac]">
                     {newCustomer.id}
                   </strong>
                 </p>
               </div>
-              <div className="border border-blue-200 bg-blue-50/60 rounded-xl p-4 space-y-2 text-xs text-blue-900">
+
+              <div className="border border-[#cfe0f7] bg-[#eff6ff] rounded-xl p-4 space-y-2 text-xs text-[#1e40af]">
                 <div className="flex items-center gap-2 font-bold">
-                  <Mail className="w-4 h-4 text-blue-600" />
-                  <span>Simulated Official Email Sent to: {newCustomer.email}</span>
+                  <Mail className="w-4 h-4 text-[#2563eb]" />
+                  <span>Account Activation Dispatched to: {newCustomer.email}</span>
                 </div>
-                <p className="text-[11px] text-blue-800">
-                  Subject: Welcome to Siddhi Kabel Corporation Pvt Ltd - Your Account &amp; Password Set Link
+                <p className="text-[11px] text-[#1d4ed8]">
+                  Subject: Welcome to Siddhi Kabel Corporation Pvt Ltd - Set Your Password
                 </p>
-                <div className="p-2.5 bg-white rounded-md border border-blue-200 font-mono text-[11px] text-slate-800 break-all">
+                <div className="p-2.5 bg-white rounded-lg border border-[#bfdbfe] font-mono text-[11px] text-[#0f172a] break-all">
                   Password Set Link:{' '}
-                  <a href="#set-password" onClick={(e) => e.preventDefault()} className="text-[#C9252C] underline font-bold">
+                  <a href="#set-password" onClick={(e) => e.preventDefault()} className="text-[#d9232d] underline font-bold">
                     {setPwdLink}
                   </a>
                 </div>
               </div>
-              <form onSubmit={handleSetPassword} className="space-y-3 pt-2">
-                <h4 className="text-xs font-bold text-slate-900">Set Your Secure Account Password:</h4>
+
+              <form onSubmit={handleSetPassword} className="space-y-3 pt-1">
+                <h4 className="text-xs font-bold text-[#0f172a]">Set Your Secure Account Password:</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">New Password (min 6 chars)</label>
+                    <label className="font-semibold text-[#334155] block mb-1">New Password (min 6 chars)</label>
                     <input
                       type="password"
                       required
                       placeholder="••••••••"
                       value={pwdForm.password}
                       onChange={(e) => setPwdForm({ ...pwdForm, password: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                      className={inputCls}
                     />
                   </div>
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">Confirm Password</label>
+                    <label className="font-semibold text-[#334155] block mb-1">Confirm Password</label>
                     <input
                       type="password"
                       required
                       placeholder="••••••••"
                       value={pwdForm.confirmPassword}
                       onChange={(e) => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                      className={inputCls}
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="btn-shine w-full py-2.5 bg-gradient-to-r from-[#16a34a] to-[#15803d] text-white font-bold rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Key className="w-3.5 h-3.5" />
                   <span>Set Password &amp; Activate Customer Account</span>
                 </button>
               </form>
+
               {pwdDone && (
-                <div className="p-3 bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold rounded-lg text-center animate-bounce">
+                <div className="p-3 bg-[#dcfce7] border border-[#86efac] text-[#166534] text-xs font-bold rounded-xl text-center">
                   Password Set Successfully! Logging you in...
                 </div>
               )}
@@ -506,59 +480,65 @@ export default function AuthModal({
 
           {view === 'forgot_password' && (
             <div className="space-y-4">
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-xs text-slate-600">
-                To reset your password, search by your registered <strong>Company Name</strong> and enter your{' '}
-                <strong>GST Number</strong>. A secure reset link will be generated.
+              <div className="bg-[#f0f7ff] border border-[#cfe0f7] rounded-xl p-3.5 text-xs text-[#1e3a8a] flex items-start gap-2.5">
+                <KeyRound className="w-4 h-4 text-[#0284c7] shrink-0 mt-0.5" />
+                <span>
+                  To reset your password, enter your registered <strong>Company Name</strong> and{' '}
+                  <strong>GST Number</strong>. A verified reset link will be generated for your registered email.
+                </span>
               </div>
+
               {forgotErr && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-lg flex items-center gap-2">
+                <div className="bg-[#fff1f2] border border-[#fecdd3] text-[#be123c] text-xs p-3 rounded-xl flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{forgotErr}</span>
                 </div>
               )}
-              <form onSubmit={handleForgotSubmit} className="space-y-3 text-xs">
+
+              <form onSubmit={handleForgotSubmit} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Registered Company Name *</label>
+                  <label className="font-bold text-[#334155] block mb-1">Registered Company Name *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Aaviza Electronics Pvt. Ltd"
                     value={forgotForm.companyName}
                     onChange={(e) => setForgotForm({ ...forgotForm, companyName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">GST Number *</label>
+                  <label className="font-bold text-[#334155] block mb-1">GST Number *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. 33AABCA1234D1Z8"
                     value={forgotForm.gstNumber}
                     onChange={(e) => setForgotForm({ ...forgotForm, gstNumber: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden uppercase font-mono"
+                    className={`${inputCls} uppercase font-mono`}
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-[#C9252C] hover:bg-[#A31B21] text-white font-bold rounded-lg text-xs shadow-xs transition-colors cursor-pointer"
+                  className="btn-shine w-full py-2.5 bg-gradient-to-r from-[#086ac9] to-[#0252a3] text-white font-bold rounded-xl text-xs sm:text-[13px] shadow-sm transition-all cursor-pointer"
                 >
                   Verify Company &amp; Send Password Reset Link
                 </button>
               </form>
+
               {forgotResult && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs space-y-2 text-emerald-900 animate-fadeIn">
+                <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4 text-xs space-y-2 text-[#166534] animate-fadeIn">
                   <div className="flex items-center gap-2 font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-[#16a34a]" />
                     <span>
                       Company Verified: {forgotResult.customer.companyName} ({forgotResult.customer.id})
                     </span>
                   </div>
-                  <p className="text-[11px] text-emerald-800">
+                  <p className="text-[11px] text-[#15803d]">
                     A password reset link has been dispatched to {forgotResult.customer.email}.
                   </p>
-                  <div className="p-2 bg-white rounded border border-emerald-200 font-mono text-[10px] break-all">
-                    Reset URL: <span className="text-[#C9252C] font-bold">{forgotResult.resetLink}</span>
+                  <div className="p-2.5 bg-white rounded-lg border border-[#bbf7d0] font-mono text-[10.5px] break-all">
+                    Reset URL: <span className="text-[#d9232d] font-bold">{forgotResult.resetLink}</span>
                   </div>
                 </div>
               )}
@@ -567,35 +547,40 @@ export default function AuthModal({
 
           {view === 'login' && (
             <form onSubmit={handleCustomerLogin} className="space-y-4">
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600">
-                Sign in with your registered <strong>Email Address</strong> or{' '}
-                <strong>Customer ID (e.g. SKPL-CUST 0001)</strong>.
+              <div className="bg-[#f0f7ff] border border-[#cfe0f7] rounded-xl p-3.5 text-xs text-[#1e3a8a] flex items-start gap-2.5">
+                <LogIn className="w-4 h-4 text-[#086ac9] shrink-0 mt-0.5" />
+                <span>
+                  Sign in with your registered <strong>Email Address</strong>, <strong>Company Name</strong>, or{' '}
+                  <strong>Customer ID (e.g. SKPL-CUST 0001)</strong>.
+                </span>
               </div>
+
               {loginErr && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-lg flex items-center gap-2">
+                <div className="bg-[#fff1f2] border border-[#fecdd3] text-[#be123c] text-xs p-3 rounded-xl flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{loginErr}</span>
                 </div>
               )}
-              <div className="space-y-3 text-xs">
+
+              <div className="space-y-3.5 text-xs">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Email or Customer ID</label>
+                  <label className="font-bold text-[#334155] block mb-1">Email or Customer ID</label>
                   <input
                     type="text"
                     required
                     placeholder="mariappan@aaviza.com or SKPL-CUST 0001"
                     value={loginForm.identifier}
                     onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="font-bold text-slate-700">Password</label>
+                    <label className="font-bold text-[#334155]">Password</label>
                     <button
                       type="button"
                       onClick={() => setView('forgot_password')}
-                      className="text-[11px] text-[#C9252C] hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#086ac9] hover:text-[#d9232d] hover:underline cursor-pointer"
                     >
                       Forgot Password?
                     </button>
@@ -605,120 +590,29 @@ export default function AuthModal({
                     placeholder="••••••••"
                     value={loginForm.password}
                     onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-[#C9252C] focus:outline-hidden"
+                    className={inputCls}
                   />
                 </div>
               </div>
+
               <button
                 type="submit"
-                className="w-full py-2.5 bg-[#C9252C] hover:bg-[#A31B21] text-white font-bold rounded-lg text-xs shadow-md transition-colors cursor-pointer"
+                className="btn-shine w-full py-2.5 bg-gradient-to-r from-[#d9232d] to-[#b91c24] text-white font-bold rounded-xl text-xs sm:text-[13px] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                Log In to Customer Account
+                <span>Log In to Customer Account</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
-              <div className="text-center pt-2">
-                <span className="text-xs text-gray-500">Don&apos;t have an account yet? </span>
+
+              <div className="text-center pt-1">
+                <span className="text-xs text-[#64748b]">New to Siddhi Kabel? </span>
                 <button
                   type="button"
                   onClick={() => setView('register')}
-                  className="text-xs font-bold text-[#C9252C] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#086ac9] hover:text-[#d9232d] hover:underline cursor-pointer"
                 >
-                  Register Now
+                  Create a B2B Customer Account
                 </button>
               </div>
-            </form>
-          )}
-
-          {view === 'admin_login' && (
-            <form onSubmit={handleAdminLogin} className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900 flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="font-bold">Authorised Operations Admin Access</h4>
-                  <p className="text-[11px] text-blue-700 mt-0.5">
-                    For sales engineers and warehouse stock managers to review quotations, adjust list prices, update
-                    discounts, and check inventory.
-                  </p>
-                </div>
-              </div>
-              {adminErr && <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-lg">{adminErr}</div>}
-              <div className="space-y-3 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Admin Official Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={adminForm.email}
-                    onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-blue-600 focus:outline-hidden font-mono"
-                  />
-                  <p className="text-[10px] text-gray-400 mt-1">Default pre-set: sales@siddhikabel.com</p>
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Admin Password</label>
-                  <input
-                    type="password"
-                    required
-                    value={adminForm.password}
-                    onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-blue-600 focus:outline-hidden"
-                  />
-                  <p className="text-[10px] text-gray-400 mt-1">Default demo password: 123456</p>
-                </div>
-              </div>
-              <button
-                type="submit"
-                className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg text-xs shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Sign In to Admin Portal</span>
-              </button>
-            </form>
-          )}
-
-          {view === 'super_admin_login' && (
-            <form onSubmit={handleSuperLogin} className="space-y-4">
-              <div className="bg-linear-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-lg p-3 text-xs text-amber-950 flex items-start gap-2.5">
-                <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="font-black text-amber-900">Executive Super Administrator Access</h4>
-                  <p className="text-[11px] text-amber-800 mt-0.5">
-                    Highest security role: Full master database authority, staff/admin creation, GST verification,
-                    Supabase SQL schema sync, and financial approvals.
-                  </p>
-                </div>
-              </div>
-              {superErr && <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-lg">{superErr}</div>}
-              <div className="space-y-3 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Super Admin Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={superForm.email}
-                    onChange={(e) => setSuperForm({ ...superForm, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-amber-300 rounded-md focus:border-amber-600 focus:outline-hidden font-mono"
-                  />
-                  <p className="text-[10px] text-gray-400 mt-1">Default pre-set: superadmin@siddhikabel.com</p>
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Super Admin Security Key / Password</label>
-                  <input
-                    type="password"
-                    required
-                    value={superForm.password}
-                    onChange={(e) => setSuperForm({ ...superForm, password: e.target.value })}
-                    className="w-full px-3 py-2 border border-amber-300 rounded-md focus:border-amber-600 focus:outline-hidden"
-                  />
-                  <p className="text-[10px] text-gray-400 mt-1">Default demo password: superadmin</p>
-                </div>
-              </div>
-              <button
-                type="submit"
-                className="w-full py-2.5 bg-linear-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-extrabold rounded-lg text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Lock className="w-4 h-4 text-amber-200" />
-                <span>Authenticate as Super Administrator</span>
-              </button>
             </form>
           )}
         </div>

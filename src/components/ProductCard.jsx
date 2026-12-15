@@ -178,7 +178,7 @@ export default function ProductCard({
   return (
     <div
       onClick={() => onSelectProduct?.(product)}
-      className={`ecom-card flex flex-col justify-between p-0 relative group cursor-pointer overflow-hidden ${
+      className={`ecom-card h-full flex flex-col justify-between p-0 relative group cursor-pointer overflow-hidden ${
         compact ? 'w-[172px] sm:w-[205px] shrink-0 snap-start' : 'w-full'
       }`}
     >

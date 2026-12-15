@@ -5,10 +5,9 @@ import {
   getNetPrice,
   isPriceOnRequest,
   matchesEnhancedQuery,
-  scoreProductSearch,
-  normalizeColourDisplay
+  scoreProductSearch
 } from '../utils/productHelpers';
-import FilterToolbar, { PRICE_RANGE_OPTIONS } from './FilterToolbar';
+import FilterToolbar, { PRICE_RANGE_OPTIONS, getAvailablePriceOptions } from './FilterToolbar';
 import ProductCard from './ProductCard';
 
 export default function LappPowerControlCatalog({
@@ -23,7 +22,6 @@ export default function LappPowerControlCatalog({
   const [searchQuery, setSearchQuery] = useState('');
   const [coreFilter, setCoreFilter] = useState('all');
   const [sizeFilter, setSizeFilter] = useState('all');
-  const [colourFilter, setColourFilter] = useState('all');
   const [priceFilter, setPriceFilter] = useState('all');
   const [stockFilter, setStockFilter] = useState('all');
   const [sortBy, setSortBy] = useState('relevance');
@@ -38,15 +36,6 @@ export default function LappPowerControlCatalog({
 
   const wishlistSet = useMemo(() => new Set(wishlistIds), [wishlistIds]);
 
-  const colourOptions = useMemo(() => {
-    const set = new Set();
-    products.forEach((p) => {
-      const col = normalizeColourDisplay(p.colour);
-      if (col) set.add(col);
-    });
-    return Array.from(set).sort();
-  }, [products]);
-
   const stockOptions = useMemo(() => {
     const set = new Set();
     products.forEach((p) => {
@@ -54,6 +43,8 @@ export default function LappPowerControlCatalog({
     });
     return Array.from(set);
   }, [products]);
+
+  const priceOptions = useMemo(() => getAvailablePriceOptions(products), [products]);
 
   const matchesFilters = (item) => {
     const queryOk = matchesEnhancedQuery(item, searchQuery);
@@ -67,7 +58,6 @@ export default function LappPowerControlCatalog({
     const sizeBlob = `${item.crossSection || ''} ${item.core || ''} ${item.title || ''}`.toLowerCase();
     const sizeNum = sizeFilter.replace(' Sqmm', '');
     const sizeOk = sizeFilter === 'all' || sizeBlob.includes(sizeNum.toLowerCase());
-    const colOk = colourFilter === 'all' || normalizeColourDisplay(item.colour) === colourFilter;
     const stockOk = stockFilter === 'all' || (item.stockStatus || 'Ex-Stock') === stockFilter;
     let priceOk = true;
     if (priceFilter !== 'all') {
@@ -80,7 +70,7 @@ export default function LappPowerControlCatalog({
         if (pr) priceOk = net >= pr.min && net <= pr.max;
       }
     }
-    return queryOk && coreOk && sizeOk && colOk && stockOk && priceOk;
+    return queryOk && coreOk && sizeOk && stockOk && priceOk;
   };
 
   const sortItems = (list) => {
@@ -112,7 +102,6 @@ export default function LappPowerControlCatalog({
     setSearchQuery('');
     setCoreFilter('all');
     setSizeFilter('all');
-    setColourFilter('all');
     setPriceFilter('all');
     setStockFilter('all');
     setSortBy('relevance');
@@ -143,6 +132,7 @@ export default function LappPowerControlCatalog({
   return (
     <div className="space-y-4">
       <FilterToolbar
+        hideHeader
         badge="Lapp"
         logoImg={logoImg}
         title="ÖLFLEX® Power and Control Cables"
@@ -165,23 +155,18 @@ export default function LappPowerControlCatalog({
           setPageMap({});
         }}
         coreOptions={['2 Core', '3 Core', '4 Core', '5 Core', '7 Core', '12 Core', '18 Core', '25 Core']}
-        crossSectionFilter={sizeFilter}
-        setCrossSectionFilter={(v) => {
+        sizeFilter={sizeFilter}
+        setSizeFilter={(v) => {
           setSizeFilter(v);
           setPageMap({});
         }}
-        crossSectionOptions={['0.5 Sqmm', '0.75 Sqmm', '1.0 Sqmm', '1.5 Sqmm', '2.5 Sqmm', '4.0 Sqmm', '6.0 Sqmm', '10 Sqmm', '16 Sqmm']}
-        colourFilter={colourFilter}
-        setColourFilter={(v) => {
-          setColourFilter(v);
-          setPageMap({});
-        }}
-        colourOptions={colourOptions}
+        sizeOptions={['0.5 Sqmm', '0.75 Sqmm', '1.0 Sqmm', '1.5 Sqmm', '2.5 Sqmm', '4.0 Sqmm', '6.0 Sqmm', '10 Sqmm', '16 Sqmm']}
         priceFilter={priceFilter}
         setPriceFilter={(v) => {
           setPriceFilter(v);
           setPageMap({});
         }}
+        priceOptions={priceOptions}
         stockFilter={stockFilter}
         setStockFilter={(v) => {
           setStockFilter(v);

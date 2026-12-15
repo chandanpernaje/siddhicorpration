@@ -36,6 +36,7 @@ import SmartImage from './SmartImage';
 export default function AdminPortal({
   adminUser = null,
   onLoginAdmin,
+  admins = [],
   products = [],
   onAddProduct,
   onUpdateProduct,
@@ -740,7 +741,9 @@ export default function AdminPortal({
           role: 'admin',
           department: 'Sales & Inventory Management'
         });
-      } else if (emailLower === 'admin@siddhikabel.com' && (loginPwd === '123456' || loginPwd === 'admin')) {
+        return;
+      }
+      if (emailLower === 'admin@siddhikabel.com' && (loginPwd === '123456' || loginPwd === 'admin')) {
         onLoginAdmin?.({
           id: 'ADM-002',
           name: 'Operations Admin',
@@ -748,66 +751,100 @@ export default function AdminPortal({
           role: 'admin',
           department: 'Sales & Warehouse Logistics'
         });
-      } else {
-        setLoginErr('Invalid credentials! Use sales@siddhikabel.com with password 123456');
+        return;
       }
+      const staffMatch = (admins || []).find(
+        (a) =>
+          a.email?.toLowerCase() === emailLower &&
+          a.role !== 'super_admin' &&
+          (!a.password || a.password === loginPwd)
+      );
+      if (staffMatch) {
+        onLoginAdmin?.({
+          id: staffMatch.id || 'ADM-STAFF',
+          name: staffMatch.name || 'Siddhi Staff Admin',
+          email: staffMatch.email,
+          role: 'admin',
+          department: staffMatch.department || 'Sales & Inventory Management'
+        });
+        return;
+      }
+      setLoginErr('Invalid Admin credentials. Please check your official email and password.');
     };
 
     return (
-      <div className="w-full bg-[#FAF8F5] min-h-screen py-12 px-4 sm:px-6 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-200 p-6 sm:p-8 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto shadow-md">
-              <ShieldCheck className="w-8 h-8 text-white" />
+      <div className="w-full bg-gradient-to-br from-[#f3f8ff] via-[#ffffff] to-[#fff5f2] min-h-screen py-12 px-4 sm:px-6 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.16)] border border-[#e2e8f0] overflow-hidden">
+          <div className="h-[3px] w-full spectrum-ribbon" />
+          <div className="p-6 sm:p-8 space-y-6">
+            <div className="text-center space-y-3">
+              <div className="inline-flex items-center justify-center bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-4 py-2 shadow-2xs">
+                <SmartImage
+                  src="/assets/siddhi_logo.png"
+                  alt="Siddhi Kabel Corporation Pvt Ltd"
+                  className="h-8 w-auto object-contain"
+                />
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eff6ff] border border-[#cfe0f7] text-[#086ac9] text-[10.5px] font-bold mb-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Private Staff Portal</span>
+                </div>
+                <h1 className="text-xl font-black text-[#0f172a] tracking-tight">Siddhi Kabel Admin Login</h1>
+                <p className="text-xs text-[#64748b] mt-1">
+                  Sign in with your authorized staff credentials to open the Admin Dashboard.
+                </p>
+              </div>
             </div>
-            <h2 className="text-xl font-black text-slate-900 tracking-tight">Siddhi Kabel Admin Center</h2>
-            <p className="text-xs text-slate-500 font-medium">
-              Please sign in to manage products, categories, quotations and pricing.
-            </p>
-          </div>
-          {loginErr && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-xl font-medium">
-              {loginErr}
+
+            {loginErr && (
+              <div className="bg-[#fff1f2] border border-[#fecdd3] text-[#be123c] text-xs p-3 rounded-xl font-medium">
+                {loginErr}
+              </div>
+            )}
+
+            <form onSubmit={handleGateLogin} className="space-y-4 text-xs">
+              <div>
+                <label className="font-bold text-[#334155] block mb-1">Official Admin Email</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="sales@siddhikabel.com"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl font-semibold text-[#0f172a] focus:border-[#086ac9] focus:ring-2 focus:ring-[#086ac9]/12 focus:outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-[#334155] block mb-1">Password</label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={loginPwd}
+                  onChange={(e) => setLoginPwd(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl font-semibold text-[#0f172a] focus:border-[#086ac9] focus:ring-2 focus:ring-[#086ac9]/12 focus:outline-none transition-all"
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn-shine w-full py-2.5 bg-gradient-to-r from-[#086ac9] to-[#0252a3] text-white rounded-xl font-bold text-sm shadow-sm transition-all cursor-pointer"
+              >
+                Sign In to Admin Dashboard
+              </button>
+            </form>
+
+            <div className="pt-3 border-t border-[#eef2f7] flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={onClose}
+                className="text-[#475569] hover:text-[#d9232d] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Return to Storefront</span>
+              </button>
+              <span className="text-[11px] text-[#94a3b8]">Staff Only</span>
             </div>
-          )}
-          <form onSubmit={handleGateLogin} className="space-y-4 text-xs">
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">Official Sales Email</label>
-              <input
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl font-bold focus:border-blue-600 focus:outline-hidden"
-              />
-            </div>
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">Password</label>
-              <input
-                type="password"
-                required
-                value={loginPwd}
-                onChange={(e) => setLoginPwd(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl font-bold focus:border-blue-600 focus:outline-hidden"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm shadow-md transition-colors cursor-pointer"
-            >
-              Sign In to Admin Center
-            </button>
-          </form>
-          <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-slate-500 hover:text-slate-800 font-bold flex items-center gap-1 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Storefront</span>
-            </button>
-            <span className="text-[11px] text-slate-400">Default: 123456</span>
           </div>
         </div>
       </div>

@@ -11,7 +11,15 @@ import SmartImage from './SmartImage';
 import ProductCard from './ProductCard';
 import useReveal from '../hooks/useReveal';
 
-function SpotlightCarousel({ items = [], renderItem }) {
+const BRAND_SCROLL_TIMINGS = [
+  { delaySec: 0, speedFactor: 1.0 },
+  { delaySec: -5.4, speedFactor: 1.45 },
+  { delaySec: -11.2, speedFactor: 0.85 },
+  { delaySec: -3.1, speedFactor: 1.32 },
+  { delaySec: -8.4, speedFactor: 1.15 }
+];
+
+function SpotlightCarousel({ items = [], renderItem, delaySec = 0, speedFactor = 1 }) {
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const nudgeRafRef = useRef(null);
@@ -33,7 +41,8 @@ function SpotlightCarousel({ items = [], renderItem }) {
   }, [items, cycleCount]);
 
   const perHalfCards = repeatedGroups.length;
-  const durationSec = Math.max(20, Math.round(perHalfCards * 3));
+  const baseDurationSec = Math.max(20, Math.round(perHalfCards * 3));
+  const durationSec = Math.max(16, Math.round(baseDurationSec * speedFactor));
 
   useEffect(() => {
     return () => {
@@ -139,7 +148,7 @@ function SpotlightCarousel({ items = [], renderItem }) {
   };
 
   return (
-    <div className="relative group/carousel">
+    <div className="relative group/carousel flex-1 flex flex-col h-full">
       <button
         type="button"
         onClick={() => nudgeBy(-1)}
@@ -161,17 +170,20 @@ function SpotlightCarousel({ items = [], renderItem }) {
           WebkitMaskImage:
             'linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 22px), transparent 100%)'
         }}
-        className="spotlight-marquee-viewport no-scrollbar py-2.5 -my-1 px-0.5"
+        className="spotlight-marquee-viewport no-scrollbar flex-1 flex items-stretch py-0 my-0 px-0.5 [&_.ecom-card:hover]:!translate-y-0"
       >
         <div
           ref={trackRef}
-          style={{ animationDuration: `${durationSec}s` }}
-          className={`spotlight-marquee-track ${isTouchPaused ? 'is-paused' : ''}`}
+          style={{
+            animationDuration: `${durationSec}s`,
+            animationDelay: `${delaySec}s`
+          }}
+          className={`spotlight-marquee-track shrink-0 min-h-full items-stretch ${isTouchPaused ? 'is-paused' : ''}`}
         >
-          <div className="flex items-stretch shrink-0 gap-3 pr-3">
+          <div className="flex items-stretch min-h-full shrink-0 gap-3 pr-3">
             {repeatedGroups.map(({ prod, idx }) => renderItem(prod, `a-${prod.id || prod.partNo || idx}-${idx}`))}
           </div>
-          <div className="spotlight-marquee-clone flex items-stretch shrink-0 gap-3 pr-3" aria-hidden="true">
+          <div className="spotlight-marquee-clone flex items-stretch min-h-full shrink-0 gap-3 pr-3" aria-hidden="true">
             {repeatedGroups.map(({ prod, idx }) => renderItem(prod, `b-${prod.id || prod.partNo || idx}-${idx}`))}
           </div>
         </div>
@@ -345,7 +357,13 @@ export default function BrandShowcases({
   onSelectCategory
 }) {
   const [brandsRevealRef, brandsRevealed] = useReveal();
-  const [selectedCatByBrand, setSelectedCatByBrand] = useState({});
+  const [selectedCatByBrand, setSelectedCatByBrand] = useState({
+    lapp: 'power-and-control-cables',
+    eaton: 'contactors',
+    partex: 'marking-machines',
+    mennekes: 'cee-panel-receptacles',
+    allied: 'armoured-cables'
+  });
   const wishlistSet = useMemo(() => new Set(wishlistIds), [wishlistIds]);
 
   const brandData = useMemo(() => {
@@ -374,7 +392,8 @@ export default function BrandShowcases({
   return (
     <div className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2 pb-4 space-y-4">
       {/* Moglix Two-Pane Category & Brand Spotlight Sections */}
-      {SPOTLIGHT_SECTIONS.map((sec) => {
+      {SPOTLIGHT_SECTIONS.map((sec, brandIdx) => {
+        const scrollTiming = BRAND_SCROLL_TIMINGS[brandIdx % BRAND_SCROLL_TIMINGS.length];
         const bMeta = BRAND_META[sec.brandId];
         const data = brandData[sec.brandId] || {
           totalSkus: 0,
@@ -389,14 +408,16 @@ export default function BrandShowcases({
         ];
         const relatedCats = orderedCats.slice(0, 6);
 
-        const activeCatId = selectedCatByBrand[sec.brandId] || null;
-        const activeCatObj = activeCatId
-          ? relatedCats.find((c) => c.id === activeCatId) || data.categories.find((c) => c.id === activeCatId) || null
-          : null;
+        const defaultCatId = relatedCats[0]?.id || data.categories[0]?.id || null;
+        const activeCatId = selectedCatByBrand[sec.brandId] || defaultCatId;
+        const activeCatObj =
+          relatedCats.find((c) => c.id === activeCatId) ||
+          data.categories.find((c) => c.id === activeCatId) ||
+          relatedCats[0] ||
+          null;
         const carouselSkus = activeCatObj
           ? data.catFeaturedMap?.[activeCatObj.id] || []
           : data.featuredSkus;
-        const activeCatTotal = activeCatObj ? data.catCounts?.[activeCatObj.id] ?? 0 : data.totalSkus;
 
         const accentColor = BRAND_ACCENT_COLORS[sec.brandId] || '#d9232d';
         const theme = BRAND_PASTEL_THEMES[sec.brandId] || BRAND_PASTEL_THEMES.lapp;
@@ -434,23 +455,12 @@ export default function BrandShowcases({
             </div>
 
             {/* Two-Pane Body: Left Brand + Related Categories Sidebar | Right Live SKU Carousel */}
-            <div className="flex flex-col lg:flex-row gap-3.5 lg:gap-4">
+            <div className="flex flex-col lg:flex-row items-stretch gap-3.5 lg:gap-4">
               <div className={`w-full lg:w-[360px] xl:w-[420px] shrink-0 rounded-[10px] border p-3 flex flex-col gap-2.5 ${theme.sidebarBg}`}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[#1e293b]">
                     Authorized Brand &amp; Subcategories
                   </h3>
-                  {activeCatObj && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
-                      }
-                      className="text-[10.5px] font-bold text-[#086ac9] hover:text-[#d9232d] underline underline-offset-2 shrink-0 cursor-pointer"
-                    >
-                      All SKUs
-                    </button>
-                  )}
                 </div>
 
                 {/* Brand Store Card */}
@@ -495,24 +505,25 @@ export default function BrandShowcases({
                         key={cat.id}
                         type="button"
                         aria-pressed={isActiveCat}
-                        onClick={() =>
+                        onClick={() => {
+                          if (activeCatObj?.id === cat.id) return;
                           setSelectedCatByBrand((prev) => ({
                             ...prev,
-                            [sec.brandId]: prev[sec.brandId] === cat.id ? null : cat.id
-                          }))
-                        }
+                            [sec.brandId]: cat.id
+                          }));
+                        }}
                         style={
                           isActiveCat
                             ? {
                                 borderColor: accentColor,
-                                boxShadow: `0 0 0 1px ${accentColor}, 0 6px 14px -4px rgba(15,23,42,0.12)`
+                                boxShadow: `0 0 0 1.5px ${accentColor}, 0 6px 16px -4px rgba(15,23,42,0.14)`
                               }
                             : undefined
                         }
                         className={`h-full relative rounded-[8px] border p-2 flex flex-col items-center justify-between text-center transition-all duration-200 group cursor-pointer ${
                           isActiveCat
-                            ? 'bg-white -translate-y-0.5'
-                            : 'bg-white/95 hover:bg-white border-white/90 hover:border-[#d9232d]/60 hover:-translate-y-0.5 shadow-2xs hover:shadow-sm'
+                            ? 'bg-white'
+                            : 'bg-white/95 hover:bg-white border-white/90 hover:border-[#d9232d]/60 shadow-2xs hover:shadow-sm'
                         }`}
                       >
                         {isActiveCat && (
@@ -521,7 +532,7 @@ export default function BrandShowcases({
                             style={{ backgroundColor: accentColor }}
                           />
                         )}
-                        <div className="relative w-full h-14 sm:h-16 lg:flex-1 lg:min-h-[76px] xl:min-h-[84px] rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1.5 overflow-hidden">
+                        <div className="relative w-full h-14 sm:h-16 lg:flex-1 lg:min-h-[68px] xl:min-h-[74px] rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1.5 overflow-hidden">
                           <SmartImage
                             src={catImg}
                             alt={cat.name}
@@ -549,43 +560,12 @@ export default function BrandShowcases({
 
               {/* Right Live Product Cards Infinite Horizontal Marquee */}
               <div className="flex-1 min-w-0 flex flex-col">
-                {activeCatObj && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-2.5 py-1.5 rounded-[8px] bg-white/85 border border-slate-200/80 shadow-2xs">
-                    <div className="flex items-center gap-2 min-w-0 text-[12px]">
-                      <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: accentColor }}
-                      />
-                      <span className="font-bold text-[#1e293b] truncate">{activeCatObj.name}</span>
-                      <span className="text-[#64748b] text-[11px] shrink-0">
-                        ({activeCatTotal} {activeCatTotal === 1 ? 'SKU' : 'SKUs'})
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCategory?.(sec.brandId, activeCatObj.id)}
-                        className="text-[11px] font-bold text-[#086ac9] hover:text-[#d9232d] cursor-pointer"
-                      >
-                        Open Category →
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
-                        }
-                        className="text-[11px] font-semibold text-[#64748b] hover:text-[#1e293b] cursor-pointer"
-                      >
-                        Show All
-                      </button>
-                    </div>
-                  </div>
-                )}
-
                 {carouselSkus.length > 0 ? (
                   <SpotlightCarousel
-                    key={`${sec.brandId}-${activeCatObj?.id || 'all'}`}
+                    key={`${sec.brandId}-${activeCatObj?.id || 'default'}`}
                     items={carouselSkus}
+                    delaySec={scrollTiming.delaySec}
+                    speedFactor={scrollTiming.speedFactor}
                     renderItem={(prod, uniqueKey) => (
                       <ProductCard
                         key={uniqueKey}
@@ -605,18 +585,20 @@ export default function BrandShowcases({
                       {activeCatObj?.name || bMeta.makeName}
                     </div>
                     <p className="text-[12px] text-[#64748b] max-w-md mb-4">
-                      No standard catalog SKUs are listed under this category yet. View details in the brand catalog or show all {bMeta.makeName} products.
+                      No standard catalog SKUs are listed under this category yet. View details in the brand catalog or select another category.
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: null }))
-                        }
-                        className="px-3.5 py-1.5 rounded-[6px] bg-slate-100 hover:bg-slate-200 text-[#1e293b] text-[11.5px] font-bold cursor-pointer"
-                      >
-                        Show All {bMeta.makeName} SKUs
-                      </button>
+                      {defaultCatId && defaultCatId !== activeCatObj?.id && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedCatByBrand((prev) => ({ ...prev, [sec.brandId]: defaultCatId }))
+                          }
+                          className="px-3.5 py-1.5 rounded-[6px] bg-slate-100 hover:bg-slate-200 text-[#1e293b] text-[11.5px] font-bold cursor-pointer"
+                        >
+                          Show {relatedCats[0]?.name || `${bMeta.makeName} Default`}
+                        </button>
+                      )}
                       {activeCatObj && (
                         <button
                           type="button"

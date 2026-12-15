@@ -33,6 +33,7 @@ import CustomerAccountPage from './components/CustomerAccountPage';
 import AboutPage from './components/AboutPage';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
+import AIChatWidget from './components/AIChatWidget';
 import AdminPortal from './components/AdminPortal';
 import SuperAdminPortal from './components/SuperAdminPortal';
 import ToastContainer from './components/ToastContainer';
@@ -55,14 +56,25 @@ const resolveBrandKeyFromName = (makeName = '') => {
   return null;
 };
 
+const detectAdminRoute = () => {
+  if (typeof window === 'undefined') return null;
+  const path = String(window.location.pathname || '').toLowerCase();
+  const hash = String(window.location.hash || '').toLowerCase();
+  if (/^\/super-?admin(\/|$)/.test(path) || /^#\/?super-?admin\b/.test(hash)) return 'superadmin';
+  if (/^\/admin(-login)?(\/|$)/.test(path) || /^#\/?admin(-login)?\b/.test(hash)) return 'admin';
+  return null;
+};
+
+// Set to true to re-enable the homepage Recently Viewed products strip.
+const ENABLE_RECENTLY_VIEWED = false;
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [activeBrandCategory, setActiveBrandCategory] = useState(null);
   const [activeBrandSeries, setActiveBrandSeries] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isQuotationCartOpen, setIsQuotationCartOpen] = useState(false);
-  const [isAdminPortalOpen, setIsAdminPortalOpen] = useState(false);
-  const [isSuperAdminPortalOpen, setIsSuperAdminPortalOpen] = useState(false);
+  const [adminRoute, setAdminRoute] = useState(() => detectAdminRoute());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authInitialView, setAuthInitialView] = useState('register');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -78,7 +90,6 @@ export default function App() {
   });
 
   const [currentUser, setCurrentUser] = useState(() => {
-    if (localStorage.getItem('skc_current_admin')) return null;
     const raw = localStorage.getItem('skc_current_user');
     return raw ? JSON.parse(raw) : defaultCustomers[0];
   });
@@ -196,47 +207,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const syncHash = () => {
-      const hash = window.location.hash.toLowerCase();
-      if (hash === '#admin') {
-        if (currentAdmin) {
-          setIsAdminPortalOpen(true);
-          setIsSuperAdminPortalOpen(false);
-        } else {
-          setAuthInitialView('admin_login');
-          setIsAuthModalOpen(true);
-        }
-      } else if (hash === '#superadmin') {
-        if (!currentAdmin || currentAdmin.role !== 'super_admin') {
-          setAuthInitialView('super_admin_login');
-          setIsAuthModalOpen(true);
-        } else {
-          setIsSuperAdminPortalOpen(true);
-          setIsAdminPortalOpen(false);
-        }
-      }
+    const syncAdminRoute = () => {
+      setAdminRoute(detectAdminRoute());
     };
-    syncHash();
-    window.addEventListener('hashchange', syncHash);
-
-    const onKeyDown = (e) => {
-      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        setAuthInitialView('admin_login');
-        setIsAuthModalOpen(true);
-      } else if (e.ctrlKey && e.shiftKey && (e.key === 'S' || e.key === 's')) {
-        e.preventDefault();
-        setAuthInitialView('super_admin_login');
-        setIsAuthModalOpen(true);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
+    syncAdminRoute();
+    window.addEventListener('hashchange', syncAdminRoute);
+    window.addEventListener('popstate', syncAdminRoute);
     return () => {
-      window.removeEventListener('hashchange', syncHash);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('hashchange', syncAdminRoute);
+      window.removeEventListener('popstate', syncAdminRoute);
     };
-  }, [currentAdmin]);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('skc_customers', JSON.stringify(customers));
@@ -409,29 +390,39 @@ export default function App() {
 
   const handleLoginCustomer = (cust) => {
     setCurrentUser(cust);
-    setCurrentAdmin(null);
     showToast(`Signed in as ${cust.companyName}`, 'success');
   };
 
   const handleLoginAdmin = (adm) => {
     setCurrentAdmin(adm);
-    setCurrentUser(null);
     if (adm.role === 'super_admin') {
-      setIsSuperAdminPortalOpen(true);
-      setIsAdminPortalOpen(false);
+      setAdminRoute('superadmin');
+      if (typeof window !== 'undefined' && !/^\/super-?admin/i.test(window.location.pathname)) {
+        window.history.pushState({}, '', '/superadmin');
+      }
     } else {
-      setIsAdminPortalOpen(true);
-      setIsSuperAdminPortalOpen(false);
+      setAdminRoute('admin');
+      if (typeof window !== 'undefined' && !/^\/admin/i.test(window.location.pathname)) {
+        window.history.pushState({}, '', '/admin');
+      }
     }
   };
 
-  const handleLogout = () => {
+  const handleLogoutCustomer = () => {
     setCurrentUser(null);
-    setCurrentAdmin(null);
-    setIsAdminPortalOpen(false);
-    setIsSuperAdminPortalOpen(false);
-    window.location.hash = '';
     showToast('Logged out', 'info');
+  };
+
+  const handleLogoutAdmin = () => {
+    setCurrentAdmin(null);
+    showToast('Admin signed out', 'info');
+  };
+
+  const exitAdminRoute = () => {
+    setAdminRoute(null);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+    }
   };
 
   const handleSetPassword = (custId) => {
@@ -629,7 +620,7 @@ export default function App() {
   const handleUpdateCompanyInfo = (changes) => setCompanyInfo((prev) => ({ ...prev, ...changes }));
 
   const handleAddToCart = (item, explicitQty) => {
-    if (!currentUser && !currentAdmin) {
+    if (!currentUser) {
       setAuthInitialView('register');
       setIsAuthModalOpen(true);
       showToast('Please register or sign in to add items to your quotation.', 'info');
@@ -665,7 +656,7 @@ export default function App() {
 
   const handleBuyNow = (item) => {
     handleAddToCart(item, item.quantity);
-    if (currentUser || currentAdmin) {
+    if (currentUser) {
       setIsQuotationCartOpen(true);
     }
   };
@@ -695,21 +686,11 @@ export default function App() {
   };
 
   const handleSelectTab = (tabId) => {
-    if (tabId === 'admin') {
-      setIsAdminPortalOpen(true);
-      setIsSuperAdminPortalOpen(false);
-      setIsQuotationCartOpen(false);
-      setSelectedProduct(null);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
     setActiveTab(tabId);
     setActiveBrandCategory(null);
     setActiveBrandSeries(null);
     setSelectedProduct(null);
     setIsQuotationCartOpen(false);
-    setIsAdminPortalOpen(false);
-    setIsSuperAdminPortalOpen(false);
     if (tabId === 'catalogue') {
       setSubmittedSearchQuery('');
       setSearchBrandScope('all');
@@ -727,8 +708,6 @@ export default function App() {
     setActiveBrandSeries(seriesName || null);
     setSelectedProduct(null);
     setIsQuotationCartOpen(false);
-    setIsAdminPortalOpen(false);
-    setIsSuperAdminPortalOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -748,8 +727,6 @@ export default function App() {
     setActiveTab('catalogue');
     setSelectedProduct(null);
     setIsQuotationCartOpen(false);
-    setIsAdminPortalOpen(false);
-    setIsSuperAdminPortalOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -758,8 +735,6 @@ export default function App() {
     setActiveTab('rfq');
     setSelectedProduct(null);
     setIsQuotationCartOpen(false);
-    setIsAdminPortalOpen(false);
-    setIsSuperAdminPortalOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -783,8 +758,6 @@ export default function App() {
       setActiveBrandCategory(state.activeBrandCategory || null);
       setSubmittedSearchQuery(state.submittedSearchQuery || '');
       setActiveTab(state.activeTab || 'home');
-      setIsAdminPortalOpen(false);
-      setIsSuperAdminPortalOpen(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('popstate', onPopState);
@@ -826,12 +799,18 @@ export default function App() {
   const featuredProducts = useMemo(() => {
     const picks = [];
     const seen = new Set();
-    const targetBrands = ['lapp', 'eaton', 'partex', 'mennekes', 'allied'];
-    for (const bId of targetBrands) {
+    const targetQuotas = [
+      ['lapp', 4],
+      ['eaton', 3],
+      ['partex', 4],
+      ['mennekes', 4],
+      ['allied', 3]
+    ];
+    for (const [bId, quota] of targetQuotas) {
       const bItems = products.filter((p) => resolveBrandKeyFromName(p.make) === bId);
       let added = 0;
       for (const item of bItems) {
-        if (!seen.has(item.partNo) && added < 3) {
+        if (!seen.has(item.partNo) && added < quota) {
           seen.add(item.partNo);
           picks.push(item);
           added++;
@@ -866,55 +845,61 @@ export default function App() {
 
   const primaryPhone = companyInfo?.phones?.[0] || '9886058511';
 
+  if (adminRoute === 'superadmin') {
+    return (
+      <>
+        <SuperAdminPortal
+          superAdminUser={currentAdmin?.role === 'super_admin' ? currentAdmin : null}
+          onLoginAdmin={handleLoginAdmin}
+          admins={admins}
+          onAddAdmin={handleAddAdmin}
+          customers={customers}
+          products={products}
+          quotations={quotations}
+          onClose={exitAdminRoute}
+          onLogout={handleLogoutAdmin}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} onOpenQuotation={() => {}} />
+      </>
+    );
+  }
+
+  if (adminRoute === 'admin') {
+    return (
+      <>
+        <AdminPortal
+          adminUser={currentAdmin}
+          onLoginAdmin={handleLoginAdmin}
+          admins={admins}
+          products={products}
+          onAddProduct={handleAddProduct}
+          onUpdateProduct={handleUpdateProduct}
+          onBulkUpdateProducts={handleBulkUpdateProducts}
+          onDeleteProduct={handleDeleteProduct}
+          categories={brandCategories}
+          onAddCategory={handleAddCategory}
+          onUpdateCategory={handleUpdateCategory}
+          onDeleteCategory={handleDeleteCategory}
+          customers={customers}
+          onAddCustomer={handleAddCustomer}
+          onUpdateCustomer={handleUpdateCustomer}
+          onDeleteCustomer={handleDeleteCustomer}
+          quotations={quotations}
+          onAddQuotation={handleAddQuotation}
+          onUpdateQuotationStatus={handleUpdateQuotationStatus}
+          onDeleteQuotation={handleDeleteQuotation}
+          companyInfo={companyInfo}
+          onUpdateCompanyInfo={handleUpdateCompanyInfo}
+          onClose={exitAdminRoute}
+          onLogout={handleLogoutAdmin}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} onOpenQuotation={() => {}} />
+      </>
+    );
+  }
+
   let mainView;
-  if (isSuperAdminPortalOpen && currentAdmin && currentAdmin.role === 'super_admin') {
-    mainView = (
-      <SuperAdminPortal
-        superAdminUser={currentAdmin}
-        admins={admins}
-        onAddAdmin={handleAddAdmin}
-        customers={customers}
-        products={products}
-        quotations={quotations}
-        onClose={() => {
-          setIsSuperAdminPortalOpen(false);
-          window.location.hash = '';
-        }}
-        onLogout={handleLogout}
-      />
-    );
-  } else if (isAdminPortalOpen) {
-    mainView = (
-      <AdminPortal
-        adminUser={currentAdmin}
-        onLoginAdmin={handleLoginAdmin}
-        products={products}
-        onAddProduct={handleAddProduct}
-        onUpdateProduct={handleUpdateProduct}
-        onBulkUpdateProducts={handleBulkUpdateProducts}
-        onDeleteProduct={handleDeleteProduct}
-        categories={brandCategories}
-        onAddCategory={handleAddCategory}
-        onUpdateCategory={handleUpdateCategory}
-        onDeleteCategory={handleDeleteCategory}
-        customers={customers}
-        onAddCustomer={handleAddCustomer}
-        onUpdateCustomer={handleUpdateCustomer}
-        onDeleteCustomer={handleDeleteCustomer}
-        quotations={quotations}
-        onAddQuotation={handleAddQuotation}
-        onUpdateQuotationStatus={handleUpdateQuotationStatus}
-        onDeleteQuotation={handleDeleteQuotation}
-        companyInfo={companyInfo}
-        onUpdateCompanyInfo={handleUpdateCompanyInfo}
-        onClose={() => {
-          setIsAdminPortalOpen(false);
-          window.location.hash = '';
-        }}
-        onLogout={handleLogout}
-      />
-    );
-  } else if (isQuotationCartOpen) {
+  if (isQuotationCartOpen) {
     mainView = (
       <QuotationCartPage
         quotationData={quotationData}
@@ -1135,7 +1120,7 @@ export default function App() {
           viewAllLabel="VIEW ALL"
         />
 
-        {recentlyViewedProducts.length > 0 && (
+        {ENABLE_RECENTLY_VIEWED && recentlyViewedProducts.length > 0 && (
           <FeaturedProductsStrip
             title="RECENTLY VIEWED"
             subtitle="Continue comparing technical specifications and adding to your active quotation"
@@ -1177,19 +1162,9 @@ export default function App() {
           setAuthInitialView(v || 'register');
           setIsAuthModalOpen(true);
         }}
-        onOpenAdmin={() => {
-          if (currentAdmin) {
-            setIsAdminPortalOpen(true);
-            setIsSuperAdminPortalOpen(false);
-          } else {
-            setAuthInitialView('admin_login');
-            setIsAuthModalOpen(true);
-          }
-        }}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
         currentUser={currentUser}
-        currentAdmin={currentAdmin}
-        onLogout={handleLogout}
+        onLogout={handleLogoutCustomer}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onSubmitSearch={handleSubmitSearch}
@@ -1211,7 +1186,6 @@ export default function App() {
         onSelectCategory={(b, catId, seriesName) => handleSelectCategory(b, catId, seriesName)}
         brandCategories={brandCategories}
         products={products}
-        currentAdmin={currentAdmin}
         currentUser={currentUser}
         cartCount={cartCount}
         wishlistCount={wishlistProducts.length}
@@ -1238,8 +1212,12 @@ export default function App() {
         customers={customers}
         onRegisterCustomer={handleRegisterCustomer}
         onLoginCustomer={handleLoginCustomer}
-        onLoginAdmin={handleLoginAdmin}
         onSetPassword={handleSetPassword}
+      />
+      <AIChatWidget
+        products={products}
+        onSelectProduct={handleSelectProduct}
+        onAddToCart={handleAddToCart}
       />
       <ToastContainer
         toasts={toasts}

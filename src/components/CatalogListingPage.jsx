@@ -7,7 +7,8 @@ import {
   Search,
   LayoutGrid,
   List,
-  PackageSearch
+  PackageSearch,
+  ArrowUpDown
 } from 'lucide-react';
 import {
   BRAND_META,
@@ -17,12 +18,10 @@ import {
   extractCoreOption,
   extractCrossSectionOption,
   extractSizeOptionLabel,
-  normalizeColourDisplay,
-  getColourSwatchHex,
   matchesEnhancedQuery,
   scoreProductSearch
 } from '../utils/productHelpers';
-import { SORT_OPTIONS, PRICE_RANGE_OPTIONS } from './FilterToolbar';
+import { SORT_OPTIONS, PRICE_RANGE_OPTIONS, getAvailablePriceOptions } from './FilterToolbar';
 import ProductCard from './ProductCard';
 
 const PAGE_SIZE = 24;
@@ -45,9 +44,7 @@ export default function CatalogListingPage({
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedGroups, setSelectedGroups] = useState([]);
   const [selectedCores, setSelectedCores] = useState([]);
-  const [selectedCrossSections, setSelectedCrossSections] = useState([]);
   const [selectedSizes, setSelectedSizes] = useState([]);
-  const [selectedColours, setSelectedColours] = useState([]);
   const [selectedPrice, setSelectedPrice] = useState('all');
   const [selectedStock, setSelectedStock] = useState('all');
   const [sortBy, setSortBy] = useState('relevance');
@@ -84,30 +81,24 @@ export default function CatalogListingPage({
     const categoryCounts = {};
     const groupCounts = {};
     const coreCounts = {};
-    const csCounts = {};
     const sizeCounts = {};
-    const colourCounts = {};
     const stockCounts = {};
+    const scopedForFacets = [];
 
     for (const p of baseProducts) {
       const bId = resolveBrandId(p.make);
       brandCounts[bId] = (brandCounts[bId] || 0) + 1;
 
       if (selectedBrands.length === 0 || selectedBrands.includes(bId)) {
+        scopedForFacets.push(p);
         if (p.makeGroup) categoryCounts[p.makeGroup] = (categoryCounts[p.makeGroup] || 0) + 1;
         if (p.productGroup) groupCounts[p.productGroup] = (groupCounts[p.productGroup] || 0) + 1;
 
         const coreVal = extractCoreOption(p);
         if (coreVal) coreCounts[coreVal] = (coreCounts[coreVal] || 0) + 1;
 
-        const csVal = extractCrossSectionOption(p);
-        if (csVal) csCounts[csVal] = (csCounts[csVal] || 0) + 1;
-
-        const szVal = extractSizeOptionLabel(p);
+        const szVal = extractCrossSectionOption(p) || extractSizeOptionLabel(p);
         if (szVal) sizeCounts[szVal] = (sizeCounts[szVal] || 0) + 1;
-
-        const colVal = normalizeColourDisplay(p.colour);
-        if (colVal) colourCounts[colVal] = (colourCounts[colVal] || 0) + 1;
 
         const st = p.stockStatus || 'Ex-Stock';
         stockCounts[st] = (stockCounts[st] || 0) + 1;
@@ -122,13 +113,15 @@ export default function CatalogListingPage({
         .sort((a, b) => b[1] - a[1])
         .slice(0, 40),
       cores: Object.entries(coreCounts).sort((a, b) => (parseInt(a[0], 10) || 999) - (parseInt(b[0], 10) || 999)),
-      crossSections: Object.entries(csCounts).sort(
-        (a, b) => (parseFloat(a[0]) || 999) - (parseFloat(b[0]) || 999)
-      ),
       sizes: Object.entries(sizeCounts)
-        .sort((a, b) => b[1] - a[1])
+        .sort((a, b) => {
+          const na = parseFloat(a[0]);
+          const nb = parseFloat(b[0]);
+          if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+          return b[1] - a[1];
+        })
         .slice(0, 24),
-      colours: Object.entries(colourCounts).sort((a, b) => b[1] - a[1]),
+      priceOptions: getAvailablePriceOptions(scopedForFacets),
       stocks: Object.entries(stockCounts).sort((a, b) => b[1] - a[1])
     };
   }, [baseProducts, selectedBrands, groupSearch]);
@@ -145,17 +138,9 @@ export default function CatalogListingPage({
         const c = extractCoreOption(p);
         if (!c || !selectedCores.includes(c)) return false;
       }
-      if (selectedCrossSections.length > 0) {
-        const cs = extractCrossSectionOption(p);
-        if (!cs || !selectedCrossSections.includes(cs)) return false;
-      }
       if (selectedSizes.length > 0) {
-        const sz = extractSizeOptionLabel(p);
+        const sz = extractCrossSectionOption(p) || extractSizeOptionLabel(p);
         if (!sz || !selectedSizes.includes(sz)) return false;
-      }
-      if (selectedColours.length > 0) {
-        const col = normalizeColourDisplay(p.colour);
-        if (!col || !selectedColours.includes(col)) return false;
       }
       if (selectedStock !== 'all') {
         const st = p.stockStatus || 'Ex-Stock';
@@ -201,9 +186,7 @@ export default function CatalogListingPage({
     selectedCategories,
     selectedGroups,
     selectedCores,
-    selectedCrossSections,
     selectedSizes,
-    selectedColours,
     selectedStock,
     selectedPrice,
     sortBy
@@ -223,9 +206,7 @@ export default function CatalogListingPage({
     setSelectedCategories([]);
     setSelectedGroups([]);
     setSelectedCores([]);
-    setSelectedCrossSections([]);
     setSelectedSizes([]);
-    setSelectedColours([]);
     setSelectedPrice('all');
     setSelectedStock('all');
     setGroupSearch('');
@@ -237,9 +218,7 @@ export default function CatalogListingPage({
     selectedCategories.length > 0 ||
     selectedGroups.length > 0 ||
     selectedCores.length > 0 ||
-    selectedCrossSections.length > 0 ||
     selectedSizes.length > 0 ||
-    selectedColours.length > 0 ||
     selectedPrice !== 'all' ||
     selectedStock !== 'all';
 
@@ -362,32 +341,11 @@ export default function CatalogListingPage({
         </div>
       )}
 
-      {/* Cross-Section Facet */}
-      {facets.crossSections.length > 0 && (
-        <div className="border-b border-slate-100 pb-3.5 space-y-2">
-          <h4 className="font-extrabold text-slate-800 text-xs">Cross-section</h4>
-          <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-            {facets.crossSections.map(([cs, count]) => (
-              <label key={cs} className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={selectedCrossSections.includes(cs)}
-                  onChange={() => toggleVal(selectedCrossSections, cs, setSelectedCrossSections)}
-                  className="accent-[#C9252C] rounded cursor-pointer"
-                />
-                <span className="flex-1 truncate">{cs}</span>
-                <span className="text-slate-400 text-[11px]">({count})</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Size / Rating Facet */}
+      {/* Unified Size Filter */}
       {facets.sizes.length > 0 && (
         <div className="border-b border-slate-100 pb-3.5 space-y-2">
-          <h4 className="font-extrabold text-slate-800 text-xs">Size / Rating</h4>
-          <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+          <h4 className="font-extrabold text-slate-800 text-xs">All Sizes</h4>
+          <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
             {facets.sizes.map(([sz, count]) => (
               <label key={sz} className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
                 <input
@@ -404,52 +362,29 @@ export default function CatalogListingPage({
         </div>
       )}
 
-      {/* Colour Facet */}
-      {facets.colours.length > 0 && (
+      {/* Relevant Price Filter */}
+      {facets.priceOptions.length > 1 && (
         <div className="border-b border-slate-100 pb-3.5 space-y-2">
-          <h4 className="font-extrabold text-slate-800 text-xs">Colour</h4>
-          <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-            {facets.colours.map(([col, count]) => (
-              <label key={col} className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+          <h4 className="font-extrabold text-slate-800 text-xs">Price Range (Net)</h4>
+          <div className="space-y-1.5">
+            {facets.priceOptions.map((pr) => (
+              <label key={pr.id} className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
                 <input
-                  type="checkbox"
-                  checked={selectedColours.includes(col)}
-                  onChange={() => toggleVal(selectedColours, col, setSelectedColours)}
-                  className="accent-[#C9252C] rounded cursor-pointer"
+                  type="radio"
+                  name="catalog-price"
+                  checked={selectedPrice === pr.id}
+                  onChange={() => {
+                    setSelectedPrice(pr.id);
+                    setPage(1);
+                  }}
+                  className="accent-[#C9252C] cursor-pointer"
                 />
-                <span
-                  className="w-3 h-3 rounded-full border border-slate-300 shrink-0"
-                  style={{ backgroundColor: getColourSwatchHex(col) }}
-                />
-                <span className="flex-1 truncate">{col}</span>
-                <span className="text-slate-400 text-[11px]">({count})</span>
+                <span>{pr.label}</span>
               </label>
             ))}
           </div>
         </div>
       )}
-
-      {/* Price Filter */}
-      <div className="border-b border-slate-100 pb-3.5 space-y-2">
-        <h4 className="font-extrabold text-slate-800 text-xs">Price Range (Net)</h4>
-        <div className="space-y-1.5">
-          {PRICE_RANGE_OPTIONS.map((pr) => (
-            <label key={pr.id} className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
-              <input
-                type="radio"
-                name="catalog-price"
-                checked={selectedPrice === pr.id}
-                onChange={() => {
-                  setSelectedPrice(pr.id);
-                  setPage(1);
-                }}
-                className="accent-[#C9252C] cursor-pointer"
-              />
-              <span>{pr.label}</span>
-            </label>
-          ))}
-        </div>
-      </div>
 
       {/* Stock Availability Filter */}
       {facets.stocks.length > 0 && (
@@ -564,33 +499,9 @@ export default function CatalogListingPage({
               </div>
             </div>
 
-            {/* In-Catalog Keyword Search + Quick Brand Pills */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {['lapp', 'eaton', 'partex', 'mennekes', 'allied'].map((bId) => {
-                  const bMeta = BRAND_META[bId];
-                  const active = selectedBrands.includes(bId);
-                  return (
-                    <button
-                      key={bId}
-                      type="button"
-                      onClick={() => toggleVal(selectedBrands, bId, setSelectedBrands)}
-                      onDoubleClick={() => onSelectBrand?.(bId)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                        active
-                          ? 'text-white shadow-2xs'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300'
-                      }`}
-                      style={active ? { backgroundColor: bMeta.primaryColor, borderColor: bMeta.primaryColor } : {}}
-                    >
-                      {bMeta.makeName}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="relative w-full md:w-72">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            {/* Prominent Large Search Bar + Sort: Relevance Right Beside Search + Brand Filter Pills */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div className="flex-1 min-w-0 flex items-center bg-white border-2 border-slate-300 focus-within:border-[#d9232d] rounded-[8px] pl-3.5 pr-1.5 h-10 shadow-2xs transition-colors">
                 <input
                   type="text"
                   value={localQuery}
@@ -598,8 +509,8 @@ export default function CatalogListingPage({
                     setLocalQuery(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Refine by Part No, cable size, spec..."
-                  className="w-full h-9 pl-8 pr-8 text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#C9252C] rounded-lg focus:outline-hidden"
+                  placeholder="Search by Part No, Cable Size, Brand or Specification..."
+                  className="w-full bg-transparent text-[13px] font-medium text-slate-900 placeholder-slate-400 outline-none"
                 />
                 {localQuery && (
                   <button
@@ -608,35 +519,60 @@ export default function CatalogListingPage({
                       setLocalQuery('');
                       setPage(1);
                     }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
                     aria-label="Clear search"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" />
                   </button>
                 )}
+                <span className="w-7 h-7 rounded-[6px] bg-[#d9232d] flex items-center justify-center text-white shrink-0 ml-1">
+                  <Search className="w-3.5 h-3.5" />
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 bg-white border border-slate-300 hover:border-slate-400 rounded-[8px] px-3 h-10 shadow-2xs shrink-0">
+                <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span className="text-[11.5px] font-bold text-slate-600 shrink-0">Sort:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => {
+                    setSortBy(e.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Sort products"
+                  className="text-[12.5px] font-bold bg-transparent text-slate-900 focus:outline-none cursor-pointer pr-1"
+                >
+                  {SORT_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
-            {/* Sort Bar */}
-            <div className="flex items-center gap-1.5 pt-2 border-t border-[#efeff4] overflow-x-auto no-scrollbar text-[12px]">
-              <span className="font-bold text-[#3c3c3c] shrink-0 mr-1">Sort By:</span>
-              {SORT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    setSortBy(opt.id);
-                    setPage(1);
-                  }}
-                  className={`px-3 py-1.5 rounded-[4px] shrink-0 transition-colors cursor-pointer ${
-                    sortBy === opt.id
-                      ? 'bg-[#fae0e1]/60 text-[#d9232d] font-bold border border-[#d9232d]/30'
-                      : 'text-[#3c3c3c] hover:bg-[#f9f9fb] font-medium'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#efeff4]">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">Brands:</span>
+              {['lapp', 'eaton', 'partex', 'mennekes', 'allied'].map((bId) => {
+                const bMeta = BRAND_META[bId];
+                const active = selectedBrands.includes(bId);
+                return (
+                  <button
+                    key={bId}
+                    type="button"
+                    onClick={() => toggleVal(selectedBrands, bId, setSelectedBrands)}
+                    onDoubleClick={() => onSelectBrand?.(bId)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'text-white shadow-2xs'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300'
+                    }`}
+                    style={active ? { backgroundColor: bMeta.primaryColor, borderColor: bMeta.primaryColor } : {}}
+                  >
+                    {bMeta.makeName}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Active Filter Chips */}
@@ -692,16 +628,6 @@ export default function CatalogListingPage({
                     {c} <X className="w-3 h-3" />
                   </button>
                 ))}
-                {selectedCrossSections.map((cs) => (
-                  <button
-                    key={cs}
-                    type="button"
-                    onClick={() => toggleVal(selectedCrossSections, cs, setSelectedCrossSections)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-slate-100 text-slate-800 rounded-md cursor-pointer"
-                  >
-                    {cs} <X className="w-3 h-3" />
-                  </button>
-                ))}
                 {selectedSizes.map((sz) => (
                   <button
                     key={sz}
@@ -710,16 +636,6 @@ export default function CatalogListingPage({
                     className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-slate-100 text-slate-800 rounded-md cursor-pointer"
                   >
                     Size: {sz} <X className="w-3 h-3" />
-                  </button>
-                ))}
-                {selectedColours.map((col) => (
-                  <button
-                    key={col}
-                    type="button"
-                    onClick={() => toggleVal(selectedColours, col, setSelectedColours)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-slate-100 text-slate-800 rounded-md cursor-pointer"
-                  >
-                    Colour: {col} <X className="w-3 h-3" />
                   </button>
                 ))}
                 {selectedPrice !== 'all' && (

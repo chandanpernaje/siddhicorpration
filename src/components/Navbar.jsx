@@ -8,7 +8,6 @@ import {
   ShoppingCart,
   Heart,
   User,
-  ShieldCheck,
   Phone,
   Zap,
   Cable,
@@ -40,7 +39,6 @@ export default function Navbar({
   onSelectCategory,
   brandCategories = {},
   products = [],
-  currentAdmin,
   currentUser,
   cartCount = 0,
   wishlistCount = 0,
@@ -238,19 +236,6 @@ export default function Navbar({
                 About<span className="hidden xl:inline">&nbsp;Us</span>
               </span>
             </button>
-
-            {currentAdmin && (
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleTabClick('admin')}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-[#f9f9fb] border border-[#dddde1] text-[#3c3c3c] hover:border-[#d9232d] text-[11.5px] xl:text-[12px] font-semibold cursor-pointer"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#0a7205]" />
-                  <span>Admin</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
 
@@ -405,16 +390,10 @@ export default function Navbar({
                 </div>
                 <div className="min-w-0">
                   <div className="text-[13px] font-bold truncate">
-                    {currentAdmin
-                      ? currentAdmin.name
-                      : currentUser
-                        ? currentUser.companyName
-                        : 'Siddhi Kabel B2B'}
+                    {currentUser ? currentUser.companyName : 'Siddhi Kabel B2B'}
                   </div>
                   {currentUser ? (
                     <div className="text-[11px] text-white/85 font-mono">{currentUser.id}</div>
-                  ) : currentAdmin ? (
-                    <div className="text-[11px] text-white/85">Staff Administrator</div>
                   ) : (
                     <button
                       type="button"
@@ -555,16 +534,6 @@ export default function Navbar({
                 >
                   About Siddhi Kabel
                 </button>
-                {currentAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => handleTabClick('admin')}
-                    className="w-full text-left px-3 py-2 rounded text-[#3c3c3c] bg-[#efeff4] font-semibold flex items-center gap-2 cursor-pointer"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-[#0a7205]" />
-                    Admin Portal
-                  </button>
-                )}
                 <a
                   href={`https://wa.me/91${companyInfo?.phones?.[0] || '9886058511'}`}
                   target="_blank"

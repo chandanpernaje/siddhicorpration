@@ -3,7 +3,18 @@ import { ChevronLeft, ChevronRight, Flame, History } from 'lucide-react';
 import ProductCard from './ProductCard';
 import useReveal from '../hooks/useReveal';
 
-function HorizontalCarousel({ children }) {
+export default function FeaturedProductsStrip({
+  title,
+  subtitle,
+  products = [],
+  wishlistIds = [],
+  onToggleWishlist,
+  onSelectProduct,
+  onAddToCart,
+  onViewAll,
+  viewAllLabel = 'VIEW ALL'
+}) {
+  const [revealRef, revealed] = useReveal();
   const scrollRef = useRef(null);
   const progressRef = useRef(null);
 
@@ -26,69 +37,18 @@ function HorizontalCarousel({ children }) {
     syncProgress();
     window.addEventListener('resize', syncProgress, { passive: true });
     return () => window.removeEventListener('resize', syncProgress);
-  }, [children]);
+  }, [products]);
 
-  const scrollBy = (dir) => {
-    if (!scrollRef.current) return;
-    scrollRef.current.scrollBy({ left: dir * 640, behavior: 'smooth' });
-  };
-
-  return (
-    <div className="space-y-2">
-      <div className="relative group/carousel">
-        <button
-          type="button"
-          onClick={() => scrollBy(-1)}
-          className="hidden md:flex absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-8 h-12 bg-white/90 hover:bg-white backdrop-blur-md border border-[#e3e3e3] hover:border-[#d9232d]/40 shadow-lg rounded-[6px] items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-85 group-hover/carousel:opacity-100 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-          aria-label="Scroll left"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-
-        <div
-          ref={scrollRef}
-          onScroll={syncProgress}
-          className="flex gap-3 overflow-x-auto no-scrollbar py-2 px-0.5 scroll-smooth"
-        >
-          {children}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => scrollBy(1)}
-          className="hidden md:flex absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-8 h-12 bg-white/90 hover:bg-white backdrop-blur-md border border-[#e3e3e3] hover:border-[#d9232d]/40 shadow-lg rounded-[6px] items-center justify-center text-[#3c3c3c] hover:text-[#d9232d] opacity-85 group-hover/carousel:opacity-100 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-          aria-label="Scroll right"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Live Scroll Progress Track */}
-      <div className="h-[3px] w-full bg-[#f0e3e6] rounded-full overflow-hidden">
-        <div
-          ref={progressRef}
-          className="h-full w-full origin-left scale-x-[0.25] rounded-full bg-gradient-to-r from-[#d9232d] via-[#ff5900] to-[#086ac9] transition-transform duration-150 ease-out"
-        />
-      </div>
-    </div>
-  );
-}
-
-export default function FeaturedProductsStrip({
-  title,
-  subtitle,
-  products = [],
-  wishlistIds = [],
-  onToggleWishlist,
-  onSelectProduct,
-  onAddToCart,
-  onViewAll,
-  viewAllLabel = 'VIEW ALL'
-}) {
-  const [revealRef, revealed] = useReveal();
   if (!products || products.length === 0) return null;
   const wishlistSet = new Set(wishlistIds);
   const isRecent = String(title || '').toUpperCase().includes('RECENT');
+
+  const scrollByPage = (dir) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const step = Math.max(280, el.clientWidth + 12);
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
 
   return (
     <div
@@ -115,30 +75,68 @@ export default function FeaturedProductsStrip({
               {subtitle && <p className="text-[12px] text-[#526075] mt-0.5">{subtitle}</p>}
             </div>
           </div>
-          {onViewAll && (
-            <button
-              type="button"
-              onClick={onViewAll}
-              className="btn-shine px-4 py-1.5 rounded-[6px] bg-white hover:bg-[#d9232d] border border-[#f5c2c7] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 shrink-0 cursor-pointer shadow-2xs"
-            >
-              {viewAllLabel}
-            </button>
-          )}
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => scrollByPage(-1)}
+                className="w-8 h-8 bg-white hover:bg-[#d9232d] border border-[#e3e3e3] hover:border-[#d9232d] rounded-[6px] flex items-center justify-center text-[#3c3c3c] hover:text-white transition-colors cursor-pointer shadow-2xs"
+                aria-label="Previous products"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollByPage(1)}
+                className="w-8 h-8 bg-white hover:bg-[#d9232d] border border-[#e3e3e3] hover:border-[#d9232d] rounded-[6px] flex items-center justify-center text-[#3c3c3c] hover:text-white transition-colors cursor-pointer shadow-2xs"
+                aria-label="Next products"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+            {onViewAll && (
+              <button
+                type="button"
+                onClick={onViewAll}
+                className="btn-shine px-4 py-1.5 rounded-[6px] bg-white hover:bg-[#d9232d] border border-[#f5c2c7] text-[#d9232d] hover:text-white text-[12px] font-bold uppercase transition-all duration-200 cursor-pointer shadow-2xs"
+              >
+                {viewAllLabel}
+              </button>
+            )}
+          </div>
         </div>
 
-        <HorizontalCarousel>
-          {products.map((prod) => (
-            <ProductCard
-              key={prod.id}
-              product={prod}
-              compact
-              isWishlisted={wishlistSet.has(prod.partNo || prod.id)}
-              onToggleWishlist={onToggleWishlist}
-              onSelectProduct={onSelectProduct}
-              onAddToCart={onAddToCart}
+        <div className="space-y-2.5">
+          <div
+            ref={scrollRef}
+            onScroll={syncProgress}
+            className="flex items-stretch gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 px-0 scroll-smooth [&_.ecom-card:hover]:!translate-y-0"
+          >
+            {products.map((prod) => (
+              <div
+                key={prod.id}
+                className="shrink-0 snap-start flex items-stretch w-[calc((100%-12px)/2)] sm:w-[calc((100%-24px)/3)] lg:w-[calc((100%-48px)/5)] xl:w-[calc((100%-60px)/6)]"
+              >
+                <ProductCard
+                  product={prod}
+                  isWishlisted={wishlistSet.has(prod.partNo || prod.id)}
+                  onToggleWishlist={onToggleWishlist}
+                  onSelectProduct={onSelectProduct}
+                  onAddToCart={onAddToCart}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Live Scroll Progress Track */}
+          <div className="h-[3px] w-full bg-[#f0e3e6] rounded-full overflow-hidden">
+            <div
+              ref={progressRef}
+              className="h-full w-full origin-left scale-x-[0.25] rounded-full bg-gradient-to-r from-[#d9232d] via-[#ff5900] to-[#086ac9] transition-transform duration-150 ease-out"
             />
-          ))}
-        </HorizontalCarousel>
+          </div>
+        </div>
       </section>
     </div>
   );
