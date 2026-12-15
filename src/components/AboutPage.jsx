@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function AboutPage() {
   return (
-    <div className="max-w-[1200px] mx-auto py-6 px-3 md:px-5 space-y-5">
+    <div className="max-w-[1440px] mx-auto w-full py-6 px-3 md:px-5 space-y-5">
       <div className="ecom-section bg-gradient-to-br from-[#f8faff] via-[#ffffff] to-[#fff5f7] relative overflow-hidden p-6 sm:p-8 space-y-4">
         <div className="absolute top-0 left-0 right-0 h-[3px] spectrum-ribbon" />
         <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#d9232d] bg-[#fae0e1]/75 px-2.5 py-1 rounded-[4px]">
@@ -11,7 +11,7 @@ export default function AboutPage() {
         <h1 className="text-[22px] sm:text-[26px] font-bold text-[#1e293b]">
           About Siddhi Kabel Corporation Pvt Ltd
         </h1>
-        <p className="text-[13.5px] text-[#526075] leading-relaxed max-w-3xl">
+        <p className="text-[13.5px] text-[#526075] leading-relaxed">
           Headquartered in Banashankari 3rd Stage, Bengaluru, Siddhi Kabel Corporation Pvt Ltd has been an authorized
           stockist and technology partner for premier international electrical and industrial automation manufacturers
           for over 33 years.
