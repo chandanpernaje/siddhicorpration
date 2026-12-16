@@ -509,3 +509,30 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
+
+/* Print Layout: Quotation Only (Hide Header, Navbar, Footer, Floating Widgets & Browser Chrome Margins) */
+@page {
+  margin: 0;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    margin: 0 !important;
+    padding: 8mm 10mm !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body > #root > div {
+    background: #ffffff !important;
+    background-image: none !important;
+    min-height: auto !important;
+  }
+}

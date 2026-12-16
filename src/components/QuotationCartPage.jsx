@@ -288,7 +288,7 @@ export default function QuotationCartPage({
   const savedRevisions = quote.revisions || [];
 
   return (
-    <div className="w-full bg-[#efeff4] min-h-screen py-5 px-3 md:px-5">
+    <div className="w-full bg-[#efeff4] min-h-screen py-5 px-3 md:px-5 print:bg-white print:min-h-0 print:py-0 print:px-0">
       <div className="max-w-[1440px] mx-auto space-y-4">
         {/* Printable Formal Quotation Header (only visible on Print) */}
         <div className="hidden print:block border-b-2 border-slate-900 pb-4 mb-4">
