@@ -19,6 +19,7 @@ import {
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import HeroCarousel from './components/HeroCarousel';
+import HomePromoCards from './components/HomePromoCards';
 import TrustStrip from './components/TrustStrip';
 import ShopByCategory from './components/ShopByCategory';
 import FeaturedProductsStrip from './components/FeaturedProductsStrip';
@@ -1019,6 +1020,19 @@ export default function App() {
           onExploreBrand={(b) => handleSelectTab(b)}
           onSelectCategory={(b, catId) => handleSelectCategory(b, catId)}
           onOpenQuote={() => setIsQuotationCartOpen(true)}
+        />
+
+        <HomePromoCards
+          onExplore={() => handleSelectTab('catalogue')}
+          onBuyNow={() => handleOpenRfq()}
+          onOpenDashboard={() => {
+            if (currentUser) {
+              handleSelectTab('account');
+            } else {
+              setAuthInitialView('login');
+              setIsAuthModalOpen(true);
+            }
+          }}
         />
 
         {/* Three-Column Siddhi Kabel B2B Utility Banner Strip (Moglix Style) */}
