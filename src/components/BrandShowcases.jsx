@@ -11,6 +11,50 @@ import SmartImage from './SmartImage';
 import ProductCard from './ProductCard';
 import useReveal from '../hooks/useReveal';
 
+const CATEGORY_SERIES_LABELS = {
+  lapp: {
+    'power-and-control-cables': 'ÖLFLEX®',
+    'data-communication-systems': 'UNITRONIC®',
+    'cable-glands-and-nuts': 'SKINTOP®',
+    'cable-protective': 'SILVYN®',
+    'cabinet-single-core': 'ÖLFLEX® UNIPLUS',
+    'domestic-housing-wire': 'ÖLFLEX® UNIPLUS INFRA'
+  },
+  eaton: {
+    contactors: { top: 'Contactors', bottom: 'Motor and load switching' },
+    'mcb-mpcb-mccb': { top: 'MCB, MPCB and MCCB', bottom: 'Circuit breakers' },
+    acb: { top: 'ACB', bottom: 'Air circuit breakers' },
+    vcb: { top: 'VCB', bottom: 'Vacuum circuit breakers' },
+    'bussmann-fuse': { top: 'Bussmann® Fuses', bottom: 'Fuses and fuse holders' },
+    ups: { top: 'Single / 3-Phase UPS', bottom: 'Uninterruptible power supply' }
+  },
+  partex: {
+    'marking-machines': { top: 'Marking Machines', bottom: 'Printers for markers and labels' },
+    'cable-wire-markers': { top: 'Cable and Wire Markers', bottom: 'PM, PTM, PY, PZ markers' },
+    'cable-ties': { top: 'Cable Ties and Fixings', bottom: 'Ties, clips and mounts' },
+    accessories: { top: 'Cable Accessories', bottom: 'Mounts, tools and fixings' },
+    'customised-labels': { top: 'Component Markers', bottom: 'Markers for devices and panels' },
+    'heat-shrink-tubes': { top: 'Cable Accessories & Heat Shrink', bottom: 'Protection and insulation' }
+  },
+  mennekes: {
+    'cee-panel-receptacles': { top: 'CEE Panel Mounted Receptacles', bottom: 'Sockets for panels and machines' },
+    'cee-plugs': { top: 'CEE Plugs', bottom: 'Industrial plugs' },
+    'cee-connectors': { top: 'CEE Plugs and Connectors', bottom: 'Plugs with matching connectors' },
+    'fused-switched-receptacles': {
+      top: 'CEE Receptacles – Fused & Switched',
+      bottom: 'Receptacles with built-in protection'
+    },
+    'panel-inlets': { top: 'CEE Panel Mounted Inlets', bottom: 'Inlets for equipment' },
+    'amaxx-boards': { top: 'AMAXX Modular Distribution Boards', bottom: 'Modular distribution boards' }
+  },
+  allied: {
+    'armoured-cables': 'XLPE / PVC',
+    'earthing-kits': 'EARTHING',
+    'repair-tools': '1000V VDE',
+    'office-lighting': 'LED LIGHTING'
+  }
+};
+
 const BRAND_SCROLL_TIMINGS = [
   { delaySec: 0, speedFactor: 1.0 },
   { delaySec: -5.4, speedFactor: 1.45 },
@@ -204,8 +248,8 @@ function SpotlightCarousel({ items = [], renderItem, delaySec = 0, speedFactor =
 const BRAND_ACCENT_COLORS = {
   lapp: '#f97316',
   eaton: '#005eb8',
-  partex: '#eab308',
-  mennekes: '#086ac9',
+  partex: '#334155',
+  mennekes: '#d9232d',
   allied: '#16a34a'
 };
 
@@ -499,6 +543,10 @@ export default function BrandShowcases({
                   {relatedCats.map((cat) => {
                     const catImg = resolveCategoryImage(sec.brandId, cat);
                     const catCount = data.catCounts?.[cat.id] ?? 0;
+                    const seriesMeta = CATEGORY_SERIES_LABELS[sec.brandId]?.[cat.id];
+                    const isCustomPair = typeof seriesMeta === 'object' && seriesMeta !== null;
+                    const seriesLabel = isCustomPair ? seriesMeta.top : seriesMeta;
+                    const tileTitle = isCustomPair && seriesMeta.bottom ? seriesMeta.bottom : cat.name;
                     const isActiveCat = activeCatObj?.id === cat.id;
                     return (
                       <button
@@ -520,7 +568,7 @@ export default function BrandShowcases({
                               }
                             : undefined
                         }
-                        className={`h-full relative rounded-[8px] border p-2 flex flex-col items-center justify-between text-center transition-all duration-200 group cursor-pointer ${
+                        className={`h-full relative rounded-[8px] border p-2 flex flex-col items-center justify-start text-center transition-all duration-200 group cursor-pointer ${
                           isActiveCat
                             ? 'bg-white'
                             : 'bg-white/95 hover:bg-white border-white/90 hover:border-[#d9232d]/60 shadow-2xs hover:shadow-sm'
@@ -532,25 +580,41 @@ export default function BrandShowcases({
                             style={{ backgroundColor: accentColor }}
                           />
                         )}
-                        <div className="relative w-full h-14 sm:h-16 lg:flex-1 lg:min-h-[68px] xl:min-h-[74px] rounded-[6px] bg-white border border-[#edf1f7] p-0.5 flex items-center justify-center mb-1.5 overflow-hidden">
+                        <div className="relative w-full h-[72px] sm:h-[78px] xl:h-[84px] shrink-0 rounded-[6px] bg-white border border-[#edf1f7] p-1 flex items-center justify-center mb-1.5 overflow-hidden">
                           <SmartImage
                             src={catImg}
                             alt={cat.name}
                             loading="lazy"
-                            className="w-full h-full lg:absolute lg:inset-0 lg:p-1 object-contain transition-transform duration-300 group-hover:scale-105"
+                            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                           />
                         </div>
-                        <div className="w-full flex flex-col items-center shrink-0">
-                          <span
-                            className={`text-[10px] sm:text-[11px] xl:text-[11.5px] leading-tight line-clamp-2 transition-colors ${
-                              isActiveCat
-                                ? 'font-bold text-[#0f172a]'
-                                : 'font-semibold text-[#1e293b] group-hover:text-[#d9232d]'
-                            }`}
-                          >
-                            {cat.name}
-                          </span>
-                          <span className="text-[9.5px] sm:text-[10px] text-[#64748b] mt-0.5">{catCount} SKUs</span>
+                        <div className="w-full flex-1 flex flex-col items-center justify-start gap-0.5">
+                          {seriesLabel && (
+                            <div className="w-full min-h-[26px] sm:min-h-[28px] flex items-center justify-center">
+                              <span
+                                className={`text-[9.5px] sm:text-[10px] font-extrabold leading-[1.25] line-clamp-2 ${
+                                  isCustomPair ? '' : 'uppercase tracking-wide'
+                                }`}
+                                style={{ color: accentColor }}
+                              >
+                                {seriesLabel}
+                              </span>
+                            </div>
+                          )}
+                          <div className="w-full min-h-[26px] sm:min-h-[28px] flex items-start justify-center">
+                            <span
+                              className={`text-[10px] sm:text-[11px] xl:text-[11px] leading-[1.25] line-clamp-2 transition-colors ${
+                                isActiveCat
+                                  ? 'font-bold text-[#0f172a]'
+                                  : 'font-semibold text-[#1e293b] group-hover:text-[#d9232d]'
+                              }`}
+                            >
+                              {tileTitle}
+                            </span>
+                          </div>
+                          {!seriesLabel && (
+                            <span className="text-[9.5px] sm:text-[10px] text-[#64748b] mt-0.5">{catCount} SKUs</span>
+                          )}
                         </div>
                       </button>
                     );
