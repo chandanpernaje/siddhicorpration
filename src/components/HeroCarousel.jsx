@@ -335,13 +335,10 @@ export default function HeroCarousel({
   const slide = SLIDES[index];
 
   const slotBuckets = useMemo(() => {
-    const slotCount = Math.min(4, allCategoryTiles.length || 0);
-    const buckets = Array.from({ length: slotCount }, () => []);
-    if (!slotCount) return buckets;
-    allCategoryTiles.forEach((tile, idx) => {
-      buckets[idx % slotCount].push(tile);
-    });
-    return buckets;
+    const slotBrands = ['lapp', 'eaton', 'partex', 'mennekes'];
+    return slotBrands
+      .map((bId) => allCategoryTiles.filter((tile) => tile.brandId === bId))
+      .filter((bucket) => bucket.length > 0);
   }, [allCategoryTiles]);
 
   useEffect(() => {
