@@ -1,0 +1,8 @@
+{
+  "name": "Siddhi Kabel Corporation Pvt Ltd",
+  "description": "Industrial electrical and cable solutions storefront for Siddhi Kabel Corporation Pvt Ltd — authorized distributor for LAPP, Eaton, Partex, Mennekes, and Allied products.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
