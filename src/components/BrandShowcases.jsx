@@ -55,6 +55,8 @@ const CATEGORY_SERIES_LABELS = {
   }
 };
 
+const MAX_CAROUSEL_SKUS = 20;
+
 const BRAND_SCROLL_TIMINGS = [
   { delaySec: 0, speedFactor: 1.0 },
   { delaySec: -5.4, speedFactor: 1.45 },
@@ -290,6 +292,9 @@ const SPOTLIGHT_SECTIONS = [
   {
     brandId: 'lapp',
     heading: 'LAPP POWER, CONTROL, DATA CABLES & GLANDS',
+    aboutLabel: 'ABOUT LAPP:',
+    aboutText:
+      'Lapp is a global manufacturer of industrial cables, connectors and cable accessories, headquartered in Stuttgart, Germany, founded in 1959 after inventing the ÖLFLEX® control cable. It supplies engineered connectivity solutions for automation, machinery and infrastructure, covering power and control cables, data communication, cable glands, protective conduits and control-cabinet wiring.',
     viewAllLabel: 'VIEW ALL LAPP',
     featuredCats: [
       'power-and-control-cables',
@@ -303,12 +308,18 @@ const SPOTLIGHT_SECTIONS = [
   {
     brandId: 'eaton',
     heading: 'EATON SWITCHGEAR, BREAKERS, FUSES & UPS',
+    aboutLabel: 'ABOUT EATON:',
+    aboutText:
+      'Eaton is a global intelligent power management company, headquartered in Dublin, Ireland, with roots going back to 1911. It makes electrical, industrial and mobility products that help people use power more safely, reliably and efficiently. Its electrical range covers switching, protection, backup power and distribution, from a single motor starter to a full substation.',
     viewAllLabel: 'VIEW ALL EATON',
     featuredCats: ['contactors', 'mcb-mpcb-mccb', 'acb', 'vcb', 'bussmann-fuse', 'ups']
   },
   {
     brandId: 'partex',
     heading: 'PARTEX WIRE MARKERS, TIES & PRINTING SYSTEMS',
+    aboutLabel: 'ABOUT PARTEX:',
+    aboutText:
+      'Partex Marking Systems is a global specialist in industrial identification, headquartered in Gullspång, Sweden, with roots going back to 1948. It designs marking and fixing products that keep wiring, cables and components clearly labeled and organized. Its range covers marking machines, wire and cable markers, cable ties, customised labels, heat shrink tubing and panel accessories.',
     viewAllLabel: 'VIEW ALL PARTEX',
     featuredCats: [
       'marking-machines',
@@ -322,6 +333,9 @@ const SPOTLIGHT_SECTIONS = [
   {
     brandId: 'mennekes',
     heading: 'MENNEKES CEE PLUGS, RECEPTACLES & INLETS',
+    aboutLabel: 'ABOUT MENNEKES:',
+    aboutText:
+      'Mennekes is a German manufacturer of industrial plugs, sockets and connectivity systems, headquartered in Kirchhundem, Germany, founded in 1935. It builds rugged, standardized CEE electrical connectors engineered for safe power distribution in demanding environments. Its range covers panel-mounted receptacles, plugs, couplers, fused and switched sockets, panel inlets and AMAXX® distribution boards.',
     viewAllLabel: 'VIEW ALL MENNEKES',
     featuredCats: [
       'cee-panel-receptacles',
@@ -335,12 +349,15 @@ const SPOTLIGHT_SECTIONS = [
   {
     brandId: 'allied',
     heading: 'SIDDHI ALLIED ARMOURED CABLES, EARTHING & MRO TOOLS',
+    aboutLabel: 'ABOUT ALLIED PRODUCTS:',
+    aboutText:
+      "Allied Products is Siddhi Kabel's complementary range of electrical infrastructure, safety and maintenance supplies sourced for turnkey industrial and commercial projects. It rounds out panel and site procurement alongside our core OEM lines, covering LT/HT armoured and unarmoured cables, chemical earthing kits, 1000V VDE insulated repair tools and LED lighting systems.",
     viewAllLabel: 'VIEW ALL ALLIED',
     featuredCats: ['armoured-cables', 'earthing-kits', 'repair-tools', 'office-lighting']
   }
 ];
 
-function pickDiverseBrandProducts(brandProducts, limit = 10) {
+function pickDiverseBrandProducts(brandProducts, limit = MAX_CAROUSEL_SKUS) {
   if (!brandProducts || brandProducts.length === 0) return [];
   const picked = [];
   const seenIds = new Set();
@@ -420,11 +437,11 @@ export default function BrandShowcases({
       bCats.forEach((cat) => {
         const matched = bProducts.filter((p) => doesProductMatchCategory(p, bId, cat));
         catCounts[cat.id] = matched.length;
-        catFeaturedMap[cat.id] = pickDiverseBrandProducts(matched, 12);
+        catFeaturedMap[cat.id] = pickDiverseBrandProducts(matched, MAX_CAROUSEL_SKUS);
       });
       map[bId] = {
         totalSkus: bProducts.length,
-        featuredSkus: pickDiverseBrandProducts(bProducts, 10),
+        featuredSkus: pickDiverseBrandProducts(bProducts, MAX_CAROUSEL_SKUS),
         categories: bCats,
         catCounts,
         catFeaturedMap
@@ -480,7 +497,7 @@ export default function BrandShowcases({
             />
 
             {/* Section Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-200/70 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className={`w-9 h-9 rounded-[10px] border flex items-center justify-center shrink-0 shadow-2xs ${theme.iconChip}`}>
                   <BrandIcon className="w-4.5 h-4.5" />
@@ -497,6 +514,18 @@ export default function BrandShowcases({
                 VIEW ALL
               </button>
             </div>
+
+            {/* About the Brand Strip */}
+            {sec.aboutText && (
+              <div className="bg-white/75 border-b border-slate-200/70 px-3 sm:px-3.5 py-2.5 mb-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2.5 rounded-b-[6px]">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-[#1e293b] shrink-0">
+                  {sec.aboutLabel || `ABOUT ${bMeta.makeName.toUpperCase()}:`}
+                </span>
+                <p className="text-[12px] sm:text-[12.5px] leading-relaxed text-[#475569]">
+                  {sec.aboutText}
+                </p>
+              </div>
+            )}
 
             {/* Two-Pane Body: Left Brand + Related Categories Sidebar | Right Live SKU Carousel */}
             <div className="flex flex-col lg:flex-row items-stretch gap-3.5 lg:gap-4">
@@ -530,7 +559,7 @@ export default function BrandShowcases({
                     </div>
                   </div>
                   <span className="text-[11px] font-bold text-[#086ac9] group-hover:translate-x-0.5 transition-transform shrink-0">
-                    Shop →
+                    Browse range →
                   </span>
                 </button>
 
@@ -735,12 +764,12 @@ export default function BrandShowcases({
                   {bMeta.makeName}
                 </span>
                 <span className="text-[11px] text-[#64748b] line-clamp-1 mt-0.5">{bMeta.tagline}</span>
-                <div className="mt-2 flex items-center gap-1.5">
-                  <span className="text-[10.5px] font-semibold text-[#086ac9] bg-[#e6f1ff] group-hover:bg-[#d5e7ff] px-2.5 py-0.5 rounded-full transition-colors">
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                  <span className="text-[10.5px] font-semibold text-[#086ac9] bg-[#e6f1ff] group-hover:bg-[#d5e7ff] px-2.5 py-0.5 rounded-full transition-colors whitespace-nowrap">
                     {skuCount.toLocaleString('en-IN')} SKUs
                   </span>
-                  <span className="text-[10.5px] font-bold text-[#d9232d] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">
-                    Shop →
+                  <span className="text-[10.5px] font-bold text-[#d9232d] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 whitespace-nowrap">
+                    Browse range →
                   </span>
                 </div>
               </button>

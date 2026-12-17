@@ -845,6 +845,9 @@ export default function App() {
     quotationData.items.reduce((acc, item) => acc + item.price * (1 - item.discountPct / 100) * item.req, 0) * 1.18;
 
   const primaryPhone = companyInfo?.phones?.[0] || '9886058511';
+  const whatsappSupportUrl = `https://wa.me/91${primaryPhone}?text=${encodeURIComponent(
+    'Hello Siddhi Kabel, I need assistance selecting industrial cables / switchgear.'
+  )}`;
 
   if (adminRoute === 'superadmin') {
     return (
@@ -1039,9 +1042,7 @@ export default function App() {
         <div className="max-w-[1440px] mx-auto w-full px-3 md:px-5 pt-2">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <a
-              href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent(
-                'Hello Siddhi Kabel, I need assistance selecting industrial cables / switchgear.'
-              )}`}
+              href={whatsappSupportUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="ecom-card card-sheen bg-gradient-to-br from-[#effdf2] via-[#fafffb] to-[#e5f9ea] border-[#c4eccb] border-t-[3px] border-t-[#16a34a] px-4 py-3.5 flex items-center justify-between gap-3 group"
@@ -1232,6 +1233,7 @@ export default function App() {
         products={products}
         onSelectProduct={handleSelectProduct}
         onAddToCart={handleAddToCart}
+        whatsappUrl={whatsappSupportUrl}
       />
       <ToastContainer
         toasts={toasts}

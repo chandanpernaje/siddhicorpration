@@ -15,7 +15,8 @@ import {
   Tag,
   Plug,
   Wrench,
-  Building2
+  Building2,
+  ExternalLink
 } from 'lucide-react';
 import {
   BRAND_META,
@@ -122,7 +123,10 @@ export default function Navbar({
     }
   };
 
-  const activeBrandMega = openMenuId && openMenuId !== 'catalogue' ? BRAND_META[openMenuId] : null;
+  const corporateWebsiteUrl =
+    companyInfo?.corporateWebsiteUrl || companyInfo?.website || 'https://siddhikebel.vercel.app/';
+  const activeBrandMega =
+    openMenuId && openMenuId !== 'catalogue' && openMenuId !== 'about' ? BRAND_META[openMenuId] : null;
   const activeBrandMegaData = activeBrandMega ? megaMenuData[openMenuId] : null;
 
   return (
@@ -133,7 +137,7 @@ export default function Navbar({
         onMouseLeave={() => setOpenMenuId(null)}
         className="relative w-full bg-gradient-to-r from-[#f3f7ff] via-[#fcfdff] to-[#fff4f6] border-b border-[#e2e8f2] z-30 no-print"
       >
-        <div className="max-w-[1440px] mx-auto px-3 md:px-5">
+        <div className="max-w-[1440px] mx-auto px-3 md:px-5 relative">
           {/* Category Flyout Strip (Responsive Mobile -> Laptop -> Wide Desktop) */}
           <div className="flex items-center justify-between gap-1 lg:gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar py-2">
             {/* Ex-Stock Dispatch Highlight Pill */}
@@ -220,23 +224,87 @@ export default function Navbar({
               );
             })}
 
-            <button
-              type="button"
-              onClick={() => handleTabClick('about')}
-              className={`hidden md:flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] font-semibold whitespace-nowrap rounded-[6px] transition-colors shrink-0 cursor-pointer ${
-                activeTab === 'about'
-                  ? 'text-[#d9232d] bg-[#feeaed]'
-                  : 'text-[#1e293b] hover:text-[#d9232d] hover:bg-white/80'
-              }`}
-            >
-              <span className="w-5 h-5 rounded-md bg-[#eef2ff] text-[#4f46e5] flex items-center justify-center shrink-0">
-                <Building2 className="w-3 h-3" />
-              </span>
-              <span>
-                About<span className="hidden xl:inline">&nbsp;Us</span>
-              </span>
-            </button>
+            <div onMouseEnter={() => setOpenMenuId('about')} className="hidden md:block shrink-0 relative group/item">
+              <button
+                type="button"
+                onClick={() => setOpenMenuId((prev) => (prev === 'about' ? null : 'about'))}
+                aria-expanded={openMenuId === 'about'}
+                aria-haspopup="menu"
+                className={`relative flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12px] font-semibold whitespace-nowrap rounded-[6px] transition-colors cursor-pointer ${
+                  activeTab === 'about' || openMenuId === 'about'
+                    ? 'text-[#d9232d] bg-[#feeaed]'
+                    : 'text-[#1e293b] hover:text-[#d9232d] hover:bg-white/80'
+                }`}
+              >
+                <span className="w-5 h-5 rounded-md bg-[#eef2ff] text-[#4f46e5] flex items-center justify-center shrink-0">
+                  <Building2 className="w-3 h-3" />
+                </span>
+                <span>
+                  About<span className="hidden xl:inline">&nbsp;Us</span>
+                </span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform ${
+                    openMenuId === 'about' ? 'rotate-180 text-[#d9232d]' : 'text-[#979797]'
+                  }`}
+                />
+                <span
+                  className={`pointer-events-none hidden lg:block absolute left-2 right-2 bottom-0 h-[2px] rounded-full bg-[#d9232d] transition-transform duration-200 origin-center ${
+                    activeTab === 'about' || openMenuId === 'about'
+                      ? 'scale-x-100'
+                      : 'scale-x-0 group-hover/item:scale-x-100'
+                  }`}
+                />
+              </button>
+            </div>
           </div>
+
+          {/* Dropdown Menu: About Us */}
+          {openMenuId === 'about' && (
+            <div
+              role="menu"
+              aria-label="About Us menu"
+              className="hidden md:block absolute right-3 md:right-5 top-full w-[264px] bg-gradient-to-b from-[#ffffff]/98 to-[#f5f8fd]/98 backdrop-blur-md shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] border border-t-0 border-[#e2e8f2] rounded-b-[10px] py-1.5 z-40 animate-fadeIn"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => handleTabClick('about')}
+                className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[12.5px] font-semibold text-[#1e293b] hover:bg-[#feeaed]/70 hover:text-[#d9232d] transition-colors cursor-pointer"
+              >
+                <span className="w-6 h-6 rounded-md bg-[#eef2ff] text-[#4f46e5] flex items-center justify-center shrink-0">
+                  <Building2 className="w-3.5 h-3.5" />
+                </span>
+                <span>About Siddhi Kabel</span>
+              </button>
+              <div className="my-1 border-t border-[#e2e8f2]" />
+              {corporateWebsiteUrl ? (
+                <a
+                  href={corporateWebsiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  role="menuitem"
+                  onClick={() => setOpenMenuId(null)}
+                  className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[12px] font-semibold text-[#086ac9] hover:bg-[#e6f1ff]/70 transition-colors"
+                >
+                  <span className="w-6 h-6 rounded-md bg-[#e6f1ff] text-[#086ac9] flex items-center justify-center shrink-0">
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="leading-snug">Go to our new corporate website</span>
+                </a>
+              ) : (
+                <div
+                  role="menuitem"
+                  aria-disabled="true"
+                  className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[12px] font-semibold text-[#086ac9]"
+                >
+                  <span className="w-6 h-6 rounded-md bg-[#e6f1ff] text-[#086ac9] flex items-center justify-center shrink-0">
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="leading-snug">Go to our new corporate website</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Multi-Column Mega Flyout: All Electricals */}
@@ -534,6 +602,23 @@ export default function Navbar({
                 >
                   About Siddhi Kabel
                 </button>
+                {corporateWebsiteUrl ? (
+                  <a
+                    href={corporateWebsiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onCloseMobileMenu}
+                    className="flex items-center gap-2 px-3 py-2 rounded text-[#086ac9] hover:bg-[#e6f1ff]/60 font-medium"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>Go to our new corporate website</span>
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded text-[#086ac9] font-medium">
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>Go to our new corporate website</span>
+                  </div>
+                )}
                 <a
                   href={`https://wa.me/91${companyInfo?.phones?.[0] || '9886058511'}`}
                   target="_blank"

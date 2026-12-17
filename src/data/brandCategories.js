@@ -6,6 +6,7 @@ export const companyInfo = {
   gstin: "29AAKCS4821B1Z4",
   phones: ["9886058511", "9620000947"],
   emails: ["sales@siddhikabel.com", "enquiry@siddhikabel.com"],
+  corporateWebsiteUrl: "https://siddhikebel.vercel.app/",
   hours: {
     monFri: "9:30 am to 6:30 pm",
     sat: "9:30 am to 5:00 pm",

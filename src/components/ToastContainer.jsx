@@ -7,7 +7,7 @@ export default function ToastContainer({ toasts = [], onDismiss, onOpenQuotation
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-20 right-4 z-[90] flex flex-col gap-2 max-w-[360px] w-[calc(100vw-2rem)] pointer-events-none no-print"
+      className="fixed bottom-36 right-4 z-[90] flex flex-col gap-2 max-w-[360px] w-[calc(100vw-2rem)] pointer-events-none no-print"
     >
       {toasts.map((toast) => {
         const isError = toast.type === 'error';
